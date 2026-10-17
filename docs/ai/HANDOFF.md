@@ -4,6 +4,8 @@ Use `docs/CONTEXT_INDEX.md` and `docs/START_HERE.md`; context is intentionally s
 
 ## Current workflow
 
+For Windows local development, use `npm run dev:local`; it starts or reuses local MongoDB and then starts web/API. First-run setup creates the admin; normal sign-in uses the email and password stored in MongoDB. See `docs/LOCAL_FIELD_TEST.md` for setup and local data paths.
+
 React route view → Express API → MongoDB survey/job/observation/issue/review records; video inference delegated to local FastAPI ONNX service. Capture uses `POST /api/surveys`, optional GPS CSV, `POST /api/surveys/:id/process`, job polling, then detail/review/export. Summary, issue search and report endpoints are implemented.
 
 ## Next work, in order

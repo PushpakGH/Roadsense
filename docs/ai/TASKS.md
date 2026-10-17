@@ -23,6 +23,7 @@
 - [x] Rechecked production web build, API helper tests, isolated auth integration matrix and model checksum after storage/deployment changes.
 - [x] Hardened login failure throttling with bounded source/email windows and uniform unknown-user password hashing; expanded auth integration for CSRF, untrusted origins, one-time invitations, logout revocation and lockout behavior.
 - [x] Added a local-only first-admin setup flow and role-specific access overview; local browser mode now uses authenticated accounts while media remains on laptop storage.
+- [x] Added a one-command Windows local launcher for MongoDB, API and web, plus first-run/login instructions and portable handoff context.
 
 ## Remaining prototype/product work
 

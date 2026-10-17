@@ -8,6 +8,8 @@ For a complete no-cloud setup and phone-video workflow, see [Local field test](d
 
 Requirements: Node.js 20+, Python 3.10+, MongoDB Community Server. Model setup details and checksum are in [the model card](docs/MODEL_CARD.md). The local ONNX file is intentionally ignored by Git.
 
+After installing dependencies and creating `apps/api/.env`, the easiest local start is `npm run dev:local`. It starts MongoDB on loopback using `storage/mongodb` (unless MongoDB is already listening), then starts the API and web app. The first browser visit opens one-time admin setup; create your own admin password there. Sign in with that email and password on later visits. Admins create Reporter and Inspector accounts through one-time invitation links in Workspace access. MongoDB logs are written under `storage/runtime`.
+
 1. Install workspace dependencies with `npm install`.
 2. Create `apps/api/.env` from `apps/api/.env.example` if needed.
 3. Start MongoDB in its own terminal:

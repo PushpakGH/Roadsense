@@ -2,6 +2,6 @@
   "name": "roadsense",
   "private": true,
   "workspaces": ["apps/web", "apps/api"],
-  "scripts": {"dev": "concurrently -n web,api -c cyan,green \"npm:dev:web\" \"npm:dev:api\"", "dev:web": "npm --workspace apps/web run dev", "dev:api": "npm --workspace apps/api run dev", "build": "npm --workspace apps/web run build"},
+  "scripts": {"dev": "concurrently -n web,api -c cyan,green \"npm:dev:web\" \"npm:dev:api\"", "dev:local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-local.ps1", "dev:web": "npm --workspace apps/web run dev", "dev:api": "npm --workspace apps/api run dev", "build": "npm --workspace apps/web run build"},
   "devDependencies": {"concurrently": "^9.1.2"}
 }

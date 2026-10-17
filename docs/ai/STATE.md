@@ -2,7 +2,9 @@
 
 ## Runtime
 
-RoadSense has a complete local/no-cloud configuration path documented in [LOCAL_FIELD_TEST.md](../LOCAL_FIELD_TEST.md). Local `apps/api/.env` enables authentication, loopback-only first-admin setup, and local disk media. The ONNX model and Python environment are already present. The browser at `http://127.0.0.1:5173/` now shows the first-admin setup page; `/auth/session` reports setup required, confirming the API and local database are responding. The user must choose and submit their own admin password in that browser; do not enter credentials for them. Reporter and Inspector test accounts still need to be invited after admin setup.
+The root `npm run dev:local` launcher now starts MongoDB on loopback with ignored database/log files under `storage/`, then starts the web app and API. It requires an installed MongoDB Community Server and local `apps/api/.env`. First run presents one-time local admin setup; subsequent runs show MongoDB-backed email/password login. Admin invitations create role-specific accounts.
+
+RoadSense has a complete local/no-cloud configuration path documented in [LOCAL_FIELD_TEST.md](../LOCAL_FIELD_TEST.md). Local `apps/api/.env` enables authentication, loopback-only first-admin setup, and local disk media. The ONNX model and Python environment are already present. The prior browser showed the first-admin setup page; direct live reachability could not be checked from this turn because shell loopback requests are blocked by the sandbox. The user must choose and submit their own admin password in that browser; do not enter credentials for them. Reporter and Inspector test accounts still need to be invited after admin setup.
 
 This session's shell cannot make direct requests to loopback because of sandbox socket restrictions. A duplicate Vite dev server briefly selected port `5174` and was stopped. The existing browser app remains on port `5173`. Vision readiness was shown before auth changes, but repeat the local service-status check after admin setup and before field use.
 

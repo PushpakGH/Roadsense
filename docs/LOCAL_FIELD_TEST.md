@@ -17,25 +17,22 @@ Leave the S3/R2 settings blank. Uploaded video, source images, and evidence stay
 
 ## Start the local services (Windows)
 
-Open three PowerShell terminals at the repository root.
+Run the web/API/MongoDB launcher in one PowerShell terminal at the repository root:
 
-1. Start MongoDB. MongoDB Community Server must be installed:
+```powershell
+npm run dev:local
+```
 
-   ```powershell
-   New-Item -ItemType Directory -Force storage/mongodb | Out-Null
-   mongod --dbpath (Join-Path (Get-Location) 'storage/mongodb') --bind_ip 127.0.0.1 --port 27017
-   ```
+It starts MongoDB against `storage/mongodb` if port 27017 is not already listening, then runs the API and web app. Keep the terminal open while using RoadSense. MongoDB startup logs are in `storage/runtime/`. Open `http://127.0.0.1:5173/`.
 
-2. Start the API and web app:
+To start MongoDB manually instead, use:
 
-   ```powershell
-   npm install
-   npm run dev
-   ```
+```powershell
+New-Item -ItemType Directory -Force storage/mongodb | Out-Null
+mongod --dbpath (Join-Path (Get-Location) 'storage/mongodb') --bind_ip 127.0.0.1 --port 27017
+```
 
-   Open the Vite URL printed in the terminal (normally `http://127.0.0.1:5173`).
-
-3. Start the vision service:
+Start the vision service in another terminal:
 
    ```powershell
    services/vision/.venv/Scripts/uvicorn.exe services.vision.app.main:app --host 127.0.0.1 --port 8000
@@ -52,6 +49,8 @@ npm --workspace apps/api run auth:bootstrap
 ```
 
 The command securely prompts for an email, display name, and password; no default password is created. Sign in with that account. For a private, single-user laptop demo only, authentication may be disabled by removing `AUTH_ENABLED=true`; the API then binds to loopback and grants local operator access. Never expose that mode to a LAN or public tunnel.
+
+The first admin setup runs only when the local MongoDB workspace has no active administrator. Later visits show the email/password sign-in page. Passwords are stored as scrypt hashes in MongoDB, and the browser gets a revocable HttpOnly session cookie. Local database files remain under `storage/mongodb`; MongoDB startup diagnostics are under `storage/runtime`. MongoDB continues running after Ctrl+C stops the web app and API; end `mongod.exe` from Task Manager when you want to stop the database.
 
 ## Test each role
 

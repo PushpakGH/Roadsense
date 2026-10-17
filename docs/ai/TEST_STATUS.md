@@ -5,6 +5,9 @@
 - Detection report: `npm run build`, `node --check apps/api/src/server.js`, and `git diff --check` passed.
 - Browser report check on a saved synthetic video survey reconciled 8 observations, 1 grouped candidate, 4/4 processed/sampled frames, 8/8 GPS matched detections, 1 confirmed review and its note. Confidence appeared as model confidence. Precision/recall remained unavailable with the reason shown. The CSV and print actions rendered.
 - The first browser pass found a missing `await` on the review history query; fixed, then reloaded the report successfully. No stored survey data was changed.
+- Auth helper coverage: `npm --workspace apps/api test` passed six checks for scrypt verification, secret hashing, malformed cookies, origin/role denial, workspace/owner filter integrity, and reporter path denial. This is helper-level coverage; the full route matrix still needs isolated Mongo fixtures.
+- UI: build passed after the map workspace and shared Button variant component changes. Browser QA verified candidate-list selection updates the selected candidate and evidence link. Controlled 320/390/768 viewport and physical phone checks are still outstanding.
+- Auth outage behavior now fails closed in the browser: inability to fetch `/auth/session` remains on the sign-in view. API route-level auth behavior remains unverified without an isolated Mongo integration fixture.
 
 - `npm run build` — passed after the multi-view UI and camera/WebM form changes (Vite 6.4.4, 1622 modules).
 - `node --check apps/api/src/server.js` — passed after API summary/issues/analytics and WebM handling changes.

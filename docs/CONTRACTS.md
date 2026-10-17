@@ -15,6 +15,8 @@ The report's precision/recall/accuracy values remain unavailable without a repre
 
 ## API routes
 
+- `GET /api/auth/session`, `POST /api/auth/login`, `POST /api/auth/accept-invite`
+- Authenticated: `POST /api/auth/logout`, `POST /api/auth/password`, `GET /api/auth/members`, `POST /api/auth/invitations`, `PATCH /api/auth/members/:id`
 - `GET /api/health`
 - `GET /api/dashboard/summary`
 - `GET /api/analytics`
@@ -28,3 +30,5 @@ The report's precision/recall/accuracy values remain unavailable without a repre
 - `GET /api/media/:id`, `GET /api/evidence/:key/:file?`
 
 Supported media: JPEG/PNG stills and MP4/WebM video, 50 MB maximum; sampled video duration capped at 30 seconds. Python inference endpoints are private to the local API. API requests do not accept client filesystem paths or arbitrary remote URLs.
+
+Protected deployments require `AUTH_ENABLED=true`, an explicit trusted-origin list, HTTPS cookies, and a completed workspace/admin bootstrap. Reporter access is limited to its own submissions and evidence; inspectors can operate workspace data and review; admins manage members. Every collection query and media/evidence access must retain the workspace boundary.

@@ -14,6 +14,10 @@ If the page stops responding, inspect local ports/processes and restart services
 ## Implemented product views
 
 - Per-survey report shows job history/errors and frame counts, observation vs candidate totals, review and visual-priority distributions, GPS match coverage, confidence summary, evidence-linked candidate register, print layout and per-observation CSV.
+- Optional auth mode adds Reporter, Inspector and Admin roles; scrypt passwords, CSRF-protected revocable sessions, invite acceptance, member controls, workspace filters and reporter ownership filters, plus a repeatable first-admin/data migration CLI.
+- Updated field typography and a map workspace with searchable/filterable candidates, synchronized marker/list selection, route visibility, fit/reset controls and responsive stacking on narrow screens.
+- UI base uses system typography, touch-sized actions, report print styles, and a CSS-backed Button variant component following shadcn's API convention. Supplied catalogs remain metadata, not copied source.
+- Authenticated startup requires MongoDB and a completed bootstrap; if the browser cannot load auth state, it stays on the sign-in view instead of falling back to local public mode. The setup page now accurately reflects remaining durability and evaluation gaps.
 
 - Operations overview and saved survey table use live Mongo-backed summary data.
 - Survey list and detail with uploaded clip playback, timestamp navigation, grouped evidence frames, GPS/camera location context, review notes/decisions and CSV export link.
@@ -28,11 +32,12 @@ If the page stops responding, inspect local ports/processes and restart services
 
 ## Checks performed for this phase
 
-- `npm run build` succeeded after the UI and camera changes (Vite, 1622 modules).
-- `node --check apps/api/src/server.js` succeeded.
+- `npm run build`, API/bootstrap `node --check`, six API auth-helper tests and `git diff --check` passed after auth and map implementation. Rerun after any subsequent edits.
+- Browser map loaded live candidates/routes and synchronized list selection to the selected candidate/evidence link. Browser report reconciliation is documented in `docs/ai/TEST_STATUS.md`.
+- Responsive CSS switches map/results to a single column at narrow widths; controlled 320/390/768 viewport verification is still outstanding.
 - In-browser navigation verified overview, survey list, survey detail/evidence, create form, map, review queue, analytics, repeat-drive compare output, and service-status page against actual local data. Comparison successfully matched two smoke survey detections at zero meters.
 - Camera capture was not exercised on a physical device; actual browser permissions and WebM codec support depend on device/browser.
 
 ## Scope
 
-Working local product prototype, not a production municipal service. Pothole class only. No labeled local evaluation or accuracy metrics. Cross-survey matching is transient and GPS-only; no persistent issue identity or repair workflow. Route segment condition is not established by candidate markers. No authentication, durable jobs/retries, production retention controls, or external deployment. The production readiness plan is `docs/PRODUCTION_PLAN.md`. See `docs/ai/KNOWN_ISSUES.md`.
+Working local product prototype, not a production municipal service. Pothole class only. No labeled local evaluation or accuracy metrics. Cross-survey matching is transient and GPS-only; no persistent issue identity or repair workflow. Route segment condition is not established by candidate markers. Durable jobs/retries, production object storage/retention and external deployment are incomplete. Auth is opt-in via `AUTH_ENABLED=true`; bootstrap is in README. Route authorization needs isolated integration fixtures before external exposure. The production readiness plan is `docs/PRODUCTION_PLAN.md`. See `docs/ai/KNOWN_ISSUES.md`.

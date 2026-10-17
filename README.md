@@ -15,14 +15,22 @@ New-Item -ItemType Directory -Force storage/mongodb | Out-Null
 mongod --dbpath (Join-Path (Get-Location) 'storage/mongodb') --bind_ip 127.0.0.1 --port 27017
 ```
 
-4. Start the web app and API with `npm run dev`.
-5. Start the vision service in another terminal:
+4. Create the local API configuration from `apps/api/.env.example` if you have not already, and confirm `AUTH_ENABLED=true` in `apps/api/.env`. With authentication enabled, initialize the workspace and first administrator once from a terminal:
+
+```powershell
+npm --workspace apps/api run auth:bootstrap
+```
+
+The bootstrap asks for an email and name, then securely prompts for a password without echoing it. It also moves existing local surveys and related records into the default workspace. It can be run again safely.
+
+5. Start the web app and API with `npm run dev`.
+6. Start the vision service in another terminal:
 
 ```powershell
 services/vision/.venv/Scripts/uvicorn.exe services.vision.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-If the vision environment does not exist, create it with `py -3.12 -m venv services/vision/.venv`, then install `services/vision/requirements.txt`. Open <http://127.0.0.1:5173>. Services bind to loopback; this unauthenticated prototype must not be exposed to a public network.
+If the vision environment does not exist, create it with `py -3.12 -m venv services/vision/.venv`, then install `services/vision/requirements.txt`. Open <http://127.0.0.1:5173> and sign in. Services bind to loopback in local development.
 
 ## Workflows
 
@@ -39,6 +47,8 @@ The detector samples video at 2 frames per second and supports potholes only. Th
 
 ## Scope and limitations
 
-This is a locally runnable product prototype, not a production municipal service. Crack detection, persistent cross-survey defect identity, verified road-segment condition, repair confirmation, authentication/roles, durable jobs/retries, retention controls and measured precision/recall are not implemented. Visual priority is based on bounding-box area; confidence is not physical severity. See [product scope](docs/PRODUCT.md), [model card](docs/MODEL_CARD.md), [known issues](docs/ai/KNOWN_ISSUES.md), and [context index](docs/CONTEXT_INDEX.md).
+This is a locally runnable product prototype, not a production municipal service. Authentication with Reporter, Inspector and Admin roles is implemented as an opt-in local mode; route-level isolation still needs fixture-backed verification before exposure outside a trusted local setup. Crack detection, persistent cross-survey defect identity, verified road-segment condition, repair confirmation, durable jobs/retries, retention controls and measured precision/recall are not implemented. Visual priority is based on bounding-box area; confidence is not physical severity. See [product scope](docs/PRODUCT.md), [model card](docs/MODEL_CARD.md), [known issues](docs/ai/KNOWN_ISSUES.md), and [context index](docs/CONTEXT_INDEX.md).
 
-The UI is custom React/CSS using the existing Vite, Leaflet and Lucide stack. The provided component registry JSON files were reviewed as metadata references only; see [component library review](docs/COMPONENT_LIBRARY_REVIEW.md).
+Authentication uses workspace roles: **Reporter** (submit and inspect own captures), **Inspector** (workspace review, mapping and reports), and **Admin** (all inspection work plus member administration). Passwords use scrypt; browser sessions are revocable and HttpOnly; state changes require CSRF and an allowed Origin. Admin invitations are one-time links valid for 48 hours and are displayed only to the admin; no email service is configured. A user can change their own password from Account. Keep `AUTH_ENABLED=true` before any non-local deployment.
+
+The UI uses React/CSS with accessible custom controls, Vite, Leaflet and Lucide. The provided component registry JSON files were reviewed as metadata references only; see [component library review](docs/COMPONENT_LIBRARY_REVIEW.md). The reviewed plan and deployment trade-offs are in [PRODUCTION_PLAN.md](docs/PRODUCTION_PLAN.md).

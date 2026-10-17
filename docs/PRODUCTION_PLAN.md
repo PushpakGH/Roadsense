@@ -1,7 +1,7 @@
 # RoadSense production readiness plan
 
-**Status:** approved working plan; execution starts after this plan checkpoint.  
-**Date:** 2026-10-17  
+**Status:** execution in progress. Report implementation is committed; auth and responsive map work is implemented but still requires isolated route and narrow-viewport acceptance checks. Edge-case hardening and public deployment remain open.
+**Date:** 2026-10-17
 **Scope:** a secure, understandable field-operations product and a deployable public demo. “Production-oriented” describes engineering discipline; a free-tier demo is not represented as a dependable municipal production service.
 
 ## Product outcome
@@ -62,12 +62,16 @@ Add schema migration/backfill for existing local rows into an explicit demo work
 - Add role-aware navigation, sign-in, forbidden and member-management pages.
 - Gate: route matrix verifies unauthenticated denial, reporter ownership, inspector capabilities, admin capabilities, cross-workspace IDOR denial, deactivated-user revocation, expiry, and private media/export access.
 
+**Execution:** Implementation is present in the current working tree. Helper-level tests passed; the route-matrix gate is not yet met because no isolated Mongo fixture has been run.
+
 ### Phase 3 — Responsive design and map usability
 
 - Establish typography/type scale, spacing, controls, focus and loading/error patterns; selectively adopt compatible accessible primitives.
 - Rework layouts at 360/390/768/1024+ widths; replace overflow tables and refine drawer/forms/evidence actions.
 - Rebuild map interaction around selected candidates, synchronized list/detail, filters, fit/reset, keyboard alternatives and mobile sheet.
 - Gate: build and browser QA across target viewports; no horizontal page overflow, covered actions remain operable, keyboard/reduced motion works, map selection and list selection stay synchronized.
+
+**Execution:** Map selection and responsive single-column CSS are implemented. Desktop browser flow was checked; target-width and keyboard acceptance remain open.
 
 ### Phase 4 — Edge cases, operations and security hardening
 

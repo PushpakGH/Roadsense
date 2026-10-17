@@ -37,11 +37,11 @@ async function waitForApi(child) {
   throw new Error(`Test API did not become ready. ${stderr}`);
 }
 
-async function request(pathname, { jar, method = 'GET', body } = {}) {
-  const headers = { origin };
+async function request(pathname, { jar, method = 'GET', body, originValue = origin, includeCsrf = true } = {}) {
+  const headers = { origin: originValue };
   if (jar) {
     headers.cookie = `roadsense.sid=${encodeURIComponent(jar.sid)}; roadsense.csrf=${encodeURIComponent(jar.csrf)}`;
-    if (method !== 'GET') headers['x-csrf-token'] = jar.csrf;
+    if (method !== 'GET' && includeCsrf) headers['x-csrf-token'] = jar.csrf;
   }
   if (body !== undefined) headers['content-type'] = 'application/json';
   const response = await fetch(`${baseUrl}${pathname}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -128,6 +128,8 @@ test('auth routes enforce workspace, role, ownership, revocation and private med
     assert.equal(result.response.status, 404, 'reporters cannot read another workspace survey');
     result = await request('/dashboard/summary', { jar: reporter });
     assert.equal(result.response.status, 403, 'reporters cannot open workspace summary');
+    result = await request(`/issues/${issueId}/review`, { jar: reporter, method: 'PATCH', body: { decision: 'confirmed' }, includeCsrf: false });
+    assert.equal(result.response.status, 403, 'state changes require the session CSRF token');
     result = await request(`/media/${surveyA}`, { jar: reporter });
     assert.equal(result.response.status, 200, 'reporters can read their own media');
     result = await request(`/media/${surveyB}`, { jar: reporter });
@@ -140,12 +142,16 @@ test('auth routes enforce workspace, role, ownership, revocation and private med
     assert.equal(result.response.status, 404, 'inspectors cannot cross workspace survey boundaries');
 
     const admin = await login('admin@alpha.test', password);
+    result = await request('/auth/login', { method: 'POST', originValue: 'https://attacker.example', body: { email: 'admin@alpha.test', password } });
+    assert.equal(result.response.status, 403, 'login rejects an untrusted browser origin');
     result = await request('/auth/invitations', { jar: admin, method: 'POST', body: { email: 'new.reporter@alpha.test', role: 'reporter' } });
     assert.equal(result.response.status, 201, 'admins can invite members');
     const token = new URL(`http://fixture${result.data.invitation.acceptUrl}`).searchParams.get('token');
     assert.ok(token, 'admin invitation includes one-time acceptance token');
     result = await request('/auth/accept-invite', { method: 'POST', body: { token, name: 'New reporter', password } });
     assert.equal(result.response.status, 201, 'invited member can activate an account');
+    result = await request('/auth/accept-invite', { method: 'POST', body: { token, name: 'Duplicate reporter', password } });
+    assert.equal(result.response.status, 400, 'invitation tokens are one-time use');
     result = await request(`/auth/members/${reporterA}`, { jar: admin, method: 'PATCH', body: { active: false } });
     assert.equal(result.response.status, 200, 'admins can deactivate members');
     result = await request(`/surveys/${surveyA}`, { jar: reporter });
@@ -155,6 +161,19 @@ test('auth routes enforce workspace, role, ownership, revocation and private med
     await db.collection('sessions').insertOne({ workspaceId: workspaceA, userId: inspectorA, tokenHash: secretHash(expiredToken), csrfHash: secretHash('expired-csrf'), expiresAt: new Date(Date.now() - 60_000), idleExpiresAt: new Date(Date.now() - 60_000), createdAt: new Date(), updatedAt: new Date() });
     result = await request('/surveys', { jar: { sid: expiredToken, csrf: 'expired-csrf' } });
     assert.equal(result.response.status, 401, 'expired sessions cannot access protected routes');
+
+    result = await request('/auth/logout', { jar: admin, method: 'POST' });
+    assert.equal(result.response.status, 204, 'logout succeeds');
+    result = await request('/auth/members', { jar: admin });
+    assert.equal(result.response.status, 401, 'logout revokes the session immediately');
+
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      result = await request('/auth/login', { method: 'POST', body: { email: 'unknown@alpha.test', password: 'wrong-password' } });
+      assert.equal(result.response.status, 401, 'failed sign-ins use a generic credential response');
+    }
+    result = await request('/auth/login', { method: 'POST', body: { email: 'unknown@alpha.test', password: 'wrong-password' } });
+    assert.equal(result.response.status, 429, 'repeated sign-in failures are rate limited');
+    assert.ok(Number(result.response.headers.get('retry-after')) > 0, 'throttled sign-in provides a retry delay');
   } finally {
     if (server && !server.killed) server.kill();
     await connection?.dropDatabase().catch(() => {});

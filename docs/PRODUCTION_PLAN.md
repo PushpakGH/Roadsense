@@ -22,7 +22,7 @@ Use three roles in a workspace:
 
 Every account belongs to one workspace for this release. A future multi-workspace account model is not assumed. Put `workspaceId` on every persisted domain record and derive it from the authenticated session, never request body/query parameters. Every lookup, aggregation, update, media stream, evidence lookup, export and job poll must include the authenticated workspace filter. Reporter ownership checks use `createdBy`. Role checks alone are insufficient without that resource scope.
 
-Use opaque, random server-side sessions in MongoDB, represented in the browser only by an HttpOnly, SameSite cookie (Secure in deployment). Store only a hash of the session secret; rotate on login and role changes; revoke on logout/user deactivation/password change; idle and absolute expiry; CSRF token and Origin checks for state-changing requests; login throttling; scrypt password hashes; security headers; validated inputs and generic auth errors. Seed the first administrator through a one-time CLI command that prompts for credentials, never a default password. Admin-created invitations use one-time, hashed, expiring tokens; because no mail provider is configured, initial deployment can provision users locally by CLI and show invite links once to an admin. Never log credentials, cookies, tokens, or private media URLs.
+Use opaque, random server-side sessions in MongoDB, represented in the browser only by an HttpOnly, SameSite cookie (Secure in deployment). Store only a hash of the session secret; rotate on login and role changes; revoke on logout/user deactivation/password change; idle and absolute expiry; CSRF token and Origin checks for state-changing requests; bounded login throttling by source and email; scrypt password hashes; security headers; validated inputs and generic auth errors. Seed the first administrator through a one-time CLI command that prompts for credentials, never a default password. Admin-created invitations use one-time, hashed, expiring tokens; because no mail provider is configured, initial deployment can provision users locally by CLI and show invite links once to an admin. Never log credentials, cookies, tokens, or private media URLs.
 
 ### Detection reporting
 
@@ -62,7 +62,7 @@ Add schema migration/backfill for existing local rows into an explicit demo work
 - Add role-aware navigation, sign-in, forbidden and member-management pages.
 - Gate: route matrix verifies unauthenticated denial, reporter ownership, inspector capabilities, admin capabilities, cross-workspace IDOR denial, deactivated-user revocation, expiry, and private media/export access.
 
-**Execution:** Implementation and an isolated MongoDB route matrix are present. The integration test covers unauthenticated denial, Reporter ownership, Inspector review, Admin invitations/deactivation, cross-workspace denial, session expiry and private media. Continue to run it outside the restricted shell sandbox so the disposable test database can be reached.
+**Execution:** Implementation and an isolated MongoDB route matrix are present. It covers unauthenticated denial, Reporter ownership, Inspector review, Admin invitations/deactivation, cross-workspace denial, CSRF, Origin denial, one-time invitation use, logout/session revocation, expiry, private media and login throttling. First-admin setup remains operator-driven via hidden-password CLI. Login-throttle state is process-local and intended for the single-instance demo only.
 
 ### Phase 3 — Responsive design and map usability
 

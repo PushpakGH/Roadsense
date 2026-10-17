@@ -33,3 +33,11 @@
 - Tightened production config for persistent media, shared vision token, secure same-origin cookies and database readiness. Updated `.env.example` and portable context/handoff docs.
 - Verification: web build, six API helper tests, Node syntax, diff check, isolated auth route matrix and local model checksum passed. Browser reload recovered RoadSense at `127.0.0.1:5173`.
 - Remaining gates: Docker Desktop engine was unavailable, hosted provider credentials/Git remote are not connected, real R2 integration and hosted workflow remain untested, and free-tier model memory is uncertain.
+
+## 2026-10-17 — auth edge cases and road-test handoff
+
+- Strengthened login throttling with separate source/email limits, bounded/expired in-process state and equal-cost dummy scrypt verification for unknown users. Production reads Render's forwarded client IP behind one trusted ingress hop.
+- Expanded Mongo integration to assert CSRF rejection, untrusted Origin denial, one-time invite use, logout revocation and throttling. The new origin test surfaced a CORS error-path 500; CORS now omits approval for untrusted origins and the login route returns the intended 403. Full auth matrix passed.
+- Added a safe first-road-test sequence: HTTPS phone access, stable mount, passenger operator, short GPS-enabled drive, evidence/report review and clear detection/coordinate limitations.
+- Confirmed the local RoadSense database has no user accounts/admin. Bootstrap remains interactive and prompts for a chosen password rather than seeding a default.
+- Public deployment still awaits a Git remote, Render/Atlas/R2 accounts/config and a Docker engine capable of building the images.

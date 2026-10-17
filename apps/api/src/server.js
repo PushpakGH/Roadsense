@@ -16,6 +16,8 @@ dotenv.config({ path: path.resolve(here, '../.env') });
 const storage = path.resolve(here, process.env.STORAGE_DIR || '../../../storage');
 const webDist = path.resolve(here, '../../web/dist');
 const app = express();
+// Render terminates TLS at a single trusted ingress hop; never trust arbitrary forwarded headers locally.
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 const AUTH_ENABLED = process.env.AUTH_ENABLED === 'true';
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://127.0.0.1:5173,http://localhost:5173').split(',').map(x => x.trim()).filter(Boolean);
 if (process.env.NODE_ENV === 'production' && !AUTH_ENABLED) throw new Error('AUTH_ENABLED=true is required in production.');
@@ -27,7 +29,7 @@ const cookieSameSite = (process.env.COOKIE_SAMESITE || 'lax').toLowerCase();
 const visionHeaders = {'content-type':'application/json',...(process.env.VISION_API_TOKEN?{authorization:`Bearer ${process.env.VISION_API_TOKEN}`}:{})};
 const secureCookie = process.env.NODE_ENV === 'production' || process.env.COOKIE_SECURE === 'true';
 if (cookieSameSite === 'none' && !secureCookie) throw new Error('SameSite=None cookies require Secure cookies.');
-app.use(cors({ origin(origin, cb) { if (!origin || allowedOrigins.includes(origin)) return cb(null, true); return cb(new Error('Origin is not allowed.')); }, credentials: true }));
+app.use(cors({ origin(origin, cb) { if (!origin || allowedOrigins.includes(origin)) return cb(null, true); return cb(null, false); }, credentials: true }));
 app.use(express.json({ limit: '1mb' }));
 app.disable('x-powered-by');
 app.use((req,res,next)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','same-origin');res.setHeader('Permissions-Policy','camera=(self), geolocation=(self), microphone=()');next()});
@@ -48,6 +50,7 @@ const reviewSchema = new mongoose.Schema({workspaceId:{type:objectId,index:true}
 const Workspace=model('Workspace',workspaceSchema),User=model('User',userSchema),Session=model('Session',sessionSchema),Invite=model('Invite',inviteSchema),Survey=model('Survey',surveySchema), Job=model('Job',jobSchema), Observation=model('Observation',observationSchema), Issue=model('Issue',issueSchema), Review=model('Review',reviewSchema);
 function model(name,schema){return mongoose.models[name]||mongoose.model(name,schema)}
 const upload=multer({storage:multer.diskStorage({destination:(req,file,cb)=>cb(null,path.join(storage,'uploads')),filename:(req,file,cb)=>cb(null,`${randomUUID()}${path.extname(file.originalname).toLowerCase()}`)}),limits:{fileSize:Number(process.env.MAX_UPLOAD_MB||50)*1024*1024},fileFilter:(req,file,cb)=>cb(null,file.fieldname==='track'?['text/csv','application/vnd.ms-excel','application/octet-stream'].includes(file.mimetype):['image/jpeg','image/png','video/mp4','video/webm'].includes(file.mimetype))});
+const dummyPasswordHash=await hashPassword(newSecret());
 function parseTrack(text){
  const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/); if(lines.length<2)throw new Error('GPS CSV needs a header and at least two points.');
  const header=lines[0].split(',').map(x=>x.trim().toLowerCase()); const ti=header.indexOf('timesec'), lai=header.indexOf('latitude'), loi=header.indexOf('longitude');
@@ -59,19 +62,24 @@ function mapRoute(points=[],max=600){if(points.length<=max)return points;const l
 function locate(points,t){if(!points?.length||t==null)return null;let lo=0,hi=points.length-1;while(lo+1<hi){const m=(lo+hi)>>1;if(points[m].timeSec<=t)lo=m;else hi=m}const a=points[lo],b=points[Math.min(lo+1,points.length-1)];if(t<a.timeSec||t>b.timeSec||b.timeSec-a.timeSec>5)return null;const f=b.timeSec===a.timeSec?0:(t-a.timeSec)/(b.timeSec-a.timeSec);return {type:'Point',coordinates:[a.longitude+(b.longitude-a.longitude)*f,a.latitude+(b.latitude-a.latitude)*f]}}
 const api=express.Router();
 const loginAttempts=new Map();
+const loginWindowMs=15*60*1000,loginAttemptLimit=8,loginAttemptMapCap=5000;
 const sessionCookie='roadsense.sid',csrfCookie='roadsense.csrf';
 const cookieOptions=(httpOnly,maxAge)=>({httpOnly,secure:secureCookie,sameSite:cookieSameSite,path:'/',maxAge});
 function setSessionCookies(res,token,csrf){res.cookie(sessionCookie,token,cookieOptions(true,7*24*60*60*1000));res.cookie(csrfCookie,csrf,cookieOptions(false,7*24*60*60*1000))}
 function clearSessionCookies(res){res.clearCookie(sessionCookie,{...cookieOptions(true),maxAge:undefined});res.clearCookie(csrfCookie,{...cookieOptions(false),maxAge:undefined})}
 function sameOriginMutation(req){return originAllowed(req.get('origin'),allowedOrigins)}
+function loginLimitKeys(req,email){const forwarded=process.env.NODE_ENV==='production'?req.get('x-forwarded-for')?.split(',')[0]?.trim():null;const client=forwarded||req.ip||req.socket.remoteAddress||'unknown';return[`ip:${client}`,`email:${email}`]}
+function pruneLoginAttempts(now=Date.now()){for(const[key,value]of loginAttempts)if(value.until<=now)loginAttempts.delete(key);while(loginAttempts.size>loginAttemptMapCap)loginAttempts.delete(loginAttempts.keys().next().value)}
+function loginThrottle(keys,now=Date.now()){pruneLoginAttempts(now);return keys.map(key=>loginAttempts.get(key)).filter(attempt=>attempt&&attempt.until>now&&attempt.count>=loginAttemptLimit).reduce((latest,attempt)=>Math.max(latest,attempt.until),0)}
+function recordLoginFailure(keys,now=Date.now()){for(const key of keys){const attempt=loginAttempts.get(key);const next=attempt&&attempt.until>now?attempt:{count:0,until:now+loginWindowMs};next.count+=1;loginAttempts.set(key,next)}pruneLoginAttempts(now)}
 async function findActiveSession(req){if(!AUTH_ENABLED)return null;const cookies=parseCookies(req.get('cookie')),token=cookies[sessionCookie];if(!token)return null;const session=await Session.findOne({tokenHash:digestSecret(token),revokedAt:null,expiresAt:{$gt:new Date()},idleExpiresAt:{$gt:new Date()}});if(!session)return null;const user=await User.findOne({_id:session.userId,workspaceId:session.workspaceId,active:true}).select('email name role workspaceId active').lean();if(!user)return null;return{session,user,cookies}}
 api.get('/auth/session',async(req,res,next)=>{try{if(!AUTH_ENABLED)return res.json({authEnabled:false,user:null,csrfToken:null});const found=await findActiveSession(req);if(!found)return res.json({authEnabled:true,user:null,csrfToken:null});const csrf=found.cookies[csrfCookie];res.json({authEnabled:true,user:found.user,csrfToken:csrf&&digestSecret(csrf)===found.session.csrfHash?csrf:null})}catch(e){next(e)}});
 api.post('/auth/login',async(req,res,next)=>{try{
  if(!AUTH_ENABLED)return res.status(404).json({error:{code:'AUTH_DISABLED',message:'Authentication is not enabled.'}});
  if(!sameOriginMutation(req))return res.status(403).json({error:{code:'ORIGIN_DENIED',message:'Request origin is not allowed.'}});
  const body=z.object({email:z.string().trim().email().max(254),password:z.string().min(1).max(128)}).safeParse(req.body);if(!body.success)return res.status(400).json({error:{code:'INVALID_CREDENTIALS',message:'Enter a valid email and password.'}});
- const key=`${req.ip}:${body.data.email.toLowerCase()}`,attempt=loginAttempts.get(key)||{count:0,until:0};if(attempt.until>Date.now()&&attempt.count>=8)return res.status(429).json({error:{code:'LOGIN_THROTTLED',message:'Too many attempts. Wait 15 minutes and try again.'}});
- const email=body.data.email.toLowerCase(),user=await User.findOne({email,active:true}).select('+passwordHash');const valid=user&&await verifyPassword(body.data.password,user.passwordHash);if(!valid){const nextAttempt=attempt.until>Date.now()?attempt:{count:0,until:Date.now()+15*60*1000};nextAttempt.count++;loginAttempts.set(key,nextAttempt);return res.status(401).json({error:{code:'INVALID_CREDENTIALS',message:'Email or password is incorrect.'}})}loginAttempts.delete(key);
+ const email=body.data.email.toLowerCase(),keys=loginLimitKeys(req,email),retryAt=loginThrottle(keys);if(retryAt){res.setHeader('Retry-After',String(Math.max(1,Math.ceil((retryAt-Date.now())/1000))));return res.status(429).json({error:{code:'LOGIN_THROTTLED',message:'Too many attempts. Wait 15 minutes and try again.'}})}
+ const user=await User.findOne({email,active:true}).select('+passwordHash');const passwordMatches=await verifyPassword(body.data.password,user?.passwordHash||dummyPasswordHash);if(!user||!passwordMatches){recordLoginFailure(keys);return res.status(401).json({error:{code:'INVALID_CREDENTIALS',message:'Email or password is incorrect.'}})}for(const key of keys)loginAttempts.delete(key);
  const token=newSecret(),csrf=newSecret(),now=new Date();await Session.create({workspaceId:user.workspaceId,userId:user._id,tokenHash:digestSecret(token),csrfHash:digestSecret(csrf),expiresAt:new Date(now.getTime()+7*24*3600*1000),idleExpiresAt:new Date(now.getTime()+12*3600*1000),lastSeenAt:now});setSessionCookies(res,token,csrf);res.json({user:{_id:user._id,email:user.email,name:user.name,role:user.role,workspaceId:user.workspaceId},csrfToken:csrf});
 }catch(e){next(e)}});
 api.post('/auth/accept-invite',async(req,res,next)=>{try{

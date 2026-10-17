@@ -8,6 +8,7 @@ The shared local workspace was running when browser verification was performed:
 - Express API/MongoDB: `http://127.0.0.1:3000/api`; browser showed database connected.
 - Vision: `http://127.0.0.1:8000/health`; browser showed model ready.
 - MongoDB: `127.0.0.1:27017`, data under ignored `storage/mongodb/`.
+- The local `.env` does not set `AUTH_ENABLED`; local auth remains disabled unless explicitly enabled. Read-only account counts on 2026-10-17 found zero users and zero active admins. If enabling local auth, run the hidden-password bootstrap before signing in; never insert a default password.
 - On 2026-10-17, the in-app browser reloaded `http://127.0.0.1:5173/map` successfully and showed the workspace, saved candidate list and connected API/database status. A second dev server briefly selected `5174` because `5173` was already occupied, and was stopped.
 
 If the page stops responding, inspect local ports/processes and restart services using README. API shell requests are blocked by the current sandbox network policy, but the browser loaded the app’s live API-backed views during this work.
@@ -43,4 +44,6 @@ If the page stops responding, inspect local ports/processes and restart services
 
 Working local product prototype, not a production municipal service. Pothole class only. No labeled local evaluation or accuracy metrics. Cross-survey matching is transient and GPS-only; no persistent issue identity or repair workflow. Route segment condition is not established by candidate markers. Durable jobs/retries, retention/delete controls and external deployment are incomplete. Auth is opt-in via `AUTH_ENABLED=true`; bootstrap is in README. Its isolated route matrix passed, but every later protected route must be added to that test. The production readiness plan is `docs/PRODUCTION_PLAN.md`. See `docs/ai/KNOWN_ISSUES.md`.
 
-Deployment prep now includes S3-compatible private media support, Dockerfiles for API/web and vision, pinned model download/checksum verification, Render blueprint and account setup guide. The React app and API share one production origin. Docker builds and hosted storage/inference are not verified because Docker Desktop is not running and cloud credentials/remotes are not connected. Free-tier vision may exceed memory limits. See `docs/DEPLOYMENT.md`.
+Deployment prep now includes S3-compatible private media support, Dockerfiles for API/web and vision, pinned model download/checksum verification, Render blueprint and account setup guide. The React app and API share one production origin. Docker builds and hosted storage/inference are not verified because Docker's engine is unavailable to this runtime and cloud credentials/remotes are not connected. Free-tier vision may exceed memory limits. See `docs/DEPLOYMENT.md`.
+
+Auth route verification now also covers CSRF rejection, untrusted origin denial, one-time invite use, logout, session revocation, login lockout and unknown-account timing path. The API build, unit tests, integration test, Python syntax and model checksum have passed. Public deployment is blocked on Git remote and provider setup; user has been told not to send secrets in chat.

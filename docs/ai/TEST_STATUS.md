@@ -35,3 +35,11 @@ No representative labeled precision/recall, model transfer, real road footage/GP
 - Browser reload at `http://127.0.0.1:5173/map` loaded the workspace and reported API/database connected. An extra dev server briefly picked `5174`; it was stopped.
 - Docker CLI exists, but Docker Desktop's Linux engine is unavailable. No image build was attempted successfully. No live R2, Atlas or Render credentials are configured; storage adapter behavior against the provider and hosted end-to-end flow remain unverified.
 - Deployment files use private object storage and same-origin UI/API sessions. Render free-tier cold starts and vision memory fit remain uncertain; treat the blueprint as a deployable starting point, not evidence of a working public deployment.
+
+## Auth lockout and field-test readiness (2026-10-17)
+
+- Expanded the isolated integration matrix to check CSRF rejection, untrusted login origin returns 403, invite token cannot be reused, logout revokes immediately, eight failed sign-ins trigger 429 with `Retry-After`, plus the existing workspace/role/media/session cases. The first new run exposed CORS returning 500 for an untrusted origin; fixed it to deny CORS without an internal error, then the full matrix passed.
+- Login failures are bounded by source IP and email, expired map entries are pruned, memory is capped, and unknown accounts take the scrypt path to reduce account-enumeration timing differences. Counters are process-local; a scaled deployment needs a shared store.
+- Local DB account count is zero (no users/admin). Initial admin setup is a hidden-password CLI bootstrap; there is no safe pre-seeded password.
+- Road capture instructions now specify HTTPS, a securely mounted phone/passenger operator, short test clips, GPS/track caveats and manual review. Public field test remains blocked on a pushed Git repo and Render/Atlas/R2 setup.
+- Attempted to start Docker Desktop; the engine remains unavailable/permission-denied to this runtime, so the Docker images were not built.

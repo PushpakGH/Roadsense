@@ -8,6 +8,7 @@ The shared local workspace was running when browser verification was performed:
 - Express API/MongoDB: `http://127.0.0.1:3000/api`; browser showed database connected.
 - Vision: `http://127.0.0.1:8000/health`; browser showed model ready.
 - MongoDB: `127.0.0.1:27017`, data under ignored `storage/mongodb/`.
+- On 2026-10-17, the in-app browser reloaded `http://127.0.0.1:5173/map` successfully and showed the workspace, saved candidate list and connected API/database status. A second dev server briefly selected `5174` because `5173` was already occupied, and was stopped.
 
 If the page stops responding, inspect local ports/processes and restart services using README. API shell requests are blocked by the current sandbox network policy, but the browser loaded the app’s live API-backed views during this work.
 
@@ -32,7 +33,7 @@ If the page stops responding, inspect local ports/processes and restart services
 
 ## Checks performed for this phase
 
-- `npm run build`, API/bootstrap `node --check`, six API auth-helper tests and `git diff --check` passed after auth and map implementation. Rerun after any subsequent edits.
+- `npm run build`, API/bootstrap `node --check`, six API auth-helper tests and `git diff --check` passed after auth and map implementation. The isolated MongoDB integration route matrix also passed outside the restricted shell sandbox. Rerun affected checks after subsequent edits.
 - Browser map loaded live candidates/routes and synchronized list selection to the selected candidate/evidence link. Browser report reconciliation is documented in `docs/ai/TEST_STATUS.md`.
 - Responsive CSS switches map/results to a single column at narrow widths; controlled 320/390/768 viewport verification is still outstanding.
 - In-browser navigation verified overview, survey list, survey detail/evidence, create form, map, review queue, analytics, repeat-drive compare output, and service-status page against actual local data. Comparison successfully matched two smoke survey detections at zero meters.
@@ -40,4 +41,6 @@ If the page stops responding, inspect local ports/processes and restart services
 
 ## Scope
 
-Working local product prototype, not a production municipal service. Pothole class only. No labeled local evaluation or accuracy metrics. Cross-survey matching is transient and GPS-only; no persistent issue identity or repair workflow. Route segment condition is not established by candidate markers. Durable jobs/retries, production object storage/retention and external deployment are incomplete. Auth is opt-in via `AUTH_ENABLED=true`; bootstrap is in README. Route authorization needs isolated integration fixtures before external exposure. The production readiness plan is `docs/PRODUCTION_PLAN.md`. See `docs/ai/KNOWN_ISSUES.md`.
+Working local product prototype, not a production municipal service. Pothole class only. No labeled local evaluation or accuracy metrics. Cross-survey matching is transient and GPS-only; no persistent issue identity or repair workflow. Route segment condition is not established by candidate markers. Durable jobs/retries, retention/delete controls and external deployment are incomplete. Auth is opt-in via `AUTH_ENABLED=true`; bootstrap is in README. Its isolated route matrix passed, but every later protected route must be added to that test. The production readiness plan is `docs/PRODUCTION_PLAN.md`. See `docs/ai/KNOWN_ISSUES.md`.
+
+Deployment prep now includes S3-compatible private media support, Dockerfiles for API/web and vision, pinned model download/checksum verification, Render blueprint and account setup guide. The React app and API share one production origin. Docker builds and hosted storage/inference are not verified because Docker Desktop is not running and cloud credentials/remotes are not connected. Free-tier vision may exceed memory limits. See `docs/DEPLOYMENT.md`.

@@ -8,6 +8,7 @@
 - Auth helper coverage: `npm --workspace apps/api test` passed six checks for scrypt verification, secret hashing, malformed cookies, origin/role denial, workspace/owner filter integrity, and reporter path denial. This is helper-level coverage; the full route matrix still needs isolated Mongo fixtures.
 - UI: build passed after the map workspace and shared Button variant component changes. Browser QA verified candidate-list selection updates the selected candidate and evidence link. Controlled 320/390/768 viewport and physical phone checks are still outstanding.
 - Auth outage behavior now fails closed in the browser: inability to fetch `/auth/session` remains on the sign-in view. API route-level auth behavior remains unverified without an isolated Mongo integration fixture.
+- Auth integration: `npm --workspace apps/api run test:integration` passed with an isolated `roadsense_auth_integration_*` MongoDB database. It verified unauthenticated denial, reporter ownership and map denial, cross-workspace survey/media denial, inspector review, admin invite/accept/deactivate, revocation and expired-session denial. This needs an unrestricted local MongoDB socket; in the restricted shell it is intentionally skipped rather than pointed at shared records.
 
 - `npm run build` — passed after the multi-view UI and camera/WebM form changes (Vite 6.4.4, 1622 modules).
 - `node --check apps/api/src/server.js` — passed after API summary/issues/analytics and WebM handling changes.
@@ -25,3 +26,12 @@
 ## Not established
 
 No representative labeled precision/recall, model transfer, real road footage/GPS accuracy, physical phone capture, persistent repeat-pass identity, verified repairs, or production readiness.
+
+## Storage and deployment preparation (2026-10-17)
+
+- `npm run build` passed (Vite 6.4.4, 1623 modules); six API helper tests passed; Node syntax checks and `git diff --check` passed.
+- Isolated auth route matrix passed again with temporary generated MongoDB database and media fixtures. The default restricted-shell attempt skipped because loopback MongoDB was denied; the explicitly escalated run passed and dropped its generated database.
+- `services/vision/download-model.py` passed against the installed file and exact pinned SHA-256.
+- Browser reload at `http://127.0.0.1:5173/map` loaded the workspace and reported API/database connected. An extra dev server briefly picked `5174`; it was stopped.
+- Docker CLI exists, but Docker Desktop's Linux engine is unavailable. No image build was attempted successfully. No live R2, Atlas or Render credentials are configured; storage adapter behavior against the provider and hosted end-to-end flow remain unverified.
+- Deployment files use private object storage and same-origin UI/API sessions. Render free-tier cold starts and vision memory fit remain uncertain; treat the blueprint as a deployable starting point, not evidence of a working public deployment.

@@ -7,9 +7,11 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "auth:bootstrap": "node scripts/bootstrap-auth.mjs",
-    "test": "node --test src/*.test.js"
+    "test": "node --test src/*.test.js",
+    "test:integration": "node --test test/auth-integration.test.js"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1152.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",

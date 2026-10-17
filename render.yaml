@@ -1,0 +1,68 @@
+services:
+  - type: web
+    name: roadsense-app
+    runtime: docker
+    plan: free
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUTH_ENABLED
+        value: "true"
+      - key: HOST
+        value: 0.0.0.0
+      - key: STORAGE_DIR
+        value: /tmp/roadsense
+      - key: STORAGE_PROVIDER
+        value: s3
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: MONGODB_URI
+        sync: false
+      - key: VISION_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - fromGroup: roadsense-internal
+
+  - type: web
+    name: roadsense-vision
+    runtime: docker
+    plan: free
+    dockerfilePath: ./services/vision/Dockerfile
+    dockerContext: ./services/vision
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: STORAGE_DIR
+        value: /tmp/roadsense
+      - key: STORAGE_PROVIDER
+        value: s3
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - fromGroup: roadsense-internal
+
+envVarGroups:
+  - name: roadsense-internal
+    envVars:
+      - key: VISION_API_TOKEN
+        generateValue: true

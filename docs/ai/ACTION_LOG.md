@@ -20,3 +20,16 @@
 - Refined typography and map selection/search/filter/route controls; added a small local Button variant component. The user-supplied registry JSON files were metadata, not installable components; no Aceternity dependency was introduced.
 - Updated production plan, README, focused architecture/contracts/design notes and portable agent handoff. Deployment remains open because the app has no private object-storage adapter or hosting credentials.
 - `npm run build`, `node --check` for API and bootstrap, six auth helper tests and `git diff --check` passed. Browser report and desktop map flows were checked earlier; isolated auth route matrix, target viewport checks and physical phone behavior remain open.
+
+## 2026-10-17 — authorization integration gate
+
+- Added an isolated MongoDB integration test that launches a disposable API, generated workspace/users/surveys/media and a uniquely named database. It passed for unauthenticated denial, Reporter ownership, Inspector review, Admin invitation/deactivation, cross-workspace isolation, private media, session revocation and expiry.
+- Corrected the production plan to describe the implemented scrypt password hashing rather than Argon2id. Durable job processing, object storage and a public demo deployment remain open.
+
+## 2026-10-17 — deployment preparation and local recovery
+
+- Added an AWS SDK S3-compatible private media adapter. API uploads persist under `uploads/`, evidence/video use authenticated proxy routes, and range requests support browser seeking; vision downloads source files and stores sampled evidence frames in the same bucket.
+- Added a production container that builds React and serves it with Express on one origin, and a separate authenticated Python vision container. The detector image downloads the pinned model and checks SHA-256 at build time. Added Render Blueprint and Atlas/R2/Render setup guide.
+- Tightened production config for persistent media, shared vision token, secure same-origin cookies and database readiness. Updated `.env.example` and portable context/handoff docs.
+- Verification: web build, six API helper tests, Node syntax, diff check, isolated auth route matrix and local model checksum passed. Browser reload recovered RoadSense at `127.0.0.1:5173`.
+- Remaining gates: Docker Desktop engine was unavailable, hosted provider credentials/Git remote are not connected, real R2 integration and hosted workflow remain untested, and free-tier model memory is uncertain.

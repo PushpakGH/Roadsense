@@ -1,0 +1,15 @@
+.git
+.cursor
+.agents
+.codex
+**/node_modules
+**/.venv
+**/__pycache__
+**/.env
+**/.env.*
+!**/.env.example
+storage
+artifacts
+fixtures
+*.log
+*.onnx

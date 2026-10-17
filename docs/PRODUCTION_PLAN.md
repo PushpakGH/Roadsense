@@ -1,6 +1,6 @@
 # RoadSense production readiness plan
 
-**Status:** execution in progress. Report implementation is committed; auth and responsive map work is implemented but still requires isolated route and narrow-viewport acceptance checks. Edge-case hardening and public deployment remain open.
+**Status:** execution in progress. Report, auth, and responsive map implementation is committed. The isolated auth route matrix passes. S3-compatible private media support, same-origin production web/API packaging, pinned model bootstrap and a Render Blueprint are implemented. Narrow-viewport acceptance, container builds, free-tier inference capacity and public deployment remain unverified.
 **Date:** 2026-10-17
 **Scope:** a secure, understandable field-operations product and a deployable public demo. “Production-oriented” describes engineering discipline; a free-tier demo is not represented as a dependable municipal production service.
 
@@ -22,7 +22,7 @@ Use three roles in a workspace:
 
 Every account belongs to one workspace for this release. A future multi-workspace account model is not assumed. Put `workspaceId` on every persisted domain record and derive it from the authenticated session, never request body/query parameters. Every lookup, aggregation, update, media stream, evidence lookup, export and job poll must include the authenticated workspace filter. Reporter ownership checks use `createdBy`. Role checks alone are insufficient without that resource scope.
 
-Use opaque, random server-side sessions in MongoDB, represented in the browser only by an HttpOnly, SameSite cookie (Secure in deployment). Store only a hash of the session secret; rotate on login and role changes; revoke on logout/user deactivation/password change; idle and absolute expiry; CSRF token and Origin checks for state-changing requests; login throttling; Argon2id password hashes; security headers; validated inputs and generic auth errors. Seed the first administrator through a one-time CLI command that prompts for credentials, never a default password. Admin-created invitations use one-time, hashed, expiring tokens; because no mail provider is configured, initial deployment can provision users locally by CLI and show invite links once to an admin. Never log credentials, cookies, tokens, or private media URLs.
+Use opaque, random server-side sessions in MongoDB, represented in the browser only by an HttpOnly, SameSite cookie (Secure in deployment). Store only a hash of the session secret; rotate on login and role changes; revoke on logout/user deactivation/password change; idle and absolute expiry; CSRF token and Origin checks for state-changing requests; login throttling; scrypt password hashes; security headers; validated inputs and generic auth errors. Seed the first administrator through a one-time CLI command that prompts for credentials, never a default password. Admin-created invitations use one-time, hashed, expiring tokens; because no mail provider is configured, initial deployment can provision users locally by CLI and show invite links once to an admin. Never log credentials, cookies, tokens, or private media URLs.
 
 ### Detection reporting
 
@@ -62,7 +62,7 @@ Add schema migration/backfill for existing local rows into an explicit demo work
 - Add role-aware navigation, sign-in, forbidden and member-management pages.
 - Gate: route matrix verifies unauthenticated denial, reporter ownership, inspector capabilities, admin capabilities, cross-workspace IDOR denial, deactivated-user revocation, expiry, and private media/export access.
 
-**Execution:** Implementation is present in the current working tree. Helper-level tests passed; the route-matrix gate is not yet met because no isolated Mongo fixture has been run.
+**Execution:** Implementation and an isolated MongoDB route matrix are present. The integration test covers unauthenticated denial, Reporter ownership, Inspector review, Admin invitations/deactivation, cross-workspace denial, session expiry and private media. Continue to run it outside the restricted shell sandbox so the disposable test database can be reached.
 
 ### Phase 3 — Responsive design and map usability
 
@@ -83,7 +83,7 @@ Add schema migration/backfill for existing local rows into an explicit demo work
 ### Phase 5 — Public demo deployment
 
 - Use a static frontend host plus API/vision runtime, managed database and private object storage. Keep credentials out of Git. Deploy only with authentication and private-media controls working.
-- Free-tier recommendation for a non-sensitive demo: Cloudflare Pages for static web, Render free web service for the API/vision container (or one combined service if model memory requires), MongoDB Atlas free M0, and Cloudflare R2 for persistent private media. Render free instances sleep and have ephemeral local files; therefore uploads/evidence must live in durable object storage and the service is a cold-starting demo, not production SLA. Atlas M0 is a small shared tier. Confirm current memory/runtime constraints with an actual deployment build before locking the topology.
+- Current deployable shape: a Render Docker web service serves React and Express from one origin; a second authenticated Render service runs vision; Atlas holds records and R2 holds private uploads/evidence. `render.yaml` and `docs/DEPLOYMENT.md` contain the bootstrap. The free plan is only a starting point: the Python model image has not been container-built or memory-tested, and may need a paid inference host. Do not treat this as a service-level commitment.
 - Gate: production build, HTTPS and cookie/origin configuration, no demo secrets, private storage authorization, clean demo tenant/data, successful sign-in and full survey/report/review flow, rollback instructions, verified public URL. If account credentials or required external setup are unavailable, finish deploy-ready configuration and ask for the minimum access only after all local work is reviewable.
 
 ## Reanalysis of the plan

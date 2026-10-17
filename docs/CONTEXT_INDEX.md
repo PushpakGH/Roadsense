@@ -17,6 +17,8 @@ Use this index to resume RoadSense work in Cursor, Antigravity, or another codin
 - `docs/ai/DECISIONS.md`: durable technical choices.
 - `docs/ai/ACTION_LOG.md`: chronological work notes.
 - `docs/ai/TEST_STATUS.md`: checks actually run and their outcomes.
+- `docs/DEPLOYMENT.md`: Render/Atlas/R2 demo deployment prerequisites, steps and free-tier caveats.
+- `render.yaml`, `apps/api/Dockerfile`, `services/vision/Dockerfile`: container deployment configuration; container builds still need a running Docker engine.
 - `prompts/resume.md`: compact continuation prompt.
 
 Always keep model evaluation, privacy boundaries, supported media, and remaining product scope explicit in handoff notes. Do not place `.env`, media uploads, database files or model weights into Git.

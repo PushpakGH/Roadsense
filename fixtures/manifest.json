@@ -1,0 +1,19 @@
+{
+  "mode": "sample-dashboard-plus-model-smoke",
+  "containsRoadMedia": true,
+  "containsActualInference": true,
+  "mediaLicense": "CC0-1.0, as declared by the source dataset",
+  "sourceDataset": "Programmer-RD-AI/road-issues-detection-dataset",
+  "sourceRevision": "678373d651033684c4e1aafd6715951e4bfab987",
+  "samples": [
+    {"file":"road-sample.jpg","source":"100_jpg.rf.007bfbb6df4e5d8fcb83ce77f63fb11c.jpg","sha256":"11d04dd4511ba515c26289525b2a8f7424d78b815227f0f3706f4757bd72291e"},
+    {"file":"road-sample-2.jpg","source":"100_jpg.rf.3a05a2a537ad06251dc4a5a1ca4bbf8b.jpg","sha256":"d9033d455ac3ab0a5a6d298fee8022b11084cf96c2a4fea19fad6f1a1245249f"},
+    {"file":"road-sample-3.jpg","source":"101_jpg.rf.26b815bc3d70efe9922044e6dd1ef1f0.jpg","sha256":"e98f01e12b839e16ffe41b96e9335e5d7d620819c698885cc45c686716e76bbb"},
+    {"file":"road-sample-4.jpg","source":"104_jpg.rf.10fc390469a8ef1d75f8803a4827155b.jpg","sha256":"4dd6554c41af48fb40551fb475524fc3273de95a528f0be2fdff5f9cbfc06505"}
+  ],
+  "generatedSmokeClip": {"file":"smoke-clip.mp4","generatedBy":"scripts/make-video-fixture.py","sourceImage":"road-sample-2.jpg","note":"Four repeated frames from a still image. It exercises MP4 decoding/sampling only; it is not road-drive footage."},
+  "simulatedGpsTrack": "gps-track.csv",
+  "smokeRun": {"image":"road-sample-2.jpg","detections":2,"threshold":0.35,"result":"inference-results/road-sample-2.json"},
+  "modelEvaluation": "Not evaluated; smoke images are not a labeled evaluation set.",
+  "uiFixtures": "The dashboard's default observations and route are illustrative. They are not model output."
+}

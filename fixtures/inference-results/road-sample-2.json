@@ -1,0 +1,13 @@
+{
+  "sourceImage": "fixtures/road-sample-2.jpg",
+  "modelVersion": "pothole.onnx",
+  "modelSha256": "91dd7de7a110c61314ea19a958fcc85c7b3461cc6d60d87fefc08b41ac6e32c5",
+  "imageWidth": 640,
+  "imageHeight": 640,
+  "confidenceThreshold": 0.35,
+  "detections": [
+    {"detectionIndex":0,"className":"pothole","confidence":0.6131993532180786,"bbox":[0.23209676742553711,0.5265877723693848,0.9824813842773438,0.8998950004577637]},
+    {"detectionIndex":1,"className":"pothole","confidence":0.3667841851711273,"bbox":[0.7424150466918945,0.002561640739440918,0.9304391860961914,0.11610821485519409]}
+  ],
+  "note": "Actual CPU ONNX smoke output. This is not a labeled accuracy result; see docs/MODEL_CARD.md."
+}

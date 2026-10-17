@@ -1,0 +1,6 @@
+{
+  "model_type": "yolo",
+  "task": "object-detection",
+  "framework": "pytorch",
+  "format": "onnx"
+}

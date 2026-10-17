@@ -1,0 +1,20 @@
+# Verification record — 2026-10-17
+
+## Current phase
+
+- `npm run build` — passed after the multi-view UI and camera/WebM form changes (Vite 6.4.4, 1622 modules).
+- `node --check apps/api/src/server.js` — passed after API summary/issues/analytics and WebM handling changes.
+- Browser workflow — overview, survey list, new survey form, map, review queue, analytics, repeat-drive comparison and service status loaded. Survey detail rendered actual saved video, saved evidence image, grouped candidate, confidence/location and review actions. Repeat-drive comparison returned an observed-in-both match for two saved smoke records.
+- Browser camera was not started, so no camera/location browser permission was requested. Physical-device capture and WebM decode remain unverified.
+- Direct PowerShell requests to localhost were blocked by sandbox socket policy in this phase; the browser did successfully consume the new API-backed routes.
+
+## Prior plumbing checks (before current UI phase)
+
+- Model CPU smoke: local pothole ONNX returned 2 detections on `fixtures/road-sample-2.jpg`; this is not accuracy evaluation.
+- Image API-to-Mongo-to-vision smoke: saved one frame, two GPS-matched observations, one grouped issue.
+- Synthetic MP4 smoke: four sampled/inferred frames, eight observations and one grouped issue; evidence retrieval, persisted review and CSV export succeeded. The two-second clip repeats a still image.
+- Python compile and service startup/health were previously verified.
+
+## Not established
+
+No representative labeled precision/recall, model transfer, real road footage/GPS accuracy, physical phone capture, persistent repeat-pass identity, verified repairs, or production readiness.

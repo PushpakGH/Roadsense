@@ -1,0 +1,36 @@
+# Current state — 2026-10-17
+
+## Runtime
+
+The shared local workspace was running when browser verification was performed:
+
+- Web: `http://127.0.0.1:5173/`
+- Express API/MongoDB: `http://127.0.0.1:3000/api`; browser showed database connected.
+- Vision: `http://127.0.0.1:8000/health`; browser showed model ready.
+- MongoDB: `127.0.0.1:27017`, data under ignored `storage/mongodb/`.
+
+If the page stops responding, inspect local ports/processes and restart services using README. API shell requests are blocked by the current sandbox network policy, but the browser loaded the app’s live API-backed views during this work.
+
+## Implemented product views
+
+- Operations overview and saved survey table use live Mongo-backed summary data.
+- Survey list and detail with uploaded clip playback, timestamp navigation, grouped evidence frames, GPS/camera location context, review notes/decisions and CSV export link.
+- Upload survey page accepts JPG/PNG/MP4/WebM (50 MB); video sampled at 2 FPS, up to 30 sec.
+- Phone browser capture records muted WebM, up to 30 sec. GPS is optional and opt-in when capture begins; points are written as video-relative CSV.
+- Road map filters GPS-matched candidates by review status.
+- Review queue shows evidence and saves a human confirm/reject with note.
+- Field reports aggregate saved survey, issue, review and visual-priority counts.
+- Repeat-drive compare links candidate points within 25 m and labels results as observed in both/only earlier/only later; no absent candidate is called repaired.
+- Local service-status view shows API, DB, model, limits and prototype constraints.
+- API exposes `/dashboard/summary`, `/analytics`, and enriched `/issues` list routes.
+
+## Checks performed for this phase
+
+- `npm run build` succeeded after the UI and camera changes (Vite, 1622 modules).
+- `node --check apps/api/src/server.js` succeeded.
+- In-browser navigation verified overview, survey list, survey detail/evidence, create form, map, review queue, analytics, repeat-drive compare output, and service-status page against actual local data. Comparison successfully matched two smoke survey detections at zero meters.
+- Camera capture was not exercised on a physical device; actual browser permissions and WebM codec support depend on device/browser.
+
+## Scope
+
+Working local product prototype, not a production municipal service. Pothole class only. No labeled local evaluation or accuracy metrics. Cross-survey matching is transient and GPS-only; no persistent issue identity or repair workflow. Route segment condition is not established by candidate markers. No authentication, durable jobs/retries, production retention controls, or external deployment. See `docs/ai/KNOWN_ISSUES.md`.

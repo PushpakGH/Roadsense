@@ -1,0 +1,7 @@
+{
+  "source": "https://huggingface.co/peterhdd/pothole-detection-yolov8",
+  "revision": "da7747eea7abb4319a0f55961f31809a16c1b10a",
+  "format": "onnx",
+  "classes": ["pothole"],
+  "basis": "The pinned model card states the detector has exactly one class named pothole. The exported ONNX graph labels its class 0 numerically, so this reviewed map restores the documented class name after verifying the model has one class."
+}

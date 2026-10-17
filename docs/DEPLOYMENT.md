@@ -9,7 +9,7 @@ This is a deployable **demo topology**, not an operations-grade municipal servic
 - An Atlas database user with access to the RoadSense database and a network rule that permits the Render service's egress. Prefer a narrow egress allowlist; use a broad rule only for a short-lived demo if the provider's egress cannot be constrained.
 - Review the source model card and local-data policy before uploading any real road or bystander footage.
 
-The current workspace has no Git remote, connected cloud accounts, or Render/Cloudflare credentials. The deployment files are ready, but the hosted deployment cannot be created until a repository is pushed and the provider setup below is completed. Never paste account passwords or API tokens into chat.
+The current workspace has no Git remote. GitHub is connected in the app, but Render and Atlas are not connected, and no Cloudflare credentials are configured. The deployment files are ready, but the hosted deployment cannot be created until a repository is pushed and the provider setup below is completed. Never paste account passwords or API tokens into chat. For local laptop testing with local disk storage, use [LOCAL_FIELD_TEST.md](LOCAL_FIELD_TEST.md) instead; no hosted account is required.
 
 ## Deploy
 

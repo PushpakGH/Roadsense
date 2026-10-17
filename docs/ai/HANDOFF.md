@@ -15,7 +15,7 @@ React route view → Express API → MongoDB survey/job/observation/issue/review
 5. Add a repair-status workflow and before/after evidence. Never equate detector absence with repair; require human confirmation and route coverage.
 6. Build/label a local test set and report precision/recall by conditions before operational claims.
 7. Build both deployment images. Docker Desktop is installed but its engine is unavailable to the current command runtime. Validate private S3 media upload/range streaming and end-to-end vision with disposable storage.
-8. Attach a Git remote and configure Render, Atlas and R2 with `docs/DEPLOYMENT.md`, then run first-admin bootstrap and full hosted acceptance. No Git remote or provider credentials are connected yet. Free-tier vision memory is unknown; select a paid inference host if the service does not fit.
+8. The user currently prefers no-cloud local storage. Verify local service readiness using `docs/LOCAL_FIELD_TEST.md` before a road test. Preserve the optional hosted path and `docs/DEPLOYMENT.md`; GitHub is connected in the app but no Git remote exists, while Atlas and Render are unconnected and R2 has no credentials configured. Only resume hosted setup when the user requests it. Free-tier vision memory is unknown; select a paid inference host if the service does not fit.
 9. Add durable queue/retry, retention/delete controls and idempotent report/job recovery.
 10. Add verified road-segment map aggregation from authoritative road geometry rather than coloring segments from sparse candidate pins.
 

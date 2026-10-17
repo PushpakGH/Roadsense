@@ -1,0 +1,62 @@
+# Local RoadSense field test
+
+RoadSense can run without GitHub, Render, Atlas, Cloudflare, or any remote media store. Keep these settings in `apps/api/.env`:
+
+```dotenv
+HOST=127.0.0.1
+MONGODB_URI=mongodb://127.0.0.1:27017/roadsense
+VISION_URL=http://127.0.0.1:8000
+STORAGE_PROVIDER=local
+STORAGE_DIR=../../../storage
+COOKIE_SECURE=false
+```
+
+Leave the S3/R2 settings blank. Uploaded video, source images, and evidence stay under the ignored local `storage/` directory; MongoDB records stay under `storage/mongodb/`. Do not commit `.env`, real road footage, or the MongoDB data directory.
+
+## Start the local services (Windows)
+
+Open three PowerShell terminals at the repository root.
+
+1. Start MongoDB. MongoDB Community Server must be installed:
+
+   ```powershell
+   New-Item -ItemType Directory -Force storage/mongodb | Out-Null
+   mongod --dbpath (Join-Path (Get-Location) 'storage/mongodb') --bind_ip 127.0.0.1 --port 27017
+   ```
+
+2. Start the API and web app:
+
+   ```powershell
+   npm install
+   npm run dev
+   ```
+
+   Open the Vite URL printed in the terminal (normally `http://127.0.0.1:5173`).
+
+3. Start the vision service:
+
+   ```powershell
+   services/vision/.venv/Scripts/uvicorn.exe services.vision.app.main:app --host 127.0.0.1 --port 8000
+   ```
+
+   If `.venv` is missing, create it with `py -3.12 -m venv services/vision/.venv` and install `services/vision/requirements.txt`. The pinned model is downloaded into the ignored local model directory on first setup if it is not already present.
+
+## Sign in and test
+
+The recommended local setup keeps authentication enabled. With MongoDB running, create the first admin once:
+
+```powershell
+npm --workspace apps/api run auth:bootstrap
+```
+
+The command securely prompts for an email, display name, and password; no default password is created. Sign in with that account. For a private, single-user laptop demo only, authentication may be disabled by removing `AUTH_ENABLED=true`; the API then binds to loopback and grants local operator access. Never expose that mode to a LAN or public tunnel.
+
+For a first test, upload a short phone-recorded video and a CSV track with columns `timeSec,latitude,longitude`. Track times are seconds from the start of the video. Keep the clip under 30 seconds and 50 MB. The detector samples two frames per second and currently identifies potholes only. Review every candidate as a lead, not a measured road condition or repair instruction.
+
+## Phone camera and GPS limitation
+
+Browsers generally require a secure HTTPS origin for camera and precise geolocation access. `http://127.0.0.1` is considered secure only on the same device. When the site is opened from a phone using the laptop's LAN IP, those browser permissions may be unavailable. For now, the reliable no-cloud test is to record the phone video/track and upload the files from the laptop. A live phone-browser capture needs a trusted HTTPS setup; if you later choose a tunnel, enable authentication first and understand that the app becomes reachable from outside the laptop even though media remains on local disk.
+
+## Hosted path stays optional
+
+Render, Atlas, and S3-compatible private media support remain available in `render.yaml` and [DEPLOYMENT.md](DEPLOYMENT.md). Do not create or configure hosted resources to use this local workflow. To switch later, back up the local database and media, configure hosted secrets, and test a disposable survey before using real footage.

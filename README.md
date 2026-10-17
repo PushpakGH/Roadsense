@@ -4,6 +4,8 @@ RoadSense is a local road-inspection workspace for municipal operations teams. I
 
 ## Start on Windows
 
+For a complete no-cloud setup and phone-video workflow, see [Local field test](docs/LOCAL_FIELD_TEST.md). Local media storage is the default; no cloud account is required.
+
 Requirements: Node.js 20+, Python 3.10+, MongoDB Community Server. Model setup details and checksum are in [the model card](docs/MODEL_CARD.md). The local ONNX file is intentionally ignored by Git.
 
 1. Install workspace dependencies with `npm install`.
@@ -53,6 +55,6 @@ Authentication uses workspace roles: **Reporter** (submit and inspect own captur
 
 The UI uses React/CSS with accessible custom controls, Vite, Leaflet and Lucide. The provided component registry JSON files were reviewed as metadata references only; see [component library review](docs/COMPONENT_LIBRARY_REVIEW.md). The reviewed plan and deployment trade-offs are in [PRODUCTION_PLAN.md](docs/PRODUCTION_PLAN.md).
 
-## Demo deployment
+## Optional demo deployment
 
 See [deployment instructions](docs/DEPLOYMENT.md) and the Render Blueprint in `render.yaml`. The app/API share one origin; private media is stored through an S3-compatible adapter. A free-tier vision container may exceed available memory and has not been load-tested. Configure accounts and secrets before creating hosted resources; do not use real footage until the full privacy and authorization flow is verified.

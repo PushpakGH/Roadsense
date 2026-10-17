@@ -2,16 +2,11 @@
 
 ## Runtime
 
-The shared local workspace was running when browser verification was performed:
+RoadSense has a complete local/no-cloud configuration path documented in [LOCAL_FIELD_TEST.md](../LOCAL_FIELD_TEST.md). `apps/api/.env` points at local MongoDB and the vision service; it does not set `AUTH_ENABLED`, so the current single-user local setup is unauthenticated and must stay loopback-only. Media provider defaults to local disk (`storage/`). The ONNX model and Python environment are already present.
 
-- Web: `http://127.0.0.1:5173/`
-- Express API/MongoDB: `http://127.0.0.1:3000/api`; browser showed database connected.
-- Vision: `http://127.0.0.1:8000/health`; browser showed model ready.
-- MongoDB: `127.0.0.1:27017`, data under ignored `storage/mongodb/`.
-- The local `.env` does not set `AUTH_ENABLED`; local auth remains disabled unless explicitly enabled. Read-only account counts on 2026-10-17 found zero users and zero active admins. If enabling local auth, run the hidden-password bootstrap before signing in; never insert a default password.
-- On 2026-10-17, the in-app browser reloaded `http://127.0.0.1:5173/map` successfully and showed the workspace, saved candidate list and connected API/database status. A second dev server briefly selected `5174` because `5173` was already occupied, and was stopped.
+Current runtime was not verifiable from this tool session: socket access to localhost is denied by the shell sandbox. A local Vite launch selected port `5174` because `5173` was occupied, and that duplicate process was stopped. A `mongod` process appeared to hold the local database lock, but port `27017` could not be reached from this session. Check the in-app browser and restart MongoDB, API/web and vision services per the local field test guide before field use. Do not claim readiness until `/api/health` reports database connected, model ready and vision reachable.
 
-If the page stops responding, inspect local ports/processes and restart services using README. API shell requests are blocked by the current sandbox network policy, but the browser loaded the app’s live API-backed views during this work.
+MongoDB account counts on 2026-10-17 were zero users and zero active admins. If enabling auth, run the hidden-password bootstrap before signing in; never insert a default password.
 
 ## Implemented product views
 
@@ -46,4 +41,4 @@ Working local product prototype, not a production municipal service. Pothole cla
 
 Deployment prep now includes S3-compatible private media support, Dockerfiles for API/web and vision, pinned model download/checksum verification, Render blueprint and account setup guide. The React app and API share one production origin. Docker builds and hosted storage/inference are not verified because Docker's engine is unavailable to this runtime and cloud credentials/remotes are not connected. Free-tier vision may exceed memory limits. See `docs/DEPLOYMENT.md`.
 
-Auth route verification now also covers CSRF rejection, untrusted origin denial, one-time invite use, logout, session revocation, login lockout and unknown-account timing path. The API build, unit tests, integration test, Python syntax and model checksum have passed. Public deployment is blocked on Git remote and provider setup; user has been told not to send secrets in chat.
+Auth route verification now also covers CSRF rejection, untrusted origin denial, one-time invite use, logout, session revocation, login lockout and unknown-account timing path. The API build, unit tests, integration test, Python syntax and model checksum have passed. GitHub is connected in the app, but there is no Git remote; Atlas and Render remain unconnected. Cloudflare R2 credentials are intentionally not configured. The user wants local storage for now while preserving the hosted option; never send secrets in chat.

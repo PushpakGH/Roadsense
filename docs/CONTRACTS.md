@@ -16,6 +16,7 @@ The report's precision/recall/accuracy values remain unavailable without a repre
 ## API routes
 
 - `GET /api/auth/session`, `POST /api/auth/login`, `POST /api/auth/accept-invite`
+- Web auth links: `/login`, `/register` (first-admin setup or invite token), `/recover-admin`; legacy `/register-admin` and `/accept-invite` links remain supported.
 - Local loopback setup/recovery only: `POST /api/auth/initial-admin`, `POST /api/auth/local-admin-reset` (8–128 character passwords, no email delivery)
 - Authenticated: `POST /api/auth/logout`, `POST /api/auth/password`, `GET /api/auth/members`, `POST /api/auth/invitations`, `PATCH /api/auth/members/:id`
 - `GET /api/health`

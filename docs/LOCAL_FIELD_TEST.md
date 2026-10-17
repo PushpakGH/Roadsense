@@ -56,7 +56,7 @@ If the admin account is still active but you forgot its password, choose **Reset
 
 ## Test each role
 
-The first account is an **Admin** and signs in to **Workspace access**. Create two invitations using unique email-shaped local addresses such as `reporter@local.test` and `inspector@local.test`. No email is sent: copy each one-time link from the page. Set a password of 8 or more characters for each account. After login, Admin lands on Workspace access, Inspector on Review queue, and Reporter on My submissions. The `.test` addresses are local labels; invitation acceptance does not verify or send email.
+The first account is an **Admin** and signs in to **Workspace access**. Create two invitations using unique email-shaped local addresses such as `reporter@local.test` and `inspector@local.test`. No email is sent: copy each one-time link from the page. Sign out, open the link (now `/register?token=…`), and set a password of 8 or more characters. After login, Admin lands on `/admin` (Workspace access), Inspector on `/review` (Review queue), and Reporter on `/surveys` (My submissions). The `.test` addresses are local labels; invitation acceptance does not verify or send email.
 
 | Role | Pages and access |
 | --- | --- |

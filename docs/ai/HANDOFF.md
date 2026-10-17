@@ -6,7 +6,7 @@ Use `docs/CONTEXT_INDEX.md` and `docs/START_HERE.md`; context is intentionally s
 
 For Windows local development, use `npm run dev:local`; it starts or reuses local MongoDB and then starts web/API. First-run setup creates the admin; normal sign-in uses the email and password stored in MongoDB. See `docs/LOCAL_FIELD_TEST.md` for setup and local data paths.
 
-Auth landing pages are role-specific: Admin `/admin`, Inspector `/review`, Reporter `/surveys`. If no active admin exists, `/register-admin` opens first-admin registration. If the admin is active but forgot their password, `/recover-admin` provides local-only reset and revokes their existing sessions. Password minimum is 8 characters for setup, recovery, invitation activation and password changes.
+Auth landing pages are role-specific: Admin `/admin`, Inspector `/review`, Reporter `/surveys`. `/register` is first-admin registration when no active admin exists and accepts role invitations at `/register?token=…`; `/register-admin` and `/accept-invite` remain legacy aliases. When an admin exists, `/register` explains the invite/recovery flow. If the admin is active but forgot their password, `/recover-admin` provides local-only reset and revokes their existing sessions. Password minimum is 8 characters for setup, recovery, invitation activation and password changes.
 
 React route view → Express API → MongoDB survey/job/observation/issue/review records; video inference delegated to local FastAPI ONNX service. Capture uses `POST /api/surveys`, optional GPS CSV, `POST /api/surveys/:id/process`, job polling, then detail/review/export. Summary, issue search and report endpoints are implemented.
 

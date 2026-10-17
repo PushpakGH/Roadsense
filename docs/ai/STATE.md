@@ -13,6 +13,8 @@ If the page stops responding, inspect local ports/processes and restart services
 
 ## Implemented product views
 
+- Per-survey report shows job history/errors and frame counts, observation vs candidate totals, review and visual-priority distributions, GPS match coverage, confidence summary, evidence-linked candidate register, print layout and per-observation CSV.
+
 - Operations overview and saved survey table use live Mongo-backed summary data.
 - Survey list and detail with uploaded clip playback, timestamp navigation, grouped evidence frames, GPS/camera location context, review notes/decisions and CSV export link.
 - Upload survey page accepts JPG/PNG/MP4/WebM (50 MB); video sampled at 2 FPS, up to 30 sec.
@@ -33,4 +35,4 @@ If the page stops responding, inspect local ports/processes and restart services
 
 ## Scope
 
-Working local product prototype, not a production municipal service. Pothole class only. No labeled local evaluation or accuracy metrics. Cross-survey matching is transient and GPS-only; no persistent issue identity or repair workflow. Route segment condition is not established by candidate markers. No authentication, durable jobs/retries, production retention controls, or external deployment. See `docs/ai/KNOWN_ISSUES.md`.
+Working local product prototype, not a production municipal service. Pothole class only. No labeled local evaluation or accuracy metrics. Cross-survey matching is transient and GPS-only; no persistent issue identity or repair workflow. Route segment condition is not established by candidate markers. No authentication, durable jobs/retries, production retention controls, or external deployment. The production readiness plan is `docs/PRODUCTION_PLAN.md`. See `docs/ai/KNOWN_ISSUES.md`.

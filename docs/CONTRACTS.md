@@ -7,8 +7,11 @@
 - **Observation:** one detection in one frame, timestamp, pothole class, confidence, normalized `[x1,y1,x2,y2]`, source dimensions, evidence key, optional GeoJSON point, location provenance and model version.
 - **Issue:** one or more observations grouped within the same survey; representative observation, visual priority/reason, review state and optional approximate GPS point.
 - **Review:** issue, decision (`confirmed|rejected|needs_inspection`), note, reviewer and timestamp.
+- **Detection report:** read-only per-survey summary from persisted jobs, observations, grouped issues and review history; distinguishes frame observations from candidate issues.
 
 Confidence is detector confidence, not severity. Priority uses normalized bbox area and is not a depth, safety, repair-cost or engineering measurement. GeoJSON uses `[longitude, latitude]`. GPS CSV columns are `timeSec,latitude,longitude`, video-relative. Interpolate only between samples with a maximum 5-second interval; never extrapolate. Camera position is approximate defect position.
+
+The report's precision/recall/accuracy values remain unavailable without a representative labeled test set. Confidence summaries describe model outputs and must not be presented as model quality. Report CSV contains one row per observation and escapes spreadsheet formulas.
 
 ## API routes
 
@@ -17,6 +20,7 @@ Confidence is detector confidence, not severity. Priority uses normalized bbox a
 - `GET /api/analytics`
 - `GET /api/issues?surveyId=&reviewStatus=&visualPriority=&limit=`
 - `POST/GET /api/surveys`; `GET /api/surveys/:id`
+- `GET /api/surveys/:id/report`, `GET /api/surveys/:id/report.csv`
 - `POST /api/surveys/:id/process`; `GET /api/jobs/:id`
 - `GET /api/surveys/:id/observations`, `GET /api/surveys/:id/issues`
 - `GET /api/issues/:id`, `PATCH /api/issues/:id/review`

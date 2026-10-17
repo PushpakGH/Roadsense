@@ -2,6 +2,10 @@
 
 ## Current phase
 
+- Detection report: `npm run build`, `node --check apps/api/src/server.js`, and `git diff --check` passed.
+- Browser report check on a saved synthetic video survey reconciled 8 observations, 1 grouped candidate, 4/4 processed/sampled frames, 8/8 GPS matched detections, 1 confirmed review and its note. Confidence appeared as model confidence. Precision/recall remained unavailable with the reason shown. The CSV and print actions rendered.
+- The first browser pass found a missing `await` on the review history query; fixed, then reloaded the report successfully. No stored survey data was changed.
+
 - `npm run build` — passed after the multi-view UI and camera/WebM form changes (Vite 6.4.4, 1622 modules).
 - `node --check apps/api/src/server.js` — passed after API summary/issues/analytics and WebM handling changes.
 - Browser workflow — overview, survey list, new survey form, map, review queue, analytics, repeat-drive comparison and service status loaded. Map showed GPS route segments with nearby candidate-priority coloring; routes are simplified to at most 600 points for display. Survey detail rendered actual saved video, saved evidence image, grouped candidate, confidence/location and review actions. Repeat-drive comparison returned an observed-in-both match for two saved smoke records.

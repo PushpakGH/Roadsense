@@ -22,6 +22,7 @@
 - [x] Same-origin production app/API container, pinned/checksummed model bootstrap, vision token gate, Render Blueprint and deploy handoff documentation.
 - [x] Rechecked production web build, API helper tests, isolated auth integration matrix and model checksum after storage/deployment changes.
 - [x] Hardened login failure throttling with bounded source/email windows and uniform unknown-user password hashing; expanded auth integration for CSRF, untrusted origins, one-time invitations, logout revocation and lockout behavior.
+- [x] Added a local-only first-admin setup flow and role-specific access overview; local browser mode now uses authenticated accounts while media remains on laptop storage.
 
 ## Remaining prototype/product work
 
@@ -35,7 +36,7 @@
 - [ ] Finish UI browser QA at 320/390/768/desktop widths and with keyboard-only navigation.
 - [ ] Start Docker engine and build/load-test both containers; validate S3-compatible upload, authorized range playback and full vision flow with throwaway data.
 - [ ] Provision Render/Atlas/R2 and complete hosted end-to-end acceptance; choose a paid inference host if free-tier memory is insufficient.
-- [ ] Run the hidden-password first-admin bootstrap after the deployment database URI has been configured; no accounts exist in the current local Mongo database.
+- [ ] Complete first-admin setup in the local browser, then create Reporter and Inspector test accounts from Workspace access and verify sign-in/navigation for all three roles.
 - [ ] Add durable worker/retry and retention/delete controls.
 - [ ] Run operator usability review.
-- [ ] Make a professional Git commit for the verified storage/deployment preparation phase.
+- [x] Make a professional Git commit for the verified storage/deployment preparation phase.

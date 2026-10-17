@@ -2,16 +2,16 @@
 
 ## Runtime
 
-RoadSense has a complete local/no-cloud configuration path documented in [LOCAL_FIELD_TEST.md](../LOCAL_FIELD_TEST.md). `apps/api/.env` points at local MongoDB and the vision service; it does not set `AUTH_ENABLED`, so the current single-user local setup is unauthenticated and must stay loopback-only. Media provider defaults to local disk (`storage/`). The ONNX model and Python environment are already present.
+RoadSense has a complete local/no-cloud configuration path documented in [LOCAL_FIELD_TEST.md](../LOCAL_FIELD_TEST.md). Local `apps/api/.env` enables authentication, loopback-only first-admin setup, and local disk media. The ONNX model and Python environment are already present. The browser at `http://127.0.0.1:5173/` now shows the first-admin setup page; `/auth/session` reports setup required, confirming the API and local database are responding. The user must choose and submit their own admin password in that browser; do not enter credentials for them. Reporter and Inspector test accounts still need to be invited after admin setup.
 
-Current runtime was not verifiable from this tool session: socket access to localhost is denied by the shell sandbox. A local Vite launch selected port `5174` because `5173` was occupied, and that duplicate process was stopped. A `mongod` process appeared to hold the local database lock, but port `27017` could not be reached from this session. Check the in-app browser and restart MongoDB, API/web and vision services per the local field test guide before field use. Do not claim readiness until `/api/health` reports database connected, model ready and vision reachable.
+This session's shell cannot make direct requests to loopback because of sandbox socket restrictions. A duplicate Vite dev server briefly selected port `5174` and was stopped. The existing browser app remains on port `5173`. Vision readiness was shown before auth changes, but repeat the local service-status check after admin setup and before field use.
 
-MongoDB account counts on 2026-10-17 were zero users and zero active admins. If enabling auth, run the hidden-password bootstrap before signing in; never insert a default password.
+MongoDB account counts on 2026-10-17 were zero users and zero active admins in the default workspace. Initial-admin setup can now be completed in the local browser, or through the hidden-password bootstrap CLI. Never insert a default password.
 
 ## Implemented product views
 
 - Per-survey report shows job history/errors and frame counts, observation vs candidate totals, review and visual-priority distributions, GPS match coverage, confidence summary, evidence-linked candidate register, print layout and per-observation CSV.
-- Optional auth mode adds Reporter, Inspector and Admin roles; scrypt passwords, CSRF-protected revocable sessions, invite acceptance, member controls, workspace filters and reporter ownership filters, plus a repeatable first-admin/data migration CLI.
+- Auth adds Reporter, Inspector and Admin roles; scrypt passwords, CSRF-protected revocable sessions, invite acceptance, member controls, workspace filters and reporter ownership filters, plus a repeatable first-admin/data migration CLI and local-only first-admin browser setup.
 - Updated field typography and a map workspace with searchable/filterable candidates, synchronized marker/list selection, route visibility, fit/reset controls and responsive stacking on narrow screens.
 - UI base uses system typography, touch-sized actions, report print styles, and a CSS-backed Button variant component following shadcn's API convention. Supplied catalogs remain metadata, not copied source.
 - Authenticated startup requires MongoDB and a completed bootstrap; if the browser cannot load auth state, it stays on the sign-in view instead of falling back to local public mode. The setup page now accurately reflects remaining durability and evaluation gaps.

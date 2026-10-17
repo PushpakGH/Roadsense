@@ -3,7 +3,7 @@
 ## Services
 
 - **Web:** React 18 and Vite. Views are separated by pathname: overview, surveys, new survey, survey detail, road map, review queue, reports, repeat-drive comparison and local service status. Leaflet provides the interactive map.
-- **API:** Node.js/Express with Multer and Mongoose. Validates uploads, manages surveys/jobs, persists observations/issues/reviews and exposes summary/map/analytics/report data. Optional auth uses workspace-bound users, password hashes and revocable Mongo sessions; every protected route scopes its database query.
+- **API:** Node.js/Express with Multer and Mongoose. Validates uploads, manages surveys/jobs, persists observations/issues/reviews and exposes summary/map/analytics/report data. Auth uses workspace-bound users, password hashes and revocable Mongo sessions; every protected route scopes its database query. Local development includes a loopback-only, one-time first-admin screen; production still requires the explicit admin bootstrap and has no public setup route.
 - **Vision:** FastAPI service using the local pothole ONNX model through Ultralytics/ONNX Runtime CPU. It samples video at 2 FPS (maximum 30 seconds) and writes evidence frames.
 - **Database/storage:** MongoDB and local project storage. Both web/API and vision access local media directories; keep services loopback-only.
 

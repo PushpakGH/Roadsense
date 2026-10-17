@@ -77,6 +77,7 @@ test('auth routes enforce workspace, role, ownership, revocation and private med
       env: {
         ...process.env,
         AUTH_ENABLED: 'true',
+        ALLOW_LOCAL_AUTH_SETUP: 'true',
         MONGODB_URI: mongoUri,
         STORAGE_DIR: storage,
         PORT: String(port),
@@ -89,6 +90,18 @@ test('auth routes enforce workspace, role, ownership, revocation and private med
       stdio: ['ignore', 'ignore', 'pipe']
     });
     await waitForApi(server);
+
+    let setup = await request('/auth/session');
+    assert.equal(setup.data.setupRequired, true, 'empty local workspace offers first-admin setup');
+    setup = await request('/auth/initial-admin', { method: 'POST', originValue: 'https://attacker.example', body: { email: 'local.admin@test.invalid', name: 'Local admin', password: 'first-admin-password' } });
+    assert.equal(setup.response.status, 403, 'first-admin setup rejects an untrusted origin');
+    setup = await request('/auth/initial-admin', { method: 'POST', body: { email: 'local.admin@test.invalid', name: 'Local admin', password: 'first-admin-password' } });
+    assert.equal(setup.response.status, 201, 'loopback first-admin setup creates an administrator');
+    assert.equal(setup.data.user.role, 'admin');
+    setup = await request('/auth/session');
+    assert.equal(setup.data.setupRequired, false, 'first-admin setup closes after administrator creation');
+    setup = await request('/auth/initial-admin', { method: 'POST', body: { email: 'second.admin@test.invalid', name: 'Second admin', password: 'second-admin-password' } });
+    assert.equal(setup.response.status, 409, 'first-admin setup cannot create a second initial administrator');
 
     const db = connection.db;
     const [workspaceA, workspaceB] = await db.collection('workspaces').insertMany([

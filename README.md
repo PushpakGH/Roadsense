@@ -17,13 +17,13 @@ New-Item -ItemType Directory -Force storage/mongodb | Out-Null
 mongod --dbpath (Join-Path (Get-Location) 'storage/mongodb') --bind_ip 127.0.0.1 --port 27017
 ```
 
-4. Create the local API configuration from `apps/api/.env.example` if you have not already, and confirm `AUTH_ENABLED=true` in `apps/api/.env`. With authentication enabled, initialize the workspace and first administrator once from a terminal:
+4. Create the local API configuration from `apps/api/.env.example` if you have not already. Keep `AUTH_ENABLED=true`, `ALLOW_LOCAL_AUTH_SETUP=true`, and `STORAGE_PROVIDER=local` for the laptop workflow. On first open, the local-only setup page creates the first admin; the CLI below is an alternative:
 
 ```powershell
 npm --workspace apps/api run auth:bootstrap
 ```
 
-The bootstrap asks for an email and name, then securely prompts for a password without echoing it. It also moves existing local surveys and related records into the default workspace. It can be run again safely.
+The bootstrap asks for an email and name, then securely prompts for a password without echoing it. It also moves existing local surveys and related records into the default workspace. It can be run again safely. The first admin can invite Reporter and Inspector accounts at **Workspace access**; email is not configured, so accept each copied invite link locally after signing out.
 
 5. Start the web app and API with `npm run dev`.
 6. Start the vision service in another terminal:

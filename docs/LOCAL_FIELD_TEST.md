@@ -9,6 +9,8 @@ VISION_URL=http://127.0.0.1:8000
 STORAGE_PROVIDER=local
 STORAGE_DIR=../../../storage
 COOKIE_SECURE=false
+AUTH_ENABLED=true
+ALLOW_LOCAL_AUTH_SETUP=true
 ```
 
 Leave the S3/R2 settings blank. Uploaded video, source images, and evidence stay under the ignored local `storage/` directory; MongoDB records stay under `storage/mongodb/`. Do not commit `.env`, real road footage, or the MongoDB data directory.
@@ -43,13 +45,25 @@ Open three PowerShell terminals at the repository root.
 
 ## Sign in and test
 
-The recommended local setup keeps authentication enabled. With MongoDB running, create the first admin once:
+The recommended local setup keeps authentication enabled. On first open, RoadSense now shows a one-time administrator setup form. It is enabled only when `ALLOW_LOCAL_AUTH_SETUP=true`, `NODE_ENV` is not production, the API binds to loopback, and the request comes from the same laptop. Choose your own email and password (12 or more characters); no password is seeded. This setup closes as soon as the first active admin is created. `auth:bootstrap` remains available as a terminal alternative:
 
 ```powershell
 npm --workspace apps/api run auth:bootstrap
 ```
 
 The command securely prompts for an email, display name, and password; no default password is created. Sign in with that account. For a private, single-user laptop demo only, authentication may be disabled by removing `AUTH_ENABLED=true`; the API then binds to loopback and grants local operator access. Never expose that mode to a LAN or public tunnel.
+
+## Test each role
+
+The first account is an **Admin**. Open **Workspace access** and create two invitations using unique email-shaped local addresses such as `reporter@local.test` and `inspector@local.test`. No email is sent: copy each one-time link from the page. Sign out before opening a link, set a password for that account, then sign out and repeat for the other role. The `.test` addresses are local labels; invitation acceptance does not verify or send email.
+
+| Role | Pages and access |
+| --- | --- |
+| Reporter | My submissions, New capture, and evidence/report pages for surveys that reporter created. Cannot use map, workspace review, analytics, repeat-drive comparison, or member administration. |
+| Inspector | Overview, Survey drives, Road map, Review queue, Field reports, and Repeat drives for the workspace. Can review candidates; cannot manage members. |
+| Admin | All inspector pages plus Workspace access, member invitations, role changes, deactivation, and account security. |
+
+To compare roles on one laptop, create the accounts once and sign out between them. Create a new capture as Reporter, review the workspace from Inspector, and use Admin to manage the two accounts. Existing unowned local surveys are assigned to the first admin during setup; the Reporter sees surveys they submit after sign-in.
 
 For a first test, upload a short phone-recorded video and a CSV track with columns `timeSec,latitude,longitude`. Track times are seconds from the start of the video. Keep the clip under 30 seconds and 50 MB. The detector samples two frames per second and currently identifies potholes only. Review every candidate as a lead, not a measured road condition or repair instruction.
 

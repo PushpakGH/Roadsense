@@ -43,3 +43,11 @@ No representative labeled precision/recall, model transfer, real road footage/GP
 - Local DB account count is zero (no users/admin). Initial admin setup is a hidden-password CLI bootstrap; there is no safe pre-seeded password.
 - Road capture instructions now specify HTTPS, a securely mounted phone/passenger operator, short test clips, GPS/track caveats and manual review. Public field test remains blocked on a pushed Git repo and Render/Atlas/R2 setup.
 - Attempted to start Docker Desktop; the engine remains unavailable/permission-denied to this runtime, so the Docker images were not built.
+
+## Local role onboarding (2026-10-17)
+
+- Added a first-admin setup form gated by `AUTH_ENABLED=true`, `ALLOW_LOCAL_AUTH_SETUP=true`, non-production mode, loopback bind and loopback request address. It closes after an active admin exists; production still has no open setup route.
+- Admin workspace now describes Reporter, Inspector and Admin page access and explains that local invitations are copied/accepted manually because email is not configured.
+- `npm run build` passed (Vite 6.4.4, 1623 modules); API helper tests passed (6/6); `node --check` and `git diff --check` passed.
+- Isolated auth integration passed (1/1) with checks for first-admin setup availability, untrusted-origin rejection, successful first-admin creation, setup closure and rejection of a second initial admin, plus the prior role/session/invitation/security matrix.
+- Browser reload at `http://127.0.0.1:5173/` visibly reached “Create the first admin”. User credential entry remains a handoff; no Reporter/Inspector login session was created during this turn.

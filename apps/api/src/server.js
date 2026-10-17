@@ -19,6 +19,7 @@ const app = express();
 // Render terminates TLS at a single trusted ingress hop; never trust arbitrary forwarded headers locally.
 if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 const AUTH_ENABLED = process.env.AUTH_ENABLED === 'true';
+const LOCAL_AUTH_SETUP_ENABLED = AUTH_ENABLED && process.env.NODE_ENV !== 'production' && process.env.ALLOW_LOCAL_AUTH_SETUP === 'true' && ['127.0.0.1','localhost','::1'].includes(process.env.HOST || '127.0.0.1');
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://127.0.0.1:5173,http://localhost:5173').split(',').map(x => x.trim()).filter(Boolean);
 if (process.env.NODE_ENV === 'production' && !AUTH_ENABLED) throw new Error('AUTH_ENABLED=true is required in production.');
 if (process.env.NODE_ENV === 'production' && (!process.env.ALLOWED_ORIGINS || !process.env.MONGODB_URI || !process.env.VISION_URL)) throw new Error('Production requires explicit ALLOWED_ORIGINS, MONGODB_URI, and VISION_URL.');
@@ -62,18 +63,34 @@ function mapRoute(points=[],max=600){if(points.length<=max)return points;const l
 function locate(points,t){if(!points?.length||t==null)return null;let lo=0,hi=points.length-1;while(lo+1<hi){const m=(lo+hi)>>1;if(points[m].timeSec<=t)lo=m;else hi=m}const a=points[lo],b=points[Math.min(lo+1,points.length-1)];if(t<a.timeSec||t>b.timeSec||b.timeSec-a.timeSec>5)return null;const f=b.timeSec===a.timeSec?0:(t-a.timeSec)/(b.timeSec-a.timeSec);return {type:'Point',coordinates:[a.longitude+(b.longitude-a.longitude)*f,a.latitude+(b.latitude-a.latitude)*f]}}
 const api=express.Router();
 const loginAttempts=new Map();
+let initialAdminSetupInProgress=false;
 const loginWindowMs=15*60*1000,loginAttemptLimit=8,loginAttemptMapCap=5000;
 const sessionCookie='roadsense.sid',csrfCookie='roadsense.csrf';
 const cookieOptions=(httpOnly,maxAge)=>({httpOnly,secure:secureCookie,sameSite:cookieSameSite,path:'/',maxAge});
 function setSessionCookies(res,token,csrf){res.cookie(sessionCookie,token,cookieOptions(true,7*24*60*60*1000));res.cookie(csrfCookie,csrf,cookieOptions(false,7*24*60*60*1000))}
 function clearSessionCookies(res){res.clearCookie(sessionCookie,{...cookieOptions(true),maxAge:undefined});res.clearCookie(csrfCookie,{...cookieOptions(false),maxAge:undefined})}
 function sameOriginMutation(req){return originAllowed(req.get('origin'),allowedOrigins)}
+function isLoopbackRequest(req){return ['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress||'')}
 function loginLimitKeys(req,email){const forwarded=process.env.NODE_ENV==='production'?req.get('x-forwarded-for')?.split(',')[0]?.trim():null;const client=forwarded||req.ip||req.socket.remoteAddress||'unknown';return[`ip:${client}`,`email:${email}`]}
 function pruneLoginAttempts(now=Date.now()){for(const[key,value]of loginAttempts)if(value.until<=now)loginAttempts.delete(key);while(loginAttempts.size>loginAttemptMapCap)loginAttempts.delete(loginAttempts.keys().next().value)}
 function loginThrottle(keys,now=Date.now()){pruneLoginAttempts(now);return keys.map(key=>loginAttempts.get(key)).filter(attempt=>attempt&&attempt.until>now&&attempt.count>=loginAttemptLimit).reduce((latest,attempt)=>Math.max(latest,attempt.until),0)}
 function recordLoginFailure(keys,now=Date.now()){for(const key of keys){const attempt=loginAttempts.get(key);const next=attempt&&attempt.until>now?attempt:{count:0,until:now+loginWindowMs};next.count+=1;loginAttempts.set(key,next)}pruneLoginAttempts(now)}
 async function findActiveSession(req){if(!AUTH_ENABLED)return null;const cookies=parseCookies(req.get('cookie')),token=cookies[sessionCookie];if(!token)return null;const session=await Session.findOne({tokenHash:digestSecret(token),revokedAt:null,expiresAt:{$gt:new Date()},idleExpiresAt:{$gt:new Date()}});if(!session)return null;const user=await User.findOne({_id:session.userId,workspaceId:session.workspaceId,active:true}).select('email name role workspaceId active').lean();if(!user)return null;return{session,user,cookies}}
-api.get('/auth/session',async(req,res,next)=>{try{if(!AUTH_ENABLED)return res.json({authEnabled:false,user:null,csrfToken:null});const found=await findActiveSession(req);if(!found)return res.json({authEnabled:true,user:null,csrfToken:null});const csrf=found.cookies[csrfCookie];res.json({authEnabled:true,user:found.user,csrfToken:csrf&&digestSecret(csrf)===found.session.csrfHash?csrf:null})}catch(e){next(e)}});
+api.get('/auth/session',async(req,res,next)=>{try{if(!AUTH_ENABLED)return res.json({authEnabled:false,user:null,csrfToken:null});const found=await findActiveSession(req);if(!found){const workspace=await Workspace.findOne({slug:'city-operations'}).select('_id').lean();const setupRequired=LOCAL_AUTH_SETUP_ENABLED&&(!workspace||!await User.exists({workspaceId:workspace._id,role:'admin',active:true}));return res.json({authEnabled:true,user:null,csrfToken:null,setupRequired})}const csrf=found.cookies[csrfCookie];res.json({authEnabled:true,user:found.user,csrfToken:csrf&&digestSecret(csrf)===found.session.csrfHash?csrf:null})}catch(e){next(e)}});
+api.post('/auth/initial-admin',async(req,res,next)=>{let acquiredSetupLock=false;try{
+ if(!LOCAL_AUTH_SETUP_ENABLED||!isLoopbackRequest(req))return res.status(404).json({error:{code:'LOCAL_SETUP_DISABLED',message:'Local administrator setup is not available.'}});
+ if(!sameOriginMutation(req))return res.status(403).json({error:{code:'ORIGIN_DENIED',message:'Request origin is not allowed.'}});
+ if(initialAdminSetupInProgress)return res.status(409).json({error:{code:'SETUP_IN_PROGRESS',message:'Administrator setup is already in progress.'}});initialAdminSetupInProgress=true;acquiredSetupLock=true;
+ const body=z.object({email:z.string().trim().email().max(254),name:z.string().trim().min(1).max(120),password:z.string().min(12).max(128)}).safeParse(req.body);if(!body.success)return res.status(400).json({error:{code:'INVALID_ADMIN_SETUP',message:'Enter a valid email, name, and password between 12 and 128 characters.'}});
+ const workspace=await Workspace.findOneAndUpdate({slug:'city-operations'},{$setOnInsert:{name:'City operations',slug:'city-operations'}},{new:true,upsert:true,setDefaultsOnInsert:true});
+ if(await User.exists({workspaceId:workspace._id,role:'admin',active:true}))return res.status(409).json({error:{code:'ADMIN_ALREADY_EXISTS',message:'An administrator already exists. Sign in or use the admin invitation flow.'}});
+ const user=await User.create({workspaceId:workspace._id,email:body.data.email.toLowerCase(),name:body.data.name,role:'admin',passwordHash:await hashPassword(body.data.password),active:true});
+ for(const collection of ['surveys','jobs','observations','issues','reviews'])await mongoose.connection.collection(collection).updateMany({workspaceId:{$exists:false}},{$set:{workspaceId:workspace._id}});
+ await mongoose.connection.collection('surveys').updateMany({workspaceId:workspace._id,createdBy:{$exists:false}},{$set:{createdBy:String(user._id)}});
+ await mongoose.connection.collection('jobs').updateMany({workspaceId:workspace._id,createdBy:{$exists:false}},{$set:{createdBy:String(user._id)}});
+ const token=newSecret(),csrf=newSecret(),now=new Date();await Session.create({workspaceId:workspace._id,userId:user._id,tokenHash:digestSecret(token),csrfHash:digestSecret(csrf),expiresAt:new Date(now.getTime()+7*24*3600*1000),idleExpiresAt:new Date(now.getTime()+12*3600*1000),lastSeenAt:now});setSessionCookies(res,token,csrf);
+ res.status(201).json({user:{_id:user._id,email:user.email,name:user.name,role:user.role,workspaceId:user.workspaceId},csrfToken:csrf});
+}catch(e){if(e.code===11000)return res.status(409).json({error:{code:'ACCOUNT_EXISTS',message:'An account already exists for this email.'}});next(e)}finally{if(acquiredSetupLock)initialAdminSetupInProgress=false}});
 api.post('/auth/login',async(req,res,next)=>{try{
  if(!AUTH_ENABLED)return res.status(404).json({error:{code:'AUTH_DISABLED',message:'Authentication is not enabled.'}});
  if(!sameOriginMutation(req))return res.status(403).json({error:{code:'ORIGIN_DENIED',message:'Request origin is not allowed.'}});

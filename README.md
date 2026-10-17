@@ -30,7 +30,7 @@ If the vision environment does not exist, create it with `py -3.12 -m venv servi
 - **Survey drives:** create and inspect captures, playback video, jump to candidate timestamps, review evidence, export CSV.
 - **Create survey:** upload JPG/PNG/MP4/WebM (50 MB limit), or record a muted video from the browser camera. Recording is limited to 30 seconds. GPS capture is optional and requested only after the operator starts recording with the GPS checkbox enabled.
 - **GPS track:** optional CSV with `timeSec,latitude,longitude`, relative to the video start. Interpolation only uses bracketing samples no more than five seconds apart. The point represents camera position, not an exact defect location.
-- **Road map:** GPS matched candidates, filtered by human review state.
+- **Road map:** surveyed GPS route segments, colored only where a visual-priority candidate is nearby; GPS-matched candidate markers and review-state filtering. Neutral route segments do not mean verified clear road.
 - **Review queue:** inspect saved frame, record a note, confirm or reject.
 - **Field reports:** live counts from this database. No accuracy metrics are claimed.
 - **Repeat drives:** compare GPS candidate locations within 25 m. A missing candidate is not proof of a repair.

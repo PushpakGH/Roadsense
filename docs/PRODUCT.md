@@ -10,7 +10,7 @@ Road-maintenance officers need a faster way to discover and triage road damage. 
 2. Optionally attach a video-relative GPS CSV or opt into GPS capture with phone recording.
 3. Process sampled frames with the local pothole detector.
 4. Review each grouped candidate with evidence and timestamp; save a human decision and note.
-5. Filter/map GPS-located candidates, export a CSV, and compare two passes by proximity.
+5. Filter/map GPS-located candidates on surveyed route segments, export a CSV, and compare two passes by proximity.
 6. Use activity reports to understand saved survey/review volume.
 
 ## Product boundaries

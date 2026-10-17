@@ -11,3 +11,4 @@
 - Reviewed supplied registry JSON as metadata; documented why custom components remain the safer fit.
 - Added a context index and updated product/architecture/contracts/design/model continuation docs.
 - `npm run build` and Node syntax check passed. Browser verified live view navigation and a repeat-drive match. Camera hardware not tested.
+- Added GPS survey-route polylines to the map; segments near candidate GPS points inherit candidate visual-priority color and other segments remain neutral. Verified live route counts and map rendering. This is not an authoritative road-condition layer.

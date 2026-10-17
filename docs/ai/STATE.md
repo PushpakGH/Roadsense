@@ -17,7 +17,7 @@ If the page stops responding, inspect local ports/processes and restart services
 - Survey list and detail with uploaded clip playback, timestamp navigation, grouped evidence frames, GPS/camera location context, review notes/decisions and CSV export link.
 - Upload survey page accepts JPG/PNG/MP4/WebM (50 MB); video sampled at 2 FPS, up to 30 sec.
 - Phone browser capture records muted WebM, up to 30 sec. GPS is optional and opt-in when capture begins; points are written as video-relative CSV.
-- Road map filters GPS-matched candidates by review status.
+- Road map shows survey GPS paths; route segments near a candidate are colored by image-size priority, neutral segments have no nearby candidate (not proof the road is clear), and candidate pins filter by review status.
 - Review queue shows evidence and saves a human confirm/reject with note.
 - Field reports aggregate saved survey, issue, review and visual-priority counts.
 - Repeat-drive compare links candidate points within 25 m and labels results as observed in both/only earlier/only later; no absent candidate is called repaired.

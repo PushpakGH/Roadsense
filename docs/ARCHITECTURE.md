@@ -11,7 +11,7 @@
 
 Browser → `POST /api/surveys` → survey/media and optional parsed GPS track → `POST /api/surveys/:id/process` → in-process API job → private vision service → observations with timestamps/evidence and optional interpolated GPS → grouped survey issues → human review and CSV export.
 
-`GET /api/issues` enriches issues with their representative observation and survey context for map and queue pages. `/dashboard/summary` and `/analytics` aggregate actual MongoDB records. Repeat-drive comparison currently happens in the browser from two survey issue lists, matching GPS points within 25 meters; it is not persisted as a cross-survey identity.
+`GET /api/issues` enriches issues with their representative observation and survey context (including route points) for map and queue pages. `/dashboard/summary` and `/analytics` aggregate actual MongoDB records. Repeat-drive comparison currently happens in the browser from two survey issue lists, matching GPS points within 25 meters; it is not persisted as a cross-survey identity.
 
 ## Important boundaries
 

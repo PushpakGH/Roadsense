@@ -24,6 +24,8 @@
 - [x] Hardened login failure throttling with bounded source/email windows and uniform unknown-user password hashing; expanded auth integration for CSRF, untrusted origins, one-time invitations, logout revocation and lockout behavior.
 - [x] Added a local-only first-admin setup flow and role-specific access overview; local browser mode now uses authenticated accounts while media remains on laptop storage.
 - [x] Added a one-command Windows local launcher for MongoDB, API and web, plus first-run/login instructions and portable handoff context.
+- [x] Made first-admin registration discoverable, reduced the password minimum consistently to 8 characters, and routed each role to its own home page after authentication.
+- [x] Added local-only recovery for an active admin who forgot their password; existing sessions are revoked and the new session opens the Admin panel.
 
 ## Remaining prototype/product work
 

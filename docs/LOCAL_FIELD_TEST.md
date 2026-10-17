@@ -42,7 +42,7 @@ Start the vision service in another terminal:
 
 ## Sign in and test
 
-The recommended local setup keeps authentication enabled. On first open, RoadSense now shows a one-time administrator setup form. It is enabled only when `ALLOW_LOCAL_AUTH_SETUP=true`, `NODE_ENV` is not production, the API binds to loopback, and the request comes from the same laptop. Choose your own email and password (12 or more characters); no password is seeded. This setup closes as soon as the first active admin is created. `auth:bootstrap` remains available as a terminal alternative:
+The recommended local setup keeps authentication enabled. If the workspace has no active admin, RoadSense shows an explicit first-admin registration form. It is enabled only when `ALLOW_LOCAL_AUTH_SETUP=true`, `NODE_ENV` is not production, the API binds to loopback, and the request comes from the same laptop. Choose your own email and password (8 or more characters); no password is seeded. Registration closes as soon as the first active admin is created. `auth:bootstrap` remains available as a terminal alternative:
 
 ```powershell
 npm --workspace apps/api run auth:bootstrap
@@ -52,9 +52,11 @@ The command securely prompts for an email, display name, and password; no defaul
 
 The first admin setup runs only when the local MongoDB workspace has no active administrator. Later visits show the email/password sign-in page. Passwords are stored as scrypt hashes in MongoDB, and the browser gets a revocable HttpOnly session cookie. Local database files remain under `storage/mongodb`; MongoDB startup diagnostics are under `storage/runtime`. MongoDB continues running after Ctrl+C stops the web app and API; end `mongod.exe` from Task Manager when you want to stop the database.
 
+If the admin account is still active but you forgot its password, choose **Reset it on this laptop** on the sign-in page. Enter its existing email and choose a new password; this local-only action signs out the admin's other sessions. If no active admin exists, use **Register the first admin** instead. Admin accounts cannot be self-registered after setup; use invitation links for other people and roles.
+
 ## Test each role
 
-The first account is an **Admin**. Open **Workspace access** and create two invitations using unique email-shaped local addresses such as `reporter@local.test` and `inspector@local.test`. No email is sent: copy each one-time link from the page. Sign out before opening a link, set a password for that account, then sign out and repeat for the other role. The `.test` addresses are local labels; invitation acceptance does not verify or send email.
+The first account is an **Admin** and signs in to **Workspace access**. Create two invitations using unique email-shaped local addresses such as `reporter@local.test` and `inspector@local.test`. No email is sent: copy each one-time link from the page. Set a password of 8 or more characters for each account. After login, Admin lands on Workspace access, Inspector on Review queue, and Reporter on My submissions. The `.test` addresses are local labels; invitation acceptance does not verify or send email.
 
 | Role | Pages and access |
 | --- | --- |

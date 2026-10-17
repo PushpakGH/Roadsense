@@ -25,9 +25,9 @@ try{
  if(!administrator){
   const email=(await rl.question('First administrator email: ')).trim().toLowerCase();
   const name=(await rl.question('Administrator display name: ')).trim();
-  const password=await askHidden('Choose administrator password (12–128 characters; hidden): ');
+  const password=await askHidden('Choose administrator password (8–128 characters; hidden): ');
   const confirmation=await askHidden('Confirm administrator password: ');
-  if(!/^\S+@\S+\.\S+$/.test(email)||password.length<12||password.length>128||password!==confirmation)throw new Error('Enter a valid email, matching passwords, and a password between 12 and 128 characters.');
+  if(!/^\S+@\S+\.\S+$/.test(email)||password.length<8||password.length>128||password!==confirmation)throw new Error('Enter a valid email, matching passwords, and a password between 8 and 128 characters.');
   administrator=await User.create({workspaceId:workspace._id,email,name,role:'admin',passwordHash:await hashPassword(password),active:true});
   process.stdout.write(`\nAdministrator created for ${email}.\n`);
  }else process.stdout.write(`Using existing administrator ${existing.email}.\n`);

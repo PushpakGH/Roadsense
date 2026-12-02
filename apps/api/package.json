@@ -11,7 +11,7 @@
     "test:integration": "node --test test/auth-integration.test.js",
     "civicfix:dev": "node --watch src/civicfix/index.js",
     "civicfix:start": "node src/civicfix/index.js",
-    "civicfix:test": "node --test --test-concurrency=1 test/civicfix/",
+    "civicfix:test": "node --test --test-concurrency=1 test/civicfix/*.test.js",
     "civicfix:provision-officer": "node scripts/civicfix-provision-officer.mjs",
     "civicfix:demo-reset": "node scripts/civicfix-demo-reset.mjs",
     "civicfix:fixtures": "node scripts/civicfix-contract-fixtures.mjs",

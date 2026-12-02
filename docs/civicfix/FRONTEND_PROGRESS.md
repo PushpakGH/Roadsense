@@ -16,6 +16,18 @@ The header has a compact sun/moon/monitor control opening an Appearance menu. Li
 
 Playwright/Chrome verified globe motion and exact return to overview, theme persistence, system light/dark changes, keyboard radio selection and Escape, and horizontal overflow at 320, 390, 768, 954 and 1440px. Screenshots of the focused globe, Appearance menu and light report detail were visually inspected. Additional browser checks passed for interrupted motion, public marker tooltip, cross-tab preference synchronization, outside-click dismissal and direct map-marker navigation. Reduced-motion view was exercised. Production web build and git diff whitespace check passed. Evidence scripts/screenshots are local ignored files under apps/web/artifacts/polish-*. The existing dynamically loaded globe bundle still produces Vite's chunk-size warning.
 
+## Backend merge verification
+
+Merged origin/main 3a89f86 (Ashesh's backend phases and frontend integration) into the frontend branch with a merge commit and no conflicts. Earlier globe, marquee and appearance improvements remain present.
+
+All 218 CivicFix API tests passed against disposable MongoDB instances. Changed civicfix:test to use test/civicfix/*.test.js for Windows/Node 23 compatibility. The production web build passed with the existing globe chunk-size warning.
+
+A separate MongoMemoryServer instance was seeded with 80 reports, two resident accounts and two officer accounts using local media. Vite at localhost:5181 connects to that API at localhost:3181 with VITE_CIVICFIX_DEMO=false. Chrome verified registration, report submission with dummy image and landmark, resident detail, logout, officer login, assignment, start and resolution. The public detail showed the full four-stage timeline and resolution note. Screenshots and test logs are ignored under apps/web/artifacts/merged-*. Disposable credentials were used. The test database exists for the running process lifetime.
+
+npm audit found nine affected packages (eight high and one moderate). Major-version remediation is proposed for sharp and zod. Remediation remains open. Remote history includes 32 tracked sample-media files under apps/storage, requiring review against the repository media policy before release. Hosted deployment and real Cloudinary were outside this local verification.
+
+The older phase checklist below is historical. Real API integration and the primary report lifecycle now have the evidence above. Analytics UI and other extensions require their own acceptance checks.
+
 ## Dashboard globe interactions
 
 The globe displays pins after either the poster loads or the 3D scene draws its first ready frame. Hover turns the camera towards India and eases closer over 1100 ms. The overview returns over 800 ms. Leaving returns it to the overview. Reduced motion applies the destination immediately. Report pins support hover, keyboard focus and touch. The tooltip follows the pin and shows category, status, public name, description and location. Playback controls were removed. Leaflet markers now open the public report directly. The local recent-reports list honours the requested page size.

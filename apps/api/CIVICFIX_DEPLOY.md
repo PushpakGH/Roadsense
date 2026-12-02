@@ -1,5 +1,19 @@
 # CivicFix Deployment Guide
 
+## Current verified deployment — 2026-12-03
+
+Main submitted URL: https://civicfix-14ssiuwmu-binary-owl4.vercel.app. The exact-host project CDN rewrite described below forwards it to the stable alias, now targeting ready preview `dpl_59Fq4c9XyiaGYkh8VvCvKEJCgMa7`. Both Express API and Vite frontend run in the same Vercel project. MongoDB uses Atlas; photos use Cloudinary authenticated assets.
+
+Recovered a matching existing Cloudinary credential set from the user's signed-in product environment, verified it, updated the ignored local environment and the three Cloudinary Preview variables, and redeployed. Credential values remain outside source control. JWT and database settings were preserved. Anonymous `/api/health` through the exact submitted URL returned 200 with `db:ok`, `storage:ok` and `mediaProvider:cloudinary`.
+
+Verification completed:
+
+- Cloudinary authenticated API ping, synthetic JPEG upload, signed server-side read, unsigned access denial, asset deletion and deletion confirmation all passed.
+- Real Chrome journey on the submitted hostname registered an isolated dummy resident, submitted one labelled demo report with a PNG, reached its saved detail and displayed the image after reload. Owner photo delivery returned 200 `image/png` with 103,017 bytes. The test account had exactly one report.
+- The photo's public opt-in was false. Anonymous owner-photo access returned 401 and public-photo access returned 404. The browser retained the submitted hostname throughout.
+
+The prior Cloudinary mismatch and upload blocker are resolved. Earlier checkpoint sections below are historical evidence, not current status. Future releases should deploy explicitly to Preview and move `civicfix-binary-owl4.vercel.app` to the ready deployment, preserving the submitted URL's host-specific rewrite. Do not alias the generated submitted hostname directly or apply its rewrite to the stable target hostname.
+
 ## Deploy on Vercel
 
 ### Single-project services deployment

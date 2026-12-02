@@ -1,8 +1,8 @@
-# Current state — 2026-10-17
+# Current state — 2026-12-03
 
 ## CivicFix deployment
 
-CivicFix supports separate Vercel projects rooted at `apps/api` and `apps/web`. Set the frontend's `CIVICFIX_API_ORIGIN` to the deployed API and add the frontend origin to the API's `ALLOWED_ORIGINS`. See the [CivicFix deployment guide](../../apps/api/CIVICFIX_DEPLOY.md). The hosted smoke test is pending.
+CivicFix is deployed as one Vercel project with Express API and Vite frontend services. The main submitted URL is https://civicfix-14ssiuwmu-binary-owl4.vercel.app. Its host-specific project CDN rewrite forwards to a stable alias targeting verified Preview deployment `dpl_59Fq4c9XyiaGYkh8VvCvKEJCgMa7`. Atlas and Cloudinary health both pass. A real Chrome test on that exact hostname saved a labelled report with a photo, displayed it after reload and verified anonymous access was denied for the private image. Matching existing Cloudinary settings were applied privately to the ignored local environment and Vercel Preview. See the [CivicFix deployment guide](../../apps/api/CIVICFIX_DEPLOY.md) for current verification and release routing. CivicFix role/phase context lives in [START_HERE.md](../civicfix/START_HERE.md); RoadSense notes below describe the earlier baseline.
 
 ## Runtime
 

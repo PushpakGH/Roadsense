@@ -192,3 +192,10 @@ API health returned db=ok and storage=down. Direct Cloudinary verification repor
 The first CLI deployment automatically selected production and has no production API environment. Use the explicit preview URL. Automatic approval review rejected production credential setup because preview was the authorized target.
 
 The health request using vercel curl unexpectedly created an automation protection bypass. A repeat curl call was rejected by automatic review. Cleanup through project inspection could not access that setting. Remove the automation bypass in project Settings / Deployment Protection. Public anonymous access remains unverified.
+
+ 
+## Submitted link access verification
+
+On 2026-12-02 the user explicitly approved making all CivicFix deployments public. Vercel confirmed ssoProtection=false. Anonymous fetches to the submitted https://civicfix-14ssiuwmu-binary-owl4.vercel.app returned 200 for /, /reports and /api/auth/session. /api/health returned 503 with db=ok and storage=down, consistent with the known Cloudinary mismatch.
+
+The submitted deployment's file IDs matched local SHA-1 values for App.jsx, ReportRadar.jsx, ThemeSelect.jsx, globeScene.js and pulse.css. This establishes that those uploaded sources match the current checkout. The live Atlas reports collection has zero reports, explaining the missing report marquee cards and location markers compared with the isolated laptop test data. No live reports were inserted.

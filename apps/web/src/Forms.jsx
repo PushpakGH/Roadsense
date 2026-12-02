@@ -68,6 +68,8 @@ export function ReportForm({ existing }) {
     setBusy(true);
     const form = new FormData(e.currentTarget);
     form.set("category", category);
+    // The category radios are UI-only; the strict API rejects unknown keys.
+    form.delete("categoryChoice");
     // The API takes flat location fields: landmark plus lat/lng as a pair.
     const landmark = (form.get("landmark") || "").trim();
     form.delete("landmark");

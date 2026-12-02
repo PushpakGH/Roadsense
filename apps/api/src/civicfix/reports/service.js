@@ -114,10 +114,12 @@ export async function editOwnReport(ctx, user, id, data, file) {
   // Merge the edit onto the version we just read; the version condition below guarantees nobody changed it since.
   const loc = current.location || {};
   const currentCoords = loc.point ? { lng: loc.point.coordinates[0], lat: loc.point.coordinates[1] } : {};
-  const location = data.clearLocation ? buildLocation({}) : buildLocation({
-    landmark: data.landmark ?? loc.landmark,
-    area: data.area ?? loc.area,
-    ...(data.lat !== undefined ? { lat: data.lat, lng: data.lng } : currentCoords)
+  // clearLocation first wipes the stored pin, landmark and area; values sent in the same body then apply on top.
+  // A blank landmark/area ('' from the schema) clears that field; an absent one keeps the stored value.
+  const location = buildLocation({
+    landmark: data.landmark ?? (data.clearLocation ? undefined : loc.landmark),
+    area: data.area ?? (data.clearLocation ? undefined : loc.area),
+    ...(data.lat !== undefined ? { lat: data.lat, lng: data.lng } : data.clearLocation ? {} : currentCoords)
   });
   const staged = file ? await stagePhoto(ctx, file, { kind: 'original', publishable: data.photoPublishable === true }) : null;
   const oldPhoto = current.photos?.original;

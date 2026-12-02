@@ -5,6 +5,14 @@ import { CATEGORIES, LIMITS, PAGE, STATUSES } from '../constants.js';
 // '' / null → undefined so optional multipart fields can be left blank.
 const blank = v => (v === '' || v === null ? undefined : v);
 const trimmed = max => z.preprocess(v => (typeof v === 'string' ? blank(v.trim()) : blank(v)), z.string().max(max).optional());
+// Edit-only: an explicit blank (or JSON null) clears the text field; an absent field keeps the stored value.
+const clearableText = max => z.preprocess(
+  v => (v === null ? '' : typeof v === 'string' ? v.trim() : v),
+  z.string().max(max).optional()
+);
+// Filter params: a blank value means "not filtered" (UI leaves 'All' selected as '').
+export const blankAbsent = v => (typeof v === 'string' && v.trim() === '' ? undefined : v);
+export const optionalChoice = values => z.preprocess(blankAbsent, z.enum(values).optional());
 // Strict numeric parse: '12abc' is invalid (unlike parseFloat).
 const coord = (min, max) => z.preprocess(
   v => (typeof v === 'string' ? (v.trim() === '' ? undefined : Number(v)) : blank(v)),
@@ -47,6 +55,8 @@ export const editReportSchema = z.object({
   category: z.enum(CATEGORIES).optional(),
   description: description.optional(),
   ...locationFields,
+  landmark: clearableText(LIMITS.landmarkMax),
+  area: clearableText(LIMITS.areaMax),
   clearLocation: boolField,
   removePhoto: boolField,
   photoPublishable: boolField
@@ -64,5 +74,5 @@ export const pageQuery = {
 };
 export const listReportsQuerySchema = z.object({
   ...pageQuery,
-  status: z.enum(STATUSES).optional()
+  status: optionalChoice(STATUSES)
 }).strict();

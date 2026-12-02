@@ -683,3 +683,12 @@ test('queue search by description and publicId', async () => {
   result = await off.client.get(`/officer/reports?q=${r2.body.publicId}`);
   assert(result.body.items.some(i => i.id === r2.body.id));
 });
+
+test('officer queue: blank category/status/view/sort are treated as absent', async () => {
+  const { client } = await officer();
+  const blank = await client.get('/officer/reports?view=&category=&status=&sort=&page=1&pageSize=20');
+  assert.equal(blank.status, 200, JSON.stringify(blank.body));
+  const plain = await client.get('/officer/reports');
+  assert.equal(blank.body.total, plain.body.total);
+  assert.equal((await client.get('/officer/reports?status=nope')).status, 400);
+});

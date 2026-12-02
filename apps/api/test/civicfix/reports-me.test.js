@@ -226,3 +226,36 @@ test('privacy: reporter contact in text is redacted from the stored public proje
   // Owner still sees their canonical text.
   assert.ok(r.body.description.includes('98765 43210'));
 });
+
+test('edit location: blank landmark clears it, absent keeps it, clearLocation keeps same-body text', async () => {
+  const { client } = await resident();
+  const created = (await client.post('/me/reports', { json: { category: 'pothole', description: DESC, landmark: 'Old landmark', area: 'Old area', lat: 19.076, lng: 72.877 } })).body;
+  assert.equal(created.location.landmark, 'Old landmark');
+
+  // Absent landmark/area keep stored values (photo-free JSON edit of the description only).
+  const kept = await client.patch(`/me/reports/${created.id}`, { json: { version: 1, description: 'Pothole edit one, text changed' } });
+  assert.equal(kept.status, 200, JSON.stringify(kept.body));
+  assert.equal(kept.body.location.landmark, 'Old landmark');
+
+  // Multipart blank landmark clears only the landmark; the pin and area stay.
+  const blanked = await client.patch(`/me/reports/${created.id}`, { form: photoForm({ version: '2', landmark: '' }) });
+  assert.equal(blanked.status, 200, JSON.stringify(blanked.body));
+  assert.equal(blanked.body.location.landmark, undefined);
+  assert.equal(blanked.body.location.area, 'Old area');
+  assert.ok(blanked.body.location.point);
+
+  // clearLocation removes the pin and stored text, but values sent in the same body are kept.
+  const cleared = await client.patch(`/me/reports/${created.id}`, { json: { version: 3, clearLocation: true, landmark: 'Kept landmark' } });
+  assert.equal(cleared.status, 200, JSON.stringify(cleared.body));
+  assert.equal(cleared.body.location.point, null);
+  assert.equal(cleared.body.location.landmark, 'Kept landmark');
+  assert.equal(cleared.body.location.area, undefined);
+  assert.equal(cleared.body.location.indicator, 'approximate');
+
+  // clearLocation with nothing else clears everything (existing behaviour).
+  const all = await client.patch(`/me/reports/${created.id}`, { json: { version: 4, clearLocation: true } });
+  assert.equal(all.status, 200, JSON.stringify(all.body));
+  assert.equal(all.body.location.landmark, undefined);
+  assert.equal(all.body.location.indicator, 'unknown');
+  assert.equal(all.body.location.label, 'Unknown location');
+});

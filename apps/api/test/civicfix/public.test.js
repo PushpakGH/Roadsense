@@ -518,3 +518,19 @@ test('search query > 100 chars returns 400', async () => {
   const response = await api.client().get(`/reports?q=${encodeURIComponent(longQuery)}`);
   assert.equal(response.status, 400);
 });
+
+test('list filters: blank category/status mean "All" (200), invalid values still 400', async () => {
+  const { client } = await resident();
+  const r = await client.post('/me/reports', { json: { category: 'garbage', description: 'Blank filter probe report text' } });
+  assert.equal(r.status, 201);
+  const anon = api.client();
+  const blank = await anon.get('/reports?q=&category=&status=&page=1&pageSize=20');
+  assert.equal(blank.status, 200, JSON.stringify(blank.body));
+  const plain = await anon.get('/reports');
+  assert.equal(blank.body.total, plain.body.total);
+  const bad = await anon.get('/reports?category=volcano');
+  assert.equal(bad.status, 400);
+  assert.equal(bad.body.error.fields.category, 'INVALID_CHOICE');
+  const officerOnly = await anon.get('/officer/reports?category=&status=');
+  assert.equal(officerOnly.status, 401, 'anonymous officer list stays protected');
+});

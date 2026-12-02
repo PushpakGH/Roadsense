@@ -1,7 +1,7 @@
 // Zod schemas for officer requests. Reuses shared validation helpers.
 import { z } from 'zod';
 import { CATEGORIES, LIMITS } from '../constants.js';
-import { versionField, boolField, pageQuery } from '../reports/validation.js';
+import { versionField, boolField, pageQuery, optionalChoice } from '../reports/validation.js';
 
 const blank = v => (v === '' || v === null ? undefined : v);
 
@@ -16,10 +16,10 @@ const assigneeIdField = z.string({ required_error: 'REQUIRED' }).regex(/^[a-f\d]
 
 export const listReportsQuerySchema = z.object({
   ...pageQuery,
-  view: z.enum(['open', 'unassigned', 'mine', 'resolved', 'withdrawn', 'all']).optional(),
-  sort: z.enum(['priority', 'newest', 'oldest']).optional(),
-  category: z.enum(CATEGORIES).optional(),
-  status: z.enum(['submitted', 'assigned', 'in_progress', 'resolved', 'withdrawn']).optional(),
+  view: optionalChoice(['open', 'unassigned', 'mine', 'resolved', 'withdrawn', 'all']),
+  sort: optionalChoice(['priority', 'newest', 'oldest']),
+  category: optionalChoice(CATEGORIES),
+  status: optionalChoice(['submitted', 'assigned', 'in_progress', 'resolved', 'withdrawn']),
   q: z.preprocess(
     v => (typeof v === 'string' ? blank(v.trim()) : blank(v)),
     z.string().max(LIMITS.searchMax).optional().nullable()

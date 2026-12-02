@@ -1,0 +1,62 @@
+# CivicFix shared contract proposal
+
+Read START_HERE.md and THREE_PHASES.md first, then PLAN.md for rationale. Use this shared contract for role implementation; coordinate changes rather than editing it independently. All paths are under `/api`. This is a target contract, not implemented API documentation. Current stack is MERN/JWT/Leaflet/Cloudinary with Vercel frontend and a separately hosted Express API. Frontend uses relative /api through local proxy/preview rewrite. Phase-3 extensions require an agreed contract addition before implementation; preserve existing enum/API compatibility.
+
+## Shared wire format
+
+Categories: `pothole | garbage | streetlight | water_leak`.
+Statuses: `submitted | assigned | in_progress | resolved | withdrawn`.
+Roles: `resident | officer`. UI display labels come from English/Hindi dictionaries.
+ISO UTC timestamps; GeoJSON `[longitude, latitude]`; list shape `{items, page, pageSize, total}` with page size default 20, max 50 and stable sort tie-break by ID. City Pulse map/gallery are bounded separately from aggregate totals.
+Error shape `{error:{code,message,fields?}}`; fields map input names to stable error codes translated by the client. Do not expose stack traces, secrets, internal paths or private records. Protected/revocable responses use `Cache-Control: no-store`.
+
+Minimal public DTO:
+```
+{
+  publicId, category, description, status,
+  location: { label, indicator: "approximate" | "unknown", point?: {lat,lng} },
+  createdAt, updatedAt, confirmationCount,
+  timeline: [{eventId, kind, status?, at, note?}],
+  photos: {original?: reportScopedUrl, after?: reportScopedUrl},
+  resolution: null | {note, resolvedAt}
+}
+```
+All displayed text is the screened public projection. No IDs of actors/reporters, raw location or provider keys. List responses may omit timeline/resolution details; all surfaces use the same visibility decisions.
+
+Owner DTO additionally includes internal `id`, `version`, canonical editable fields, photo-publication choices and `allowedActions`. Officer detail additionally includes assignee and necessary private contact, full audit events and calculated due/priority fields. Never expose officer contact accidentally through a populated user object. Compute `allowedActions` server-side; still enforce each action at write time.
+
+## Endpoint ownership
+
+| Endpoint | Guard and response |
+| --- | --- |
+| GET `/health` | Minimal DB/storage readiness; no vision requirement |
+| POST `/auth/register` | Name/email/password, optional phone; resident only; validate and rate limit |
+| POST `/auth/login`, GET `/auth/session`, POST `/auth/logout` | Existing account checks; session response provides current user/role and CSRF token as appropriate |
+| GET/POST `/me/reports` | Resident own list; multipart create with request key and optional photo |
+| GET/PATCH `/me/reports/:id` | Owner only; edit Submitted with expected version; multipart supports replacement/removal |
+| POST `/me/reports/:id/withdraw` | Owner, Submitted, expected version |
+| GET `/officer/reports`, `/officer/reports/:id`, `/officer/officers` | Officer only; default open queue; all service-area reads, active assignees |
+| POST `/officer/reports/:id/assign` | Officer, Submitted/unassigned; body `{assigneeId,version}`; atomic update |
+| POST `/officer/reports/:id/start` | Assigned officer, Assigned, expected version |
+| POST `/officer/reports/:id/notes` | Eligible officer per PLAN; `{note,version}` |
+| POST `/officer/reports/:id/resolve` | Assigned officer, In Progress; multipart note/version/optional after-photo/publication choice |
+| GET `/reports`, `/reports/:publicId` | Published projection only; q/category/status/pagination |
+| GET `/reports/:publicId/photos/:kind` | Original/after; checks publication and photo eligibility on every read |
+| GET `/me/reports/:id/photos/:kind`, `/officer/reports/:id/photos/:kind` | Owner/officer guard and report visibility |
+| GET `/city-pulse` | Public weekly counters, bounded approximate pins/gallery; actual aggregate totals independent of limits |
+| GET `/me/reports/nearby` | Resident; category/lat/lng; bounded safe suggestions; register before `:id` route |
+| PUT `/me/confirmations/:publicId` | Resident, published open report owned by another resident; idempotent membership update |
+| GET `/officer/insights`, `/officer/hotspots` | Officer full-collection aggregates and protected spatial buckets |
+| GET `/me/notifications`, POST `/me/notifications/read` | Owner only, paginated alerts and owned event IDs |
+
+Missing session 401; wrong role/unauthorised officer mutation 403; other resident's private object or unavailable public report/media 404; stale version/status transition 409; validation 400; upload too large 413; throttle 429. UI refreshes relevant report and controls after conflict without discarding an unsaved resolution note.
+
+## Proposed calculation rules
+
+Open = Submitted/Assigned/In Progress; exclude Withdrawn from working aggregates. Eight-week trends and City Pulse use Monday UTC as explicitly proposed by supplied PRD; label the reporting timezone. Missing averages return `null`, not zero. Weekly resolved uses resolution timestamp, not last edit. Public and officer totals can differ because publication eligibility differs; label scopes.
+
+Demo SLA category targets: water leak 24h/severity 4, pothole 48h/3, garbage 48h/2, streetlight 72h/2. Due time creation + target. Overdue while open when server time exceeds due time. Priority = `10*severity + floor(10*ageHours/targetHours) + min(confirmations,10)`, older/ID tie-break. Apply before pagination; labels say demo triage policy. These are not measured safety severity or official response promises.
+
+Proposed nearby: same category, published/open, 150m from approximate point; permit independent reports. Hotspots: eight-week protected points, approximately 250m cells, minimum two reports. Label cells as counts of reports, not verified incidents or precise density measurements. Define geographic cell math and boundary tests before implementation.
+
+Text limits and decoded-image pixel limits must be frozen with fixtures before slice 1. Recommend description 10–2000 chars, public note 1–2000, landmark 200, display name 2–80, password 8–128, photos 5MB/20MP; API and UI share the accepted constants. Preserve user text with safe escaping; no arbitrary remote file URL input.

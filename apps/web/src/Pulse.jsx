@@ -24,7 +24,17 @@ export function Pulse() {
   }, []);
   const pulse = useData("/city-pulse", rev, true),
     recent = useData("/reports?pageSize=6", rev, true),
-    p = pulse.data || {};
+    // The API returns metrics nested and bounded pins without a location label.
+    p = pulse.data
+      ? {
+          ...pulse.data.metrics,
+          gallery: pulse.data.gallery,
+          pins: (pulse.data.pins || []).map((pin) => ({
+            ...pin,
+            location: { indicator: "approximate", label: t("Approximate location", "अनुमानित स्थान"), point: pin.point },
+          })),
+        }
+      : {};
   return (
     <>
       <div className="pulseHero">
@@ -130,7 +140,9 @@ export function Directory({ scope }) {
         ? "/me/reports"
         : "/reports";
   const data = useData(
-      path + "?" + new URLSearchParams({ q, status, category: cat, page }),
+      // Officer default view is the open queue; a chosen status needs the full list.
+      // Blank filters are omitted: the API rejects an empty category or status.
+      path + "?" + new URLSearchParams(Object.entries({ ...(scope === "officer" && { view: status ? "all" : "open" }), q, status, category: cat, page }).filter(([, v]) => v !== "")),
     ),
     base = scope === "mine" ? "/my-reports" : path;
   const stats = useData(scope === "officer" ? "/officer/insights" : null);
@@ -153,7 +165,7 @@ export function Directory({ scope }) {
       </Heading>
       {stats.data && (
         <p>
-          {stats.data.open} {t("open", "खुले")} · {stats.data.resolved}{" "}
+          {stats.data.totals.open} {t("open", "खुले")} · {stats.data.totals.resolved}{" "}
           {t("resolved", "हल हुए")}
         </p>
       )}

@@ -1,0 +1,11 @@
+{
+  "method": "PUT",
+  "route": "/api/me/confirmations/:publicId",
+  "status": 403,
+  "body": {
+    "error": {
+      "code": "SELF_CONFIRMATION",
+      "message": "You cannot confirm your own report."
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "method": "GET",
+  "route": "/api/me/reports?page=1&pageSize=20",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "6b0ff246ce3c82aa54f3aec8",
+        "publicId": "CF-MPYEGK2G",
+        "category": "garbage",
+        "description": "Garbage pile not collected for a week",
+        "status": "submitted",
+        "createdAt": "2026-12-02T10:26:14.615Z",
+        "updatedAt": "2026-12-02T10:26:14.615Z",
+        "version": 1,
+        "confirmationCount": 0,
+        "location": {
+          "indicator": "unknown",
+          "point": null,
+          "label": "Unknown location"
+        },
+        "photos": {
+          "original": null,
+          "after": null
+        },
+        "publication": {
+          "eligible": true
+        },
+        "timeline": [
+          {
+            "eventId": "e2e71ae0-588e-4646-af4b-a5d429577b3d",
+            "kind": "submitted",
+            "status": "submitted",
+            "at": "2026-12-02T10:26:14.615Z"
+          }
+        ],
+        "allowedActions": [
+          "edit",
+          "withdraw"
+        ],
+        "resolution": null
+      },
+      {
+        "id": "6b0ff246ce3c82aa54f3aec1",
+        "publicId": "CF-1MANA2G1",
+        "category": "pothole",
+        "description": "Deep pothole near the school gate",
+        "status": "submitted",
+        "createdAt": "2026-12-02T10:26:14.608Z",
+        "updatedAt": "2026-12-02T10:26:14.608Z",
+        "version": 1,
+        "confirmationCount": 0,
+        "location": {
+          "landmark": "Opposite City Library",
+          "indicator": "approximate",
+          "point": {
+            "lat": 19.07601,
+            "lng": 72.87774
+          },
+          "label": "Opposite City Library"
+        },
+        "photos": {
+          "original": {
+            "url": "/api/me/reports/6b0ff246ce3c82aa54f3aec1/photos/original",
+            "publishable": true
+          },
+          "after": null
+        },
+        "publication": {
+          "eligible": true
+        },
+        "timeline": [
+          {
+            "eventId": "89cf6d5a-b9de-4f07-8f85-ae7e4bbc978d",
+            "kind": "submitted",
+            "status": "submitted",
+            "at": "2026-12-02T10:26:14.608Z"
+          }
+        ],
+        "allowedActions": [
+          "edit",
+          "withdraw"
+        ],
+        "resolution": null
+      }
+    ],
+    "page": 1,
+    "pageSize": 20,
+    "total": 2
+  }
+}

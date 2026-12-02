@@ -1,0 +1,10 @@
+{
+  "method": "PUT",
+  "route": "/api/me/confirmations/:publicId (no body)",
+  "status": 200,
+  "body": {
+    "publicId": "CF-FX276004",
+    "confirmed": true,
+    "confirmationCount": 1
+  }
+}

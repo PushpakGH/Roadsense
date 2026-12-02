@@ -1,0 +1,108 @@
+{
+  "method": "GET",
+  "route": "/api/officer/insights",
+  "status": 200,
+  "body": {
+    "timezone": "UTC",
+    "generatedAt": "2026-12-02T10:26:14.898Z",
+    "scope": "all CivicFix reports (withdrawn excluded)",
+    "totals": {
+      "open": 1,
+      "submitted": 1,
+      "assigned": 0,
+      "inProgress": 0,
+      "resolved": 1,
+      "overdue": 0
+    },
+    "byCategory": [
+      {
+        "category": "pothole",
+        "open": 0,
+        "resolved": 0,
+        "total": 0
+      },
+      {
+        "category": "garbage",
+        "open": 1,
+        "resolved": 0,
+        "total": 1
+      },
+      {
+        "category": "streetlight",
+        "open": 0,
+        "resolved": 0,
+        "total": 0
+      },
+      {
+        "category": "water_leak",
+        "open": 0,
+        "resolved": 1,
+        "total": 1
+      }
+    ],
+    "trend": [
+      {
+        "weekStart": "2026-10-12T00:00:00.000Z",
+        "created": 0,
+        "resolved": 0
+      },
+      {
+        "weekStart": "2026-10-19T00:00:00.000Z",
+        "created": 0,
+        "resolved": 0
+      },
+      {
+        "weekStart": "2026-10-26T00:00:00.000Z",
+        "created": 0,
+        "resolved": 0
+      },
+      {
+        "weekStart": "2026-11-02T00:00:00.000Z",
+        "created": 0,
+        "resolved": 0
+      },
+      {
+        "weekStart": "2026-11-09T00:00:00.000Z",
+        "created": 0,
+        "resolved": 0
+      },
+      {
+        "weekStart": "2026-11-16T00:00:00.000Z",
+        "created": 0,
+        "resolved": 0
+      },
+      {
+        "weekStart": "2026-11-23T00:00:00.000Z",
+        "created": 0,
+        "resolved": 0
+      },
+      {
+        "weekStart": "2026-11-30T00:00:00.000Z",
+        "created": 2,
+        "resolved": 1
+      }
+    ],
+    "resolutionAverages": [
+      {
+        "category": "pothole",
+        "averageDays": null,
+        "resolvedCount": 0
+      },
+      {
+        "category": "garbage",
+        "averageDays": null,
+        "resolvedCount": 0
+      },
+      {
+        "category": "streetlight",
+        "averageDays": null,
+        "resolvedCount": 0
+      },
+      {
+        "category": "water_leak",
+        "averageDays": 0,
+        "resolvedCount": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,117 @@
+import React, { useState } from "react";
+import { api, errorText } from "./data";
+import { useData, Notice, label, date, t } from "./ui";
+
+export function Nearby({ category, point }) {
+  const [revision, setRevision] = useState(0);
+  const [error, setError] = useState("");
+  const state = useData(
+    point
+      ? "/me/reports/nearby?" +
+          new URLSearchParams({ category, lat: point.lat, lng: point.lng })
+      : null,
+    revision,
+  );
+  if (!point) return null;
+  async function confirm(publicId) {
+    try {
+      await api("/me/confirmations/" + publicId, "PUT");
+      setRevision(revision + 1);
+    } catch (e) {
+      setError(errorText(e));
+    }
+  }
+  return (
+    <aside className="nearby">
+      <h3>{t("Already reported nearby?", "आसपास पहले दर्ज है?")}</h3>
+      <Notice state={state} />
+      {error && <p role="alert">{error}</p>}
+      {state.data?.items?.length === 0 && (
+        <p>
+          {t(
+            "No nearby reports in this category.",
+            "इस श्रेणी की कोई रिपोर्ट आसपास नहीं है।",
+          )}
+        </p>
+      )}
+      {state.data?.items?.map((r) => (
+        <div key={r.publicId}>
+          <a target="_blank" rel="noreferrer" href={"/reports/" + r.publicId}>
+            {r.publicId} · {label(r.category)} ↗
+          </a>
+          <button
+            type="button"
+            disabled={r.confirmedByMe}
+            onClick={() => confirm(r.publicId)}
+          >
+            {r.confirmedByMe
+              ? t("Confirmed", "पुष्टि हुई")
+              : t("I see this too", "यह समस्या मैंने भी देखी")}
+          </button>
+        </div>
+      ))}
+    </aside>
+  );
+}
+
+export function Notifications() {
+  const [open, setOpen] = useState(false),
+    [revision, setRevision] = useState(0);
+  const state = useData("/me/notifications", revision);
+  async function read(item) {
+    try {
+      await api("/me/notifications/read", "POST", { eventIds: [item.eventId] });
+      location.href = "/my-reports/" + item.report.id;
+    } catch {
+      setRevision(revision + 1);
+    }
+  }
+  return (
+    <div>
+      <button aria-expanded={open} onClick={() => setOpen(!open)}>
+        {t("Updates", "अपडेट")} {state.data?.unreadCount || ""}
+      </button>
+      {open && (
+        <section className="notificationPanel">
+          <h2>{t("Your updates", "आपके अपडेट")}</h2>
+          <Notice state={state} />
+          {state.data?.items?.length === 0 && (
+            <p>{t("No updates yet.", "अभी कोई अपडेट नहीं।")}</p>
+          )}
+          {state.data?.items?.map((item) => (
+            <button key={item.eventId} onClick={() => read(item)}>
+              {item.report.publicId} · {label(item.status)} · {date(item.at)}
+            </button>
+          ))}
+        </section>
+      )}
+    </div>
+  );
+}
+
+export function Comparison({ before, after }) {
+  const [position, setPosition] = useState(50);
+  if (!before || !after) return null;
+  return (
+    <figure>
+      <div className="comparison">
+        <img src={before} alt={t("Before repair", "समाधान से पहले")} />
+        <img
+          src={after}
+          alt={t("After repair", "समाधान के बाद")}
+          style={{ clipPath: "inset(0 0 0 " + position + "%)" }}
+        />
+      </div>
+      <label>
+        {t("Compare before and after", "पहले और बाद की तुलना")}
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value={position}
+          onChange={(e) => setPosition(Number(e.target.value))}
+        />
+      </label>
+    </figure>
+  );
+}

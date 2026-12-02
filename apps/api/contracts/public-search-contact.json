@@ -1,0 +1,11 @@
+{
+  "method": "GET",
+  "route": "/api/reports?q=98765%2043210",
+  "status": 200,
+  "body": {
+    "items": [],
+    "page": 1,
+    "pageSize": 20,
+    "total": 0
+  }
+}

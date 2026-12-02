@@ -1,0 +1,11 @@
+{
+  "method": "POST",
+  "route": "/api/officer/reports/:id/assign",
+  "status": 409,
+  "body": {
+    "error": {
+      "code": "ALREADY_ASSIGNED",
+      "message": "Another officer already claimed this report."
+    }
+  }
+}

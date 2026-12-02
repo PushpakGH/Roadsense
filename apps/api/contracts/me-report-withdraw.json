@@ -1,0 +1,57 @@
+{
+  "method": "POST",
+  "route": "/api/me/reports/:id/withdraw",
+  "status": 200,
+  "body": {
+    "id": "6b0ff246ce3c82aa54f3aec1",
+    "publicId": "CF-1MANA2G1",
+    "category": "pothole",
+    "description": "Deep pothole near the school gate, getting wider",
+    "status": "withdrawn",
+    "createdAt": "2026-12-02T10:26:14.608Z",
+    "updatedAt": "2026-12-02T10:26:14.626Z",
+    "version": 3,
+    "confirmationCount": 0,
+    "location": {
+      "landmark": "Opposite City Library",
+      "indicator": "approximate",
+      "point": {
+        "lat": 19.07601,
+        "lng": 72.87774
+      },
+      "label": "Opposite City Library"
+    },
+    "photos": {
+      "original": {
+        "url": "/api/me/reports/6b0ff246ce3c82aa54f3aec1/photos/original",
+        "publishable": true
+      },
+      "after": null
+    },
+    "publication": {
+      "eligible": false,
+      "withheldReason": "withdrawn"
+    },
+    "timeline": [
+      {
+        "eventId": "89cf6d5a-b9de-4f07-8f85-ae7e4bbc978d",
+        "kind": "submitted",
+        "status": "submitted",
+        "at": "2026-12-02T10:26:14.608Z"
+      },
+      {
+        "eventId": "39a0381b-d54d-4d14-8e67-bb0532c077a4",
+        "kind": "edited",
+        "at": "2026-12-02T10:26:14.620Z"
+      },
+      {
+        "eventId": "e56798ca-6bef-479e-abbd-91962632cd08",
+        "kind": "withdrawn",
+        "status": "withdrawn",
+        "at": "2026-12-02T10:26:14.626Z"
+      }
+    ],
+    "allowedActions": [],
+    "resolution": null
+  }
+}

@@ -1,0 +1,203 @@
+:root {
+  color-scheme: dark;
+  --canvas: #101516;
+  --surface: #161d1f;
+  --ink: #f3f4ee;
+  --muted: #acb9b7;
+  --border: #323c3e;
+  --saffron: #ffb56b;
+  --green: #98d2b0;
+  font-family: "Chivo Variable", "Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
+}
+header {background: var(--canvas)}
+.headerInner {min-height: 74px; padding-block: 13px}
+.brand {letter-spacing: -1.5px}
+.brand > span:first-child {background: transparent; color: var(--saffron); padding: 0}
+.brand .brandPeriod {color: var(--saffron)}
+nav a {color: var(--muted)}
+nav a.active {color: var(--ink)}
+nav a.active:after {height: 2px; bottom: -15px; background: var(--saffron)}
+.headerActions button, .menuToggle {background: transparent}
+.signIn {padding: 8px 14px; border: 1px solid var(--border); border-radius: 6px; min-height: 44px}
+button, input, select, textarea, .category, .upload, .skip:focus {background: #1c2527; border-color: #405052}
+button:hover, .category.selected, .row:hover {background: #243133}
+.primary {color: #25190e; background: var(--saffron); border-color: var(--saffron); font-weight: 620}
+.primary:hover {color: #25190e; background: #ffc893}
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, [tabindex="0"]:focus-visible {outline: 2px solid var(--saffron); outline-offset: 3px}
+.demoBanner {color: #c7d6c9; background: #1d2a25}
+.columns > section, .reportForm > section, .detailGrid > section, .filters, .auth > section,
+.notificationPanel, .nearby, .comparison {background: var(--surface); border-color: var(--border)}
+.row {border-color: var(--border)}
+.icon {background: #29302b; color: #b6c5a5}
+.icon.water_leak {background: #203337; color: #8ac2c8}
+.icon.garbage {background: #332e25; color: #d3ba8c}
+.icon.streetlight {background: #353025; color: #e2c783}
+.badge {color: #f0b994; background: #382c26}
+.badge.resolved {color: #a3dab2; background: #24372c}
+.badge.in_progress {color: #f1ca82; background: #393121}
+.badge.assigned {color: #a4c8dc; background: #24343d}
+.badge.withdrawn {color: #c7c8cb; background: #323236}
+.error {color: #ffb9a5; background: #3d2925}
+.map {background: #222d30}
+.leaflet-tile-pane {filter: invert(1) hue-rotate(170deg) saturate(.5) brightness(.83)}
+.leaflet-popup-content-wrapper, .leaflet-popup-tip {background: #eef3ed; color: #1d3432}
+.leaflet-container a {color: #185a64}
+.legend i {background: #ce8168}
+.legend .in_progress {background: #e4ad5d}
+.legend .resolved {background: #8bc89e}
+.timelineMark {background: var(--green)}
+footer {min-height: 75px}
+main:has(.pulseHero) {padding-top: 0}
+.pulseHero {
+  display: grid;
+  grid-template-columns: .9fr 1.1fr;
+  align-items: center;
+  gap: clamp(24px, 4vw, 70px);
+  padding: 24px 0 28px;
+}
+.pulseIntro {min-width: 0}
+.regionLabel, .radarHead, .signalNumber, .weekLabel small {
+  font-family: ui-monospace, "Cascadia Code", Consolas, "Nirmala UI", monospace;
+}
+.regionLabel {display: flex; gap: 11px; align-items: center; color: #c3c9bf; text-transform: uppercase; letter-spacing: .13em; font-size: 12px}
+.regionLabel i {width: 22px; height: 15px; border-radius: 2px; background: linear-gradient(to bottom,#ffa960 0 33%,#e8eadd 33% 66%,#5eab81 66% 100%)}
+.pulseIntro h1 {font-size: clamp(62px, 6.7vw, 102px); font-weight: 530; letter-spacing: -.075em; line-height: 1.08; margin: 18px 0 16px}
+.pulseIntro h1 span {color: var(--saffron)}
+html[lang="hi"] .pulseIntro h1 {letter-spacing: -.055em; font-size: clamp(46px, 5.4vw, 76px); line-height: 1.34}
+.pulseIntro p {color: #b9c4c2; font-size: clamp(16px, 1.45vw, 19px); max-width: 33ch; line-height: 1.6; margin: 0}
+.heroActions {display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; margin-top: 26px}
+.heroActions a {display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-size: 14px}
+.heroActions a:not(.primary) {color: #d3dcda}
+.radar {
+  min-width: 0; position: relative; isolation: isolate;
+  background: radial-gradient(ellipse at 54% 45%, #1a2a2c 0%, transparent 68%);
+}
+.radarHead, .radarFeed {position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px}
+.radarHead {color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .11em}
+.radarHead > span {display: flex; align-items: center; gap: 8px}
+.radarHead > span svg {color: var(--green)}
+.radarHead button {font-family: inherit; font-size: 11px; letter-spacing: 0; color: #c0d3cd; padding-inline: 7px}
+.radar button {background: transparent; border: 0; min-height: 44px}
+.radar button:hover {color: var(--saffron); background: #ffffff08}
+.orbitField {
+  background-image: radial-gradient(#75979338 .85px, transparent .9px);
+  background-size: 18px 18px; display: grid; place-items: center; position: relative;
+}
+.orbitalTrack {
+  position: absolute; left: 7%; right: 7%; top: 32%; height: 39%; border: 1px dashed #62818460;
+  transform: rotate(-19deg); border-radius: 50%; pointer-events: none;
+}
+.sphere {width: min(100%, 360px); aspect-ratio: 1; position: relative}
+.sphere img, .globeCanvas, .globeCanvas canvas {width: 100%; height: 100%; display: block}
+.globeCanvas {position: absolute; inset: 0; visibility: hidden}
+.globeCanvas.ready {visibility: visible; cursor: grab}
+.globeCanvas.ready:active {cursor: grabbing}
+.sphere:has(.ready) img {visibility: hidden}
+.radarPin {width: 7px; height: 7px; position: absolute; transform: translate(-50%,-50%); background: #fff5ce; border-radius: 50%; box-shadow: 0 0 0 3px #e69d4f88}
+.radarPin:after {content: ""; position: absolute; inset: -9px; border: 1px solid var(--saffron); border-radius: 50%}
+.radarDot {position: absolute; transform: translate(-50%,-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--saffron)}
+.radarPin.sweeping:after {animation: radar-sweep 2.3s ease-out infinite}
+@keyframes radar-sweep {from {transform: scale(.35); opacity: 1} to {transform: scale(1.6); opacity: 0}}
+.globeLoading {position: absolute; bottom: 8px; color: #fff; background: #162426; padding: 4px 9px; font-size: 12px; border-radius: 4px}
+.radarFeed {border-top: 1px solid var(--border); padding: 3px 0; font-size: 13px}
+.signalLink {display: flex; align-items: center; gap: 10px; min-height: 44px; min-width: 0}
+.signalLink strong {font-weight: 500}
+.signalLink strong span {color: var(--muted)}
+.signalLink svg {flex-shrink: 0}
+.signalNumber {color: var(--saffron); font-size: 11px; white-space: nowrap}
+.radarControls {display: flex}
+.radarControls button {width: 44px; padding: 0}
+.weekBand {display: grid; grid-template-columns: 1fr 3fr; align-items: center; border-block: 1px solid var(--border); margin: 0 0 28px; padding: 24px 0}
+.weekLabel {display: grid; gap: 3px}
+.weekLabel span {font-size: 17px; font-weight: 570}
+.weekLabel small {font-size: 11px; color: var(--muted)}
+.weekBand .metrics {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 0; background: none; border: 0; border-radius: 0}
+.weekBand .metrics > div {display: grid; grid-template-columns: 1fr; gap: 1px; border: 0; border-left: 1px solid var(--border); padding: 0 clamp(12px,2.4vw,36px)}
+.weekBand .metrics b {grid-row: 1; font-weight: 480; font-size: clamp(26px,3vw,40px); font-variant-numeric: tabular-nums}
+.weekBand .metrics svg {display: none}
+.weekBand .metrics span {margin: 0}
+.pulseHero + .weekBand + .columns {grid-template-columns: 1fr 1fr}
+@media(max-width: 900px) {
+  .pulseHero {grid-template-columns: 1fr 1fr; gap: 20px}
+  .sphere {width: min(100%,310px)}
+  .signalLink {gap: 6px; flex-wrap: wrap; align-content: center}
+  .signalLink strong {font-size: 12px}
+}
+@media(max-width: 700px) {
+  .headerInner nav.expanded {display: flex}
+  nav a.active:after {bottom: 0}
+  .pulseHero {grid-template-columns: minmax(0,1fr); gap: 24px; padding: 30px 0 17px}
+  .pulseIntro h1 {font-size: clamp(52px,12vw,73px); margin: 12px 0}
+  .pulseIntro p {font-size: 16px; max-width: 43ch}
+  .heroActions {margin-top: 17px}
+  .sphere {width: min(80%,310px)}
+  .radarHead, .radarFeed {border-block-start: 1px solid var(--border)}
+  .weekBand {display: block; padding: 16px 0 19px}
+  .weekLabel {display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px}
+  .weekBand .metrics > div {padding: 0 12px}
+  .weekBand .metrics > div:first-child {border: 0; padding-left: 0}
+  .pulseHero + .weekBand + .columns {grid-template-columns: 1fr}
+  .signalLink {column-gap: 6px; row-gap: 0}
+  .signalLink svg {display: none}
+}
+@media(prefers-reduced-motion: no-preference) {
+  .pulseIntro {animation: enter-pulse 340ms ease-out both}
+  @keyframes enter-pulse {from {opacity: .3; transform: translateY(5px)} to {opacity: 1; transform: translateY(0)}}
+}
+@media(max-width: 370px) {
+  .headerInner {gap: 5px; padding-inline: 12px}
+  .headerActions {gap: 5px}
+  .signIn {padding-inline: 8px}
+  .signIn svg {display: none}
+  .menuToggle {min-width: 34px}
+  .heroActions {gap: 8px}
+  .heroActions a {font-size: 13px}
+  .heroActions .primary {padding-inline: 12px}
+}
+
+/* Keep points anchored to the same projected coordinates as the terrain. */
+.orbitField {overflow: hidden; isolation: isolate}
+.sphere {--magnification: 1; transform-origin: 57% 48%; transform: scale(var(--magnification)); transition: transform 850ms cubic-bezier(.22,.68,.21,1)}
+.zoomed .sphere {--magnification: 3.1}
+.radar .reportPin {
+  position: absolute; width: 18px; height: 18px; min-height: 0; padding: 0;
+  transform: translate(-50%, -50%) scale(calc(1 / var(--magnification)));
+  transition: transform 850ms cubic-bezier(.22,.68,.21,1);
+  border-radius: 50%; background: transparent; border: none; z-index: 2;
+}
+.radar .reportPin[hidden] {display: none}
+.reportPin::after {content: ""; position: absolute; inset: 5px; border-radius: 50%; background: #fff1cd; border: 1px solid #593617; box-shadow: 0 0 0 2px #f1a95e}
+.reportPin.selected::after, .reportPin:hover::after, .reportPin:focus-visible::after {background: #fff; box-shadow: 0 0 0 2px #ed984d, 0 0 0 5px #f5a25566}
+.reportPin:focus-visible {z-index: 4}
+.globeTip, .leaflet-tooltip.mapTip {color: var(--ink); background: #192224; border: 1px solid #547071; border-radius: 7px; padding: 11px 14px; box-shadow: 0 4px 16px #06101166; font-size: 13px; white-space: normal}
+.globeTip {position: absolute; bottom: calc(100% + 4px); left: 0; max-width: min(100%,280px); pointer-events: none}
+.globeTip p, .mapReportTip p {margin: 3px 0; line-height: 1.4; overflow-wrap: anywhere}
+.globeTip small {display: flex; gap: 4px; align-items: center; color: var(--muted)}
+.mapReportTip {width: max-content; max-width: min(200px,45vw); overflow-wrap: anywhere}
+.mapReportTip strong, .mapReportTip small, .mapReportTip a {display: block}
+.mapReportTip a {margin-top: 6px}
+.cityReportPin {display: grid; place-items: center}
+.cityReportPin::after {content: ""; width: 12px; height: 12px; border-radius: 100%; border: 2px solid white; background: #b86345; box-shadow: 0 1px 5px #10171b}
+.cityReportPin.resolved::after {background: #397753}
+.cityReportPin.in_progress::after {background: #bd882f}
+.accountPage {max-width: 440px; margin: clamp(16px,5vh,60px) auto; padding: 0 8px}
+.accountPage h1 {font-size: clamp(32px,5vw,48px); margin: 0}
+.accountPage form {margin: 24px 0 15px; padding-block: 22px; border-block: 1px solid var(--border)}
+.accountPage form > .primary {width: 100%; margin-top: 14px}
+.accountPage label[for="account-password"] {margin-bottom: 8px}
+.passwordBox {position: relative}
+.passwordBox input {padding-right: 48px}
+.passwordBox button {position: absolute; top: 1px; right: 1px; bottom: 1px; width: 42px; background: transparent; border: 0; min-height: 0; padding: 0}
+.accountPage form small, .accountScope {color: var(--muted); font-size: 13px; display: block; margin: 8px 0 0}
+.accountPage .check {margin: 16px 0}
+.accountPage p > a, .accountPage summary {color: var(--saffron)}
+.accountPage summary {cursor: pointer; font-size: 13px; padding-block: 9px}
+.accountPage details button {margin-right: 8px}
+@media(prefers-reduced-motion: reduce) {
+  .sphere, .radar .reportPin {transition: none}
+}
+@media(max-width: 420px) {
+  .headerInner nav.expanded {flex-wrap: wrap; justify-content: flex-start; gap: 5px 18px}
+}

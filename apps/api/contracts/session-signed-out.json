@@ -1,0 +1,9 @@
+{
+  "method": "GET",
+  "route": "/api/auth/session",
+  "status": 200,
+  "body": {
+    "user": null,
+    "csrfToken": null
+  }
+}

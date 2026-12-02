@@ -1,0 +1,14 @@
+{
+  "method": "POST",
+  "route": "/api/officer/reports/:id/resolve",
+  "status": 400,
+  "body": {
+    "error": {
+      "code": "VALIDATION_FAILED",
+      "message": "Check the highlighted fields.",
+      "fields": {
+        "note": "REQUIRED"
+      }
+    }
+  }
+}

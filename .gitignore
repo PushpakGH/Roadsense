@@ -20,3 +20,7 @@ storage/tmp/
 *.log
 .DS_Store
 Thumbs.db
+
+# CivicFix local media and env
+storage/civicfix-media/
+apps/api/.env.civicfix

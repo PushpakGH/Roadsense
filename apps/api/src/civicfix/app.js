@@ -44,10 +44,16 @@ export async function createApp(config, deps = {}) {
 
   // Feature routers. Each module exports `register(api, ctx)`. Order matters:
   // engagement (GET /me/reports/nearby) must precede reports/me-routes (GET /me/reports/:id).
-  const modules = ['./auth/routes.js', './engagement/routes.js', './reports/me-routes.js', './officer/routes.js', './public/routes.js', './insights/routes.js', './notifications/routes.js'];
-  for (const path of modules) {
-    let mod;
-    try { mod = await import(path); } catch (err) { if (err.code === 'ERR_MODULE_NOT_FOUND' && String(err.message).includes(path.slice(2))) continue; throw err; }
+  const modules = await Promise.all([
+    import('./auth/routes.js'),
+    import('./engagement/routes.js'),
+    import('./reports/me-routes.js'),
+    import('./officer/routes.js'),
+    import('./public/routes.js'),
+    import('./insights/routes.js'),
+    import('./notifications/routes.js')
+  ]);
+  for (const mod of modules) {
     await mod.register(api, ctx);
   }
 

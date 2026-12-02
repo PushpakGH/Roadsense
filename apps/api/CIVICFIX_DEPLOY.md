@@ -1,54 +1,31 @@
 # CivicFix Deployment Guide
 
-## Hosting Topology
+## Deploy on Vercel
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│ Vercel (Frontend)                                                   │
-│ - Hosts React SPA built with Vite                                   │
-│ - `vercel.json`: rewrites `/api/:path*` → API_ORIGIN before SPA    │
-│   fallback (must come before `{"source": "/(.*)", "destination": "/"}`)|
-│ - Browser sees same origin via rewrite → SameSite=Lax works         │
-│ - VITE_API_URL=/api (relative)                                     │
-└─────────────────────────────────────────────────────────────────────┘
-            │
-            │ /api/:path* (rewritten)
-            ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│ Render (Backend - Node 22)                                          │
-│ Service: civicfix-api                                               │
-│ - Runs: `npm --workspace apps/api run civicfix:start`               │
-│ - Health: GET /api/health                                           │
-│ - Env: NODE_ENV=production, HOST=0.0.0.0, TRUST_PROXY=1,           │
-│        COOKIE_SECURE=true, COOKIE_SAMESITE=lax,                   │
-│        MEDIA_PROVIDER=cloudinary                                   │
-└─────────────────────────────────────────────────────────────────────┘
-      │                     │
-      │ MongoDB             │ Cloudinary
-      ▼                     ▼
-  MongoDB Atlas         Cloudinary
-  (Dedicated M0+)       (Authenticated Assets)
-```
+Import the same GitHub repository twice, with `main` as the production branch for both projects.
+
+1. Import the API with root directory `apps/api`. Vercel uses the Express preset in [vercel.json](./vercel.json) and loads [app.js](./app.js). Set the API environment variables below before deploying. Verify `/api/health` on the API's production domain.
+2. Import the frontend with root directory `apps/web`. Set `CIVICFIX_API_ORIGIN` to the API's production HTTPS origin and `VITE_CIVICFIX_DEMO=false`. The [Vite configuration for Vercel](../web/vercel.mjs) sets the output directory to `dist` and forwards `/api` before handling React deep links. Leave install and build settings at their defaults.
+3. On the API project, set `ALLOWED_ORIGINS` to the frontend's exact HTTPS origin, with no trailing slash, and redeploy. Confirm `/api/health` also returns healthy JSON through the frontend's production domain.
+
+The API uses MongoDB Atlas and Cloudinary authenticated assets. Give its database user `readWrite` on the CivicFix database and configure [Atlas network access for Vercel](https://www.mongodb.com/docs/atlas/reference/partner-integrations/vercel/). The Render service in [render.yaml](../../render.yaml) can also serve as the API origin.
 
 ## Required Environment Variables
 
-### API (Render civicfix-api service)
+### API
 
 | Variable | Description | Required | Example |
 |----------|-------------|----------|---------|
-| `NODE_ENV` | Set to `production` | Yes | `production` |
-| `HOST` | Bind address (Render sets PORT) | Yes | `0.0.0.0` |
-| `PORT` | Inject via Render; API respects this | Yes | (auto-injected) |
-| `TRUST_PROXY` | CloudFlare/proxy hop count | Yes | `1` |
+| `TRUST_PROXY` | Number of trusted proxy hops | Yes | `1` |
 | `CIVICFIX_MONGODB_URI` | MongoDB Atlas connection string | Yes | `mongodb+srv://user:pass@cluster.mongodb.net/civicfix` |
-| `JWT_SECRET` | HS256 signing key (≥32 chars, random) | Yes | Generated during setup |
+| `JWT_SECRET` | HS256 signing key (≥32 chars, random) | Yes | `openssl rand -hex 32` |
 | `ALLOWED_ORIGINS` | Comma-separated verified origins | Yes | `https://frontend.vercel.app` |
 | `COOKIE_SECURE` | Force HTTPS-only cookies | Yes | `true` |
 | `COOKIE_SAMESITE` | CSRF mitigation (lax for rewrite) | Yes | `lax` |
 | `MEDIA_PROVIDER` | Storage backend | Yes | `cloudinary` |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary account name | Yes | `your-cloud-name` |
 | `CLOUDINARY_API_KEY` | Cloudinary API key (public) | Yes | (from Cloudinary) |
-| `CLOUDINARY_API_SECRET` | Cloudinary API secret | Yes | (from Cloudinary, stored as sync:false) |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret | Yes | From Cloudinary |
 | `SESSION_TTL_HOURS` | Session lifetime | No | `12` (default) |
 | `CIVICFIX_DEMO_MODE` | Enable demo fixtures | No | `false` (never true in prod) |
 
@@ -56,7 +33,8 @@
 
 | Variable | Description |
 |----------|-------------|
-| `VITE_API_URL` | API origin via Vercel rewrite; set to `/api` (relative) in Vercel build env |
+| `CIVICFIX_API_ORIGIN` | Backend production HTTPS origin, for example `https://civicfix-api.vercel.app` |
+| `VITE_CIVICFIX_DEMO` | Set to `false` to use the deployed API |
 
 ## Security & Cookies
 
@@ -88,31 +66,21 @@ ALLOWED_ORIGINS=https://civicfix.vercel.app
 | Limit | Value | Note |
 |-------|-------|------|
 | Cloudinary upload | 100 MB | API enforces 5 MB |
-| Vercel proxy request body | ~1 MB default, 4.5 MB max | Verify live for `/api/me/reports` |
-| Vercel rewrite timeout | 60 sec | Photos must upload and process within this |
+| Vercel Function request body | 4.5 MB by default | Includes multipart overhead. Start with photos under 4 MB. |
 
-**Action:** Test a 5 MB image upload through the preview link. If Vercel proxy truncates, consider:
-- Direct-to-Cloudinary signed upload intents (backend change required + contract update)
-- Compress client-side before upload
-- Reduce limit to Vercel safe size (e.g. 2 MB)
-
-For now, assume 5 MB API limit is verified live before claiming readiness.
+Test both resident photos and officer after-photos through the deployed frontend. See the [Vercel Function limits](https://vercel.com/docs/functions/limitations#request-body-size) for larger request options.
 
 ## Officer Provisioning
 
-Create an officer account (idempotent, never publicly exposed):
+For a deployed account, point the ignored local `apps/api/.env.civicfix` at the deployed Atlas database and make sure Atlas allows your local IP. Run this from the repository root in zsh:
 
-```bash
-# Local development
-CIVICFIX_OFFICER_PASSWORD=TempPass123 npm --workspace apps/api run civicfix:provision-officer \
+```zsh
+read -rs 'CIVICFIX_OFFICER_PASSWORD?Officer password: '
+CIVICFIX_OFFICER_PASSWORD="$CIVICFIX_OFFICER_PASSWORD" \
+  npm --workspace apps/api run civicfix:provision-officer -- \
   --email officer@example.com --name "Officer Name"
-
-# Production (Render shell / one-off)
-# Note: requires SSH access to Render service or manual Dashboard creation
-# Not recommended in hosted CI/CD
+unset CIVICFIX_OFFICER_PASSWORD
 ```
-
-The password is **never committed** and is provided via environment variable only.
 
 ## Demo Reset (Local Only)
 
@@ -168,7 +136,7 @@ Before declaring hosted API ready, verify these flows against the **live preview
 - [ ] **Health**: `GET /api/health` → 200 `{ok:true, db:"ok", storage:"ok", mediaProvider:"cloudinary"}`
 - [ ] **Register**: `POST /auth/register` → 201, receive csrfToken, cookie set (inspect DevTools)
 - [ ] **Login**: `POST /auth/login` → 200, csrfToken, session cookie, can call `/auth/session` → user data
-- [ ] **Create report with photo**: `POST /me/reports` multipart, description + photo (≤5 MB JPEG) → 201 OwnerDTO, photo URL in photos.original
+- [ ] **Create report with photo**: `POST /me/reports` multipart, description + a JPEG under 4 MB → 201 OwnerDTO, photo URL in photos.original
 - [ ] **Officer flow**: Officer login, `GET /officer/reports` → list, `POST .../assign` → 200, then start/note/resolve each stage
 - [ ] **Public JSON**: `GET /reports` (unauthenticated) → clean public DTOs, no reporter email/phone
 - [ ] **Photo via public**: `GET /reports/CF-XXXXX` → public DTO; if `photos.original.publishable=true`, `GET /reports/CF-XXXXX/photos/original` → 200 image; if publishable=false → 404
@@ -188,18 +156,16 @@ Before declaring hosted API ready, verify these flows against the **live preview
 
 Before publish to production:
 
-1. **Database**: MongoDB Atlas cluster created, IP whitelist includes Render, test connection
+1. **Database**: MongoDB Atlas cluster created, IP access list allows the API host, test connection
 2. **Cloudinary**: Account created, restricted authenticated assets enabled, test upload
-3. **Env vars**: All sync:false vars set in Render dashboard (never committed to git)
-4. **Build**: `npm ci` succeeds, `npm --workspace apps/api run civicfix:start` starts without errors
+3. **Env vars**: Values are set in the Vercel dashboard or on the chosen API host
+4. **Build**: Both projects deploy successfully with the correct root directories
 5. **Health**: `/api/health` returns 200 within 30 sec
 6. **Smoke tests**: All items above pass on live preview origin
-7. **Frontend**: Vercel build ready, `vercel.json` has rewrite before SPA fallback
+7. **Frontend**: `CIVICFIX_API_ORIGIN` targets the deployed API and `/login` works on a direct visit
 8. **Origins**: `ALLOWED_ORIGINS` includes exact Vercel preview and production URLs
-9. **Secrets**: No `.env.civicfix` or API keys in repo, all env vars in Render dashboard
+9. **Secrets**: Keep `.env.civicfix` and API keys out of Git
 
 ---
 
-**Last updated:** 2025-01-02  
-**Author:** Backend Team  
-**Next steps:** See THREE_PHASES.md for Phase 2 and Phase 3 requirements.
+Updated 2026-12-02. See the [CivicFix delivery phases](../../docs/civicfix/THREE_PHASES.md) for project requirements.

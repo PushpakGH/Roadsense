@@ -1,5 +1,9 @@
 # Current state — 2026-10-17
 
+## CivicFix deployment
+
+CivicFix supports separate Vercel projects rooted at `apps/api` and `apps/web`. Set the frontend's `CIVICFIX_API_ORIGIN` to the deployed API and add the frontend origin to the API's `ALLOWED_ORIGINS`. See the [CivicFix deployment guide](../../apps/api/CIVICFIX_DEPLOY.md). The hosted smoke test is pending.
+
 ## Runtime
 
 The root `npm run dev:local` launcher now starts MongoDB on loopback with ignored database/log files under `storage/`, then starts the web app and API. It requires an installed MongoDB Community Server and local `apps/api/.env`. First run presents one-time local admin setup; subsequent runs show MongoDB-backed email/password login. Admin invitations create role-specific accounts.

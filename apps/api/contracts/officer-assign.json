@@ -1,0 +1,82 @@
+{
+  "method": "POST",
+  "route": "/api/officer/reports/:id/assign {assigneeId, version}",
+  "status": 200,
+  "body": {
+    "id": "6b0fedea4e52dc114125c844",
+    "publicId": "CF-052DM6EQ",
+    "category": "water_leak",
+    "description": "Water leaking from the main pipe, call 98765 43210",
+    "status": "assigned",
+    "createdAt": "2026-12-02T10:07:38.713Z",
+    "updatedAt": "2026-12-02T10:07:38.725Z",
+    "version": 2,
+    "location": {
+      "area": "Ward 5 market",
+      "indicator": "approximate",
+      "point": {
+        "lat": 19.07601,
+        "lng": 72.87774
+      },
+      "label": "Ward 5 market"
+    },
+    "reporter": {
+      "displayName": "Asha Resident",
+      "email": "asha@example.com",
+      "phone": "+91 90000 00000"
+    },
+    "assignee": {
+      "id": "6b0fedea4e52dc114125c832",
+      "displayName": "Officer A"
+    },
+    "confirmationCount": 1,
+    "photos": {
+      "original": {
+        "url": "/api/officer/reports/6b0fedea4e52dc114125c844/photos/original",
+        "publishable": true
+      },
+      "after": null
+    },
+    "publication": {
+      "eligible": true
+    },
+    "resolution": null,
+    "timeline": [
+      {
+        "eventId": "98b26b89-2659-4de4-b840-8c7925f3d5bd",
+        "kind": "submitted",
+        "status": "submitted",
+        "at": "2026-12-02T10:07:38.713Z",
+        "actor": {
+          "id": "6b0fedea4e52dc114125c806",
+          "displayName": "Asha Resident",
+          "role": "resident"
+        }
+      },
+      {
+        "eventId": "a30677a6-79ee-4eef-a60f-326be1e7a69f",
+        "kind": "assigned",
+        "status": "assigned",
+        "fromStatus": "submitted",
+        "at": "2026-12-02T10:07:38.725Z",
+        "actor": {
+          "id": "6b0fedea4e52dc114125c832",
+          "displayName": "Officer A",
+          "role": "officer"
+        }
+      }
+    ],
+    "triage": {
+      "dueAt": "2026-12-03T10:07:38.713Z",
+      "overdue": false,
+      "priority": 41,
+      "severity": 4,
+      "targetHours": 24,
+      "policy": "demo"
+    },
+    "allowedActions": [
+      "start",
+      "note"
+    ]
+  }
+}

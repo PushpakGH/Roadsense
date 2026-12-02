@@ -68,7 +68,9 @@ export async function createReport(ctx, user, data, file) {
     };
     for (let attempt = 0; ; attempt++) {
       try {
-        const report = await Report.create({ ...doc, publicId: newPublicId() });
+        // createdAt comes from the injectable clock (SLA, trends and City Pulse depend on it).
+        const at = ctx.now();
+        const report = await new Report({ ...doc, publicId: newPublicId(), createdAt: at, updatedAt: at }).save({ timestamps: false });
         return { report, replayed: false };
       } catch (err) {
         if (err?.code !== 11000) throw err;

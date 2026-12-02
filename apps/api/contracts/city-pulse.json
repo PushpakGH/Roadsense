@@ -1,0 +1,41 @@
+{
+  "method": "GET",
+  "route": "/api/city-pulse",
+  "status": 200,
+  "body": {
+    "timezone": "UTC",
+    "week": {
+      "start": "2026-11-30T00:00:00.000Z",
+      "end": "2026-12-07T00:00:00.000Z"
+    },
+    "metrics": {
+      "reportedThisWeek": 2,
+      "fixedThisWeek": 1,
+      "averageDaysToFix": 0
+    },
+    "pins": [
+      {
+        "publicId": "CF-052DM6EQ",
+        "category": "water_leak",
+        "status": "resolved",
+        "point": {
+          "lat": 19.076,
+          "lng": 72.878
+        }
+      }
+    ],
+    "pinsTotal": 1,
+    "gallery": [
+      {
+        "publicId": "CF-052DM6EQ",
+        "category": "water_leak",
+        "resolvedAt": "2026-12-02T10:07:38.737Z",
+        "photos": {
+          "original": "/api/reports/CF-052DM6EQ/photos/original",
+          "after": "/api/reports/CF-052DM6EQ/photos/after"
+        }
+      }
+    ],
+    "generatedAt": "2026-12-02T10:07:38.743Z"
+  }
+}

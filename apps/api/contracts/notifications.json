@@ -1,0 +1,49 @@
+{
+  "method": "GET",
+  "route": "/api/me/notifications?page=1&pageSize=20",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "eventId": "489ec471-3535-4e3f-8321-97eef8115778",
+        "kind": "resolved",
+        "status": "resolved",
+        "at": "2026-12-02T10:07:38.737Z",
+        "read": false,
+        "report": {
+          "id": "6b0fedea4e52dc114125c844",
+          "publicId": "CF-052DM6EQ",
+          "category": "water_leak"
+        }
+      },
+      {
+        "eventId": "442f3a4b-15d5-42bd-b77a-23e62835b5c7",
+        "kind": "in_progress",
+        "status": "in_progress",
+        "at": "2026-12-02T10:07:38.729Z",
+        "read": false,
+        "report": {
+          "id": "6b0fedea4e52dc114125c844",
+          "publicId": "CF-052DM6EQ",
+          "category": "water_leak"
+        }
+      },
+      {
+        "eventId": "a30677a6-79ee-4eef-a60f-326be1e7a69f",
+        "kind": "assigned",
+        "status": "assigned",
+        "at": "2026-12-02T10:07:38.725Z",
+        "read": false,
+        "report": {
+          "id": "6b0fedea4e52dc114125c844",
+          "publicId": "CF-052DM6EQ",
+          "category": "water_leak"
+        }
+      }
+    ],
+    "page": 1,
+    "pageSize": 20,
+    "total": 3,
+    "unreadCount": 3
+  }
+}

@@ -4,10 +4,13 @@ Owner: backend developer/agent. Branch: `feat/civicfix-backend` (from `main` @ a
 Mode: coordinator + parallel coding subagents; coordinator owns decisions, shared skeleton, review and verification.
 
 - Phase 1: **complete (local)** — identity, resident reporting, media adapters, public projection groundwork, contract fixtures. Cloudinary provider integration is implemented but **blocked on credentials** (mock-tested only).
-- Phase 2: pending.
-- Phase 3: pending.
+- Phase 2: in progress (officer lifecycle, public list/detail/photos, full-collection insights).
+- Phase 3: in progress (City Pulse, nearby + confirmations, notifications, trends/hotspots, guarded demo reset, Render config).
 - Current commit / exact checks: see Evidence log below.
-- Dependencies/credentials: Cloudinary, Atlas and Node host credentials not supplied; never paste values here.
+- Dependencies/credentials (values live only in git-ignored `apps/api/.env.civicfix`; never here):
+  - MongoDB Atlas: supplied 2026-12-02; connectivity verified (ping ok, dedicated `civicfix` database, empty). Used for local dev runs only; tests use in-memory MongoDB; demo reset refuses hosted DBs by design.
+  - Cloudinary: key/secret supplied and accepted by Cloudinary, but the supplied cloud name is rejected (`cloud_name mismatch`). **Blocked until the real cloud name is provided**; dev uses `MEDIA_PROVIDER=local` explicitly.
+  - Node host (Render) account: not supplied; config prepared only.
 
 ## Backend architecture decisions (coordinator)
 
@@ -52,6 +55,14 @@ Backend wire format: DTO points are `{lat,lng}`; storage is GeoJSON `[lng,lat]`.
 - Contract fixtures: `apps/api/contracts/*.json` (16 files) generated from real responses by `npm --workspace apps/api run civicfix:fixtures`.
 
 Coordinator review fixes applied on top of subagent output: CSRF token missing from session response after reload; bcrypt-format dummy hash (timing leak) → real scrypt dummy; throttle counted successful logins and was disabled in test mode; `Math.random` session/public IDs → crypto; unhandled DB errors in auth middleware; resolved reports wrongly hidden from public; reporter contact not passed to screening; lenient `parseFloat` coordinate parsing; Cloudinary URL config not parsed; resident timeline exposed assignee IDs; hollow/skipping tests rewritten.
+
+## Original P1/P2 extensions (THREE_PHASES Backend 3)
+
+| Item | Status |
+| --- | --- |
+| Other category, duplicate/invalid disposition, internal-note visibility, ward/date queries (P1) | **Blocked on contract agreement**: THREE_PHASES requires agreed enum/operation additions in CONTRACT.md (frozen shared file) before coding. Proposal to frontend: `category: other`; `disposition: duplicate|invalid` (+ `duplicateOf` publicId) separate from status; note `visibility: public|internal`; officer query `ward`, `from`, `to`. |
+| Admin authorisation/provisioning console (P2) | Deferred: no admin role in contract; officer provisioning is CLI-only (no public privileged registration). |
+| New-report officer alerts, real-time channel, email/SMS adapters (P2) | Deferred: no provider settings/requirements supplied; request-based refresh remains the supported path. Never claimed as delivered. |
 
 ## Evidence log
 

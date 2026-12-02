@@ -1,0 +1,13 @@
+{
+  "method": "GET",
+  "route": "/api/officer/hotspots",
+  "status": 200,
+  "body": {
+    "cellSizeM": 250,
+    "windowStart": "2026-10-12T00:00:00.000Z",
+    "windowEnd": "2026-12-02T10:07:38.747Z",
+    "minReports": 2,
+    "cells": [],
+    "unmappedCount": 1
+  }
+}

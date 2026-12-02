@@ -1,0 +1,17 @@
+{
+  "method": "GET",
+  "route": "/api/officer/officers",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "6b0fedea4e52dc114125c832",
+        "displayName": "Officer A"
+      },
+      {
+        "id": "6b0fedea4e52dc114125c834",
+        "displayName": "Officer B"
+      }
+    ]
+  }
+}

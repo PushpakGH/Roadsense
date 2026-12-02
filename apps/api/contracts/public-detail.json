@@ -1,0 +1,62 @@
+{
+  "method": "GET",
+  "route": "/api/reports/:publicId",
+  "status": 200,
+  "body": {
+    "publicId": "CF-052DM6EQ",
+    "category": "water_leak",
+    "description": "Water leaking from the main pipe, call[contact removed]",
+    "status": "resolved",
+    "location": {
+      "label": "Ward 5 market",
+      "indicator": "approximate",
+      "point": {
+        "lat": 19.076,
+        "lng": 72.878
+      }
+    },
+    "createdAt": "2026-12-02T10:07:38.713Z",
+    "updatedAt": "2026-12-02T10:07:38.737Z",
+    "confirmationCount": 1,
+    "timeline": [
+      {
+        "eventId": "98b26b89-2659-4de4-b840-8c7925f3d5bd",
+        "kind": "submitted",
+        "status": "submitted",
+        "at": "2026-12-02T10:07:38.713Z"
+      },
+      {
+        "eventId": "a30677a6-79ee-4eef-a60f-326be1e7a69f",
+        "kind": "assigned",
+        "status": "assigned",
+        "at": "2026-12-02T10:07:38.725Z"
+      },
+      {
+        "eventId": "442f3a4b-15d5-42bd-b77a-23e62835b5c7",
+        "kind": "in_progress",
+        "status": "in_progress",
+        "at": "2026-12-02T10:07:38.729Z"
+      },
+      {
+        "eventId": "62136dc7-50cc-4712-bcb6-5f9f197e0747",
+        "kind": "note",
+        "at": "2026-12-02T10:07:38.733Z",
+        "note": "Crew dispatched. Resident can call[contact removed] for access."
+      },
+      {
+        "eventId": "489ec471-3535-4e3f-8321-97eef8115778",
+        "kind": "resolved",
+        "status": "resolved",
+        "at": "2026-12-02T10:07:38.737Z"
+      }
+    ],
+    "photos": {
+      "original": "/api/reports/CF-052DM6EQ/photos/original",
+      "after": "/api/reports/CF-052DM6EQ/photos/after"
+    },
+    "resolution": {
+      "note": "Pipe joint replaced and road surface restored.",
+      "resolvedAt": "2026-12-02T10:07:38.737Z"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "method": "POST",
+  "route": "/api/officer/reports/:id/resolve",
+  "status": 403,
+  "body": {
+    "error": {
+      "code": "NOT_ASSIGNEE",
+      "message": "You are not assigned to this report."
+    }
+  }
+}

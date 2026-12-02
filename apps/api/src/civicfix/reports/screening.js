@@ -41,19 +41,12 @@ export function screenText(text, { reporter = {} } = {}) {
     redacted = true;
   }
 
-  // Redact phone-like patterns (>=8 digits with spaces/dashes/dots/parens/+)
-  // Look for sequences of digits (allowing formatting chars) that total >=8 digits
-  const phonePattern = /(?:\+?[\d\s\-\.\(\)]{7,})\d/g;
-  const matches = screened.match(phonePattern);
-  if (matches) {
-    for (const match of matches) {
-      const digitsOnly = match.replace(/\D/g, '');
-      if (digitsOnly.length >= 8) {
-        screened = screened.replace(match, '[contact removed]');
-        redacted = true;
-      }
-    }
-  }
+  // Redact phone-like runs: start at +, ( or a digit, end at a digit, >= 8 digits total. Surrounding spaces are kept.
+  screened = screened.replace(/[+(]?\d[\d\s\-.()]{6,}\d/g, match => {
+    if (match.replace(/\D/g, '').length < 8) return match;
+    redacted = true;
+    return '[contact removed]';
+  });
 
   // Redact reporter's own email
   if (reporter?.email) {

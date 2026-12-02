@@ -66,3 +66,106 @@ Every route module exports `register(api, ctx)` and adds routes to the `/api` ro
 
 ## Tests
 `node --test --test-concurrency=1 test/civicfix/` via `npm --workspace apps/api run civicfix:test`. Use `test/civicfix/helpers.js` (`startTestApi`, `Client`, `makeJpeg`, `makePng`, `photoForm`). One `startTestApi()` per test file (before/after hooks).
+
+---------------------------------------------------------------------------------------------------
+# Phase 2 + 3 specs (coordinator, binding)
+
+## Reference pattern (COPY IT)
+`reports/service.js` + `reports/me-routes.js` + `test/civicfix/reports-me.test.js` are the reviewed reference.
+Reuse exported helpers: `toObjectId`, `historyEvent(ctx, actor, kind, extra)`, `explainMiss(ctx, filter, {status:[...], version})`,
+`reporterOf`, `buildLocation`; `buildPublicProjection`, `toPublicDTO`, `toOwnerDTO` (reports/projection.js); `screenText`,
+`looksLikeContact` (reports/screening.js); `stagePhoto/discardPhoto/sendPhoto/photoUpload` (media/photos.js);
+`triageFor`, `priorityExpression` (triage.js); `weekStartUTC/currentWeek/trendWeeks/elapsedDays/REPORTING_TIMEZONE` (time.js);
+`pageQuery`, `versionField`, `boolField` (reports/validation.js); `requireRole` (auth/middleware.js).
+Rules: one conditional `findOneAndUpdate` per mutation; `$inc version` on every lifecycle/note mutation; history pushed in the
+same update; use `ctx.now()`; never return storage keys, passwords, confirmer ids or reporter contact on non-officer surfaces;
+all API responses are already `Cache-Control: no-store` (app.js) — keep it; JSON errors via errors.js helpers.
+Tests: `startTestApi({ now })` accepts an injectable clock (`now: () => Date`); use it for week/SLA boundaries.
+
+## Lifecycle (officer) — module `officer/` (Agent: officer)
+`submitted → assigned → in_progress → resolved`; `submitted → withdrawn` (resident). Resolved/withdrawn terminal.
+- `GET /officer/officers` → `{items:[{id, displayName}]}` active officers only, sorted by displayName.
+- `GET /officer/reports` query: `view=open|unassigned|mine|resolved|withdrawn|all` (default `open`; `open`/`unassigned`/`mine` exclude terminal;
+  `all` excludes nothing), `sort=priority|newest|oldest` (default `priority` for open/unassigned/mine, `newest` otherwise), `category`, `status`,
+  `q` (escaped, case-insensitive match on canonical description/landmark/area/publicId), `page`, `pageSize`.
+  Priority sort must be an aggregation (`$addFields: {priority: priorityExpression(now)}`, sort `priority desc, createdAt asc, _id asc`) BEFORE `$skip/$limit`.
+  Response `{items: OfficerSummary[], page, pageSize, total}`; OfficerSummary = `{id, publicId, category, description, status, location:{label, indicator},
+  createdAt, updatedAt, version, assignee:{id, displayName}|null, confirmationCount, hasPhoto:{original:boolean, after:boolean}, triage: triageFor(...)}`.
+- `GET /officer/reports/:id` → OfficerDTO = owner-DTO-like fields + `reporter:{displayName, email, phone}` (necessary contact; only here),
+  `assignee:{id, displayName}|null`, `timeline:[{eventId, kind, status?, fromStatus?, at, note?, publicNote?, actor:{id, displayName, role}}]` (full audit),
+  `photos:{original:{url:'/api/officer/reports/<id>/photos/original', publishable}|null, after:{...}|null}`, `publication:{eligible, withheldReason?}`,
+  `resolution:{note, publicNote, resolvedAt, resolver:{id, displayName}}|null`, `triage`, `allowedActions` for THIS officer:
+  `assign` (submitted & unassigned), `start` (assigned & assignee==me), `note` (see rule), `resolve` (in_progress & assignee==me).
+  `demoFixture: true` only when `ctx.config.demoMode && report.demoFixture` (privacy-proof panel eligibility); otherwise omit the key.
+  Use `.populate`-free explicit lookups selecting only `displayName` for officers — never leak officer email/phone/passwordHash.
+- `POST /officer/reports/:id/assign` `{assigneeId, version}`: assignee must be an active officer (else 400 fields `{assigneeId:'INVALID'}`).
+  Filter `{_id, status:'submitted', assigneeId:null, version}` → `$set {status:'assigned', assigneeId}`, event `assigned` (fromStatus submitted, toStatus assigned, assigneeId).
+- `POST /officer/reports/:id/start` `{version}`: filter `{_id, status:'assigned', assigneeId: me, version}` → `in_progress`.
+- `POST /officer/reports/:id/notes` `{note, version}` (1–2000 trimmed): allowed if (status submitted AND assigneeId null) OR (assigneeId == me AND status != withdrawn).
+  Event kind `note` (no status change) with `note` canonical and `publicNote = screenText(note,{reporter}).text` (null if empty after screening).
+- `POST /officer/reports/:id/resolve` multipart or JSON `{note, version, photoPublishable?}` + optional `photo` (after-photo): filter `{_id, status:'in_progress', assigneeId: me, version}`
+  → `$set {status:'resolved', resolvedAt: now, resolution:{note, publicNote, resolverId, resolvedAt}, 'photos.after': ref}` + event `resolved`. Blank note → 400 fields `{note:'REQUIRED'}`.
+  Stage photo before write; discard on miss/failure.
+- Miss explanation (after a conditional write matches nothing): report missing → 404; terminal or wrong status → 409 `INVALID_TRANSITION`;
+  status OK but assigned to someone else (start/resolve/note) → 403 `NOT_ASSIGNEE`; claim of an already-assigned report → 409 `ALREADY_ASSIGNED`;
+  version mismatch → 409 `VERSION_CONFLICT`.
+- `GET /officer/reports/:id/photos/:kind` (officer) → sendPhoto.
+- Do NOT change public projection eligibility on assign/start/resolve; but re-run buildPublicProjection when you write it is unnecessary — status is read from the root doc.
+
+## Public — module `public/` (Agent: public)
+Visibility rule (ONE function, used everywhere): `public.eligible === true && status !== 'withdrawn'`.
+- `GET /reports` query `q` (≤100 chars; if `looksLikeContact(q)` → empty result `total:0`; otherwise escaped regex on `public.searchText`), `category`, `status` (any non-withdrawn),
+  `page`, `pageSize`. Sort `createdAt desc, _id desc`. Items = `toPublicDTO(report)` WITHOUT `timeline`/`resolution` keys (list summary). `{items,page,pageSize,total}`.
+- `GET /reports/:publicId` → full `toPublicDTO(report,{detail:true})`; not visible/unknown → 404.
+- `GET /reports/:publicId/photos/:kind`: visible report AND ref exists AND `ref.publishable` AND (kind original, or kind after with status resolved) → sendPhoto; else 404.
+  Rechecked on every read (no caching).
+- `GET /city-pulse` → `{timezone:'UTC', week:{start,end}, metrics:{reportedThisWeek, fixedThisWeek, averageDaysToFix: number|null}, pins:[{publicId, category, status, point:{lat,lng}}],
+  pinsTotal, gallery:[{publicId, category, resolvedAt, photos:{original?, after}}], generatedAt}`.
+  Metrics over ALL visible reports via countDocuments/aggregation (independent of pin/gallery limits): reported = createdAt in week; fixed = resolvedAt in week;
+  average = mean(resolvedAt − createdAt in days) over reports resolved this week, `null` if none (never 0 for missing), round to 1 decimal.
+  Pins: visible reports with `public.point`, newest first, limit 500. Gallery: visible resolved with publishable after-photo, newest resolvedAt first, limit 12.
+- Public DTO must never contain: `_id`/`id`, reporterId, assigneeId, actor ids, email, phone, displayName, storage keys, `version`, `requestKey`, canonical description/landmark/area/point.
+
+## Insights — module `insights/` (Agent: insights)
+- `GET /officer/insights` (officer) → `{timezone:'UTC', generatedAt, scope:'all CivicFix reports (withdrawn excluded)',
+  totals:{open, submitted, assigned, inProgress, resolved, overdue}, byCategory:[{category, open, resolved, total}] (all 4 categories, zeros included),
+  trend:[{weekStart, created, resolved}] (8 weeks oldest→newest via trendWeeks; created by createdAt, resolved by resolvedAt; withdrawn excluded),
+  resolutionAverages:[{category, averageDays:number|null, resolvedCount}] (reports resolved within the 8-week window)}`.
+  All via aggregation over the full collection (never from a page). Overdue = open && now > createdAt + targetHours (use the SLA table).
+- `GET /officer/hotspots` (officer) → `{cellSizeM:250, windowStart, windowEnd, minReports:2, cells:[{cellId, center:{lat,lng}, total, byCategory:{pothole,...}}], unmappedCount}`.
+  Window = trendWeeks(now)[0].start … now; uses PROTECTED `location.point` (officer-only endpoint); withdrawn excluded; reports without point counted in `unmappedCount`.
+  Grid: `dLat = 250/111320` degrees; row = floor(lat/dLat); for that row use `dLng = 250/(111320*cos(rowCenterLatRadians))`; col = floor(lng/dLng);
+  cellId=`${row}:${col}`; center = cell centre (row+0.5, col+0.5). Only cells with total ≥ 2. Sort total desc then cellId. Put grid math in `insights/grid.js` with boundary unit tests.
+
+## Engagement — module `engagement/` (Agent: engagement) — registered BEFORE /me/reports/:id
+- `GET /me/reports/nearby?category&lat&lng` (resident): candidates = visible (public rule) AND status in OPEN AND same category AND `public.point` within 150 m of (lat,lng)
+  (`$geoNear`/`$nearSphere` on `public.point` 2dsphere, maxDistance NEARBY_RADIUS_M) AND reporterId != me. Limit 5.
+  Items: `{publicId, category, description (public), status, location:{label, indicator}, createdAt, confirmationCount, confirmedByMe:boolean}` — no point, no ids.
+  Validation: category required enum; lat/lng required numbers in range → else 400 fields.
+- `PUT /me/confirmations/:publicId` (resident, no body; CSRF applies): ONE conditional update
+  `{publicId, 'public.eligible':true, status:{$in:OPEN}, reporterId:{$ne:me}, 'confirmations.userIds':{$ne:me}}` → `$addToSet userIds`, `$inc count:1`. Do NOT bump `version`
+  (a stranger confirming must not conflict with the owner's edit). On miss: not visible → 404; own report → 403 `SELF_CONFIRMATION`; already confirmed → 200 same shape;
+  closed → 409 `INVALID_TRANSITION`. Response `{publicId, confirmed:true, confirmationCount}`. Concurrent duplicate PUTs count once.
+## Notifications — module `notifications/` (Agent: engagement)
+- Derived from committed history: events of kinds `NOTIFY_EVENT_KINDS` on reports where reporterId == me. No separate notification collection.
+- `GET /me/notifications?page&pageSize` → `{items:[{eventId, kind, status, at, read:boolean, report:{id, publicId, category}}], page, pageSize, total, unreadCount}` newest first
+  (aggregation: `$match reporterId` → `$unwind history` → `$match kind in …` → `$lookup notification_receipts` by {userId, eventId}). unreadCount over ALL, not page.
+- `POST /me/notifications/read` `{eventIds?: string[] (≤100), all?: true}` → validate every eventId belongs to my notifications (foreign/unknown → 404, nothing written);
+  upsert receipts (unique index; duplicates ignored) → `{unreadCount}`. Idempotent.
+
+## Demo + deploy (Agent: demo)
+- `scripts/civicfix-demo-reset.mjs` + `src/civicfix/demo/seed.js` (`seedDemo(models, media, {now, password})` returns counts).
+  Guards (refuse with non-zero exit, before ANY write): `CIVICFIX_DEMO_MODE=true`; db name must start with `civicfix_demo_`; host must be loopback (127.0.0.1/localhost) —
+  refuse `mongodb+srv` and any non-loopback host; media provider must be local and media prefix must start with `civicfix_demo`; password from env `CIVICFIX_DEMO_PASSWORD` (≥8).
+  Reset = drop that demo DB + delete that demo media dir, then seed: 2 residents, 2 officers, 80 synthetic reports over the last 8 weeks (relative to now) across all 4
+  categories, 3+ geographic clusters (Mumbai-ish coords), all statuses, overdue open work, prior confirmations, ≥5 with no location, ≥6 resolved with publishable
+  before/after photos (sharp-generated synthetic images, no real photos), ≥1 non-publishable (protected) photo, ≥1 open report owned by resident B confirmable by
+  resident A near a known point, ≥2 `demoFixture:true` reports with synthetic reporter contact in protected fields. History must be lifecycle-consistent
+  (submitted→assigned→in_progress→resolved with increasing timestamps, assignee set, resolution matching), version = 1 + number of mutations, public projection via buildPublicProjection.
+  Running twice yields identical counts. Print credentials' emails only (never passwords).
+- `render.yaml`: ADD a `civicfix-api` Node web service (keep existing RoadSense services for rollback): build `npm ci --workspaces=false --prefix . && npm --workspace apps/api ci`? —
+  simplest correct: `buildCommand: npm ci`, `startCommand: npm --workspace apps/api run civicfix:start`, `healthCheckPath: /api/health`, env NODE_ENV=production, HOST=0.0.0.0,
+  TRUST_PROXY=1, COOKIE_SECURE=true, COOKIE_SAMESITE=lax, MEDIA_PROVIDER=cloudinary, and `sync:false` for CIVICFIX_MONGODB_URI, JWT_SECRET, ALLOWED_ORIGINS, CLOUDINARY_*.
+  Note: production config listens on `config.port` — Render injects PORT; verify index.js honours it.
+- `apps/api/CIVICFIX_DEPLOY.md`: hosted topology (Vercel frontend rewrite `/api/:path*` → API origin, before SPA fallback; Render/Node API; Atlas; Cloudinary), required env,
+  cookie/CSRF notes (same-origin through rewrite ⇒ SameSite=Lax works), smoke checklist. No secrets.

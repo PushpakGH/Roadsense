@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { api } from "./data";
+import { api, errorText } from "./data";
 import { useData, Notice, label, date, t } from "./ui";
 
 export function Nearby({ category, point }) {
@@ -15,10 +15,10 @@ export function Nearby({ category, point }) {
   if (!point) return null;
   async function confirm(publicId) {
     try {
-      await api("/me/confirmations/" + publicId, "PUT", {});
+      await api("/me/confirmations/" + publicId, "PUT");
       setRevision(revision + 1);
     } catch (e) {
-      setError(e.message);
+      setError(errorText(e));
     }
   }
   return (
@@ -41,10 +41,10 @@ export function Nearby({ category, point }) {
           </a>
           <button
             type="button"
-            disabled={r.confirmed}
+            disabled={r.confirmedByMe}
             onClick={() => confirm(r.publicId)}
           >
-            {r.confirmed
+            {r.confirmedByMe
               ? t("Confirmed", "पुष्टि हुई")
               : t("I see this too", "यह समस्या मैंने भी देखी")}
           </button>
@@ -61,7 +61,7 @@ export function Notifications() {
   async function read(item) {
     try {
       await api("/me/notifications/read", "POST", { eventIds: [item.eventId] });
-      location.href = "/my-reports/" + item.reportId;
+      location.href = "/my-reports/" + item.report.id;
     } catch {
       setRevision(revision + 1);
     }
@@ -69,7 +69,7 @@ export function Notifications() {
   return (
     <div>
       <button aria-expanded={open} onClick={() => setOpen(!open)}>
-        {t("Updates", "अपडेट")} {state.data?.unreadTotal || ""}
+        {t("Updates", "अपडेट")} {state.data?.unreadCount || ""}
       </button>
       {open && (
         <section className="notificationPanel">
@@ -80,7 +80,7 @@ export function Notifications() {
           )}
           {state.data?.items?.map((item) => (
             <button key={item.eventId} onClick={() => read(item)}>
-              {item.publicId} · {label(item.status)} · {date(item.at)}
+              {item.report.publicId} · {label(item.status)} · {date(item.at)}
             </button>
           ))}
         </section>

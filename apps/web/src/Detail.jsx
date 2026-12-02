@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ArrowLeft, MapPin, Clock, CheckCircle2 } from "lucide-react";
-import { api, demo } from "./data";
+import { api, errorText, photoUrl } from "./data";
 import { Heading, Badge, Notice, useData, label, date, t } from "./ui";
 import { ReportForm } from "./Forms";
 import CityMap from "./CityMap";
@@ -16,9 +16,13 @@ export default function Detail({ id, scope, user }) {
       : scope === "officer"
         ? "/officer/reports/"
         : "/reports/";
-  const state = useData(path + id, rev),
+  // Background refresh keeps the loaded report (and any unsaved note) mounted.
+  const state = useData(path + id, rev, true),
     officers = useData(scope === "officer" ? "/officer/officers" : null),
-    r = state.data;
+    r = state.data,
+    can = (action) => r?.allowedActions?.includes(action),
+    original = photoUrl(r?.photos?.original),
+    after = photoUrl(r?.photos?.after);
   async function act(action, extra = {}) {
     setBusy(true);
     setError("");
@@ -29,7 +33,9 @@ export default function Detail({ id, scope, user }) {
       await api(path + id + "/" + action, "POST", body);
       refresh(rev + 1);
     } catch (e) {
-      setError(e.message);
+      setError(errorText(e));
+      // Stale version or status: reload the report so the controls match the server.
+      if (e.status === 409) refresh(rev + 1);
     } finally {
       setBusy(false);
     }
@@ -70,11 +76,11 @@ export default function Detail({ id, scope, user }) {
               <CityMap point={r.location.point} />
             </div>
           )}
-          {r.photos?.original && (
+          {original && (
             <figure>
               <img
                 className="evidence"
-                src={r.photos.original}
+                src={original}
                 alt={t("Original issue", "समस्या की फोटो")}
               />
               <figcaption>{t("Before", "पहले")}</figcaption>
@@ -85,12 +91,12 @@ export default function Detail({ id, scope, user }) {
               <CheckCircle2 />
               <h2>{t("Resolution recorded", "समाधान दर्ज")}</h2>
               <p>{r.resolution.note}</p>
-              <Comparison before={r.photos?.original} after={r.photos?.after} />
-              {r.photos?.after && (
+              <Comparison before={original} after={after} />
+              {after && (
                 <figure>
                   <img
                     className="evidence"
-                    src={r.photos.after}
+                    src={after}
                     alt={t("After resolution", "समाधान के बाद")}
                   />
                   <figcaption>{t("After", "बाद में")}</figcaption>
@@ -106,7 +112,11 @@ export default function Detail({ id, scope, user }) {
               <li key={event.eventId || i}>
                 <span className="timelineMark" />
                 <strong>
-                  {event.status ? label(event.status) : t("Update", "अपडेट")}
+                  {event.status
+                    ? label(event.status)
+                    : event.kind === "edited"
+                      ? t("Report edited", "रिपोर्ट बदली गई")
+                      : t("Update", "अपडेट")}
                 </strong>
                 <small>{date(event.at)}</small>
                 {event.note && <p>{event.note}</p>}
@@ -118,32 +128,36 @@ export default function Detail({ id, scope, user }) {
               {error}
             </p>
           )}
-          {scope === "mine" && r.status === "submitted" && (
+          {scope === "mine" && (can("edit") || can("withdraw")) && (
             <div className="actionStack">
-              <button onClick={() => setEdit(true)}>
-                {t("Edit report", "रिपोर्ट बदलें")}
-              </button>
-              <button
-                disabled={busy}
-                onClick={() => {
-                  if (
-                    confirm(
-                      t(
-                        "Withdraw this report? It will be hidden from public view.",
-                        "रिपोर्ट वापस लें? यह सार्वजनिक नहीं दिखेगी।",
-                      ),
+              {can("edit") && (
+                <button onClick={() => setEdit(true)}>
+                  {t("Edit report", "रिपोर्ट बदलें")}
+                </button>
+              )}
+              {can("withdraw") && (
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    if (
+                      confirm(
+                        t(
+                          "Withdraw this report? It will be hidden from public view.",
+                          "रिपोर्ट वापस लें? यह सार्वजनिक नहीं दिखेगी।",
+                        ),
+                      )
                     )
-                  )
-                    act("withdraw");
-                }}
-              >
-                {t("Withdraw report", "रिपोर्ट वापस लें")}
-              </button>
+                      act("withdraw");
+                  }}
+                >
+                  {t("Withdraw report", "रिपोर्ट वापस लें")}
+                </button>
+              )}
             </div>
           )}
           {scope === "officer" && (
             <div className="actionStack">
-              {r.status === "submitted" && (
+              {can("assign") && (
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -159,7 +173,7 @@ export default function Detail({ id, scope, user }) {
                     <select name="assigneeId">
                       {officers.data?.items?.map((o) => (
                         <option key={o.id} value={o.id}>
-                          {o.name || o.displayName}
+                          {o.displayName}
                         </option>
                       ))}
                     </select>
@@ -170,7 +184,7 @@ export default function Detail({ id, scope, user }) {
                   </button>
                 </form>
               )}
-              {r.assignee === user?.id && r.status === "assigned" && (
+              {can("start") && (
                 <button
                   disabled={busy}
                   className="primary"
@@ -179,11 +193,14 @@ export default function Detail({ id, scope, user }) {
                   {t("Start work", "कार्य शुरू करें")}
                 </button>
               )}
-              {r.assignee === user?.id && r.status === "in_progress" && (
+              {can("resolve") && (
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
-                    act("resolve", new FormData(e.currentTarget));
+                    const form = new FormData(e.currentTarget);
+                    // An untouched file input still posts an empty part; drop it.
+                    if (!form.get("photo")?.size) form.delete("photo");
+                    act("resolve", form);
                   }}
                 >
                   <label>
@@ -211,8 +228,7 @@ export default function Detail({ id, scope, user }) {
                   </button>
                 </form>
               )}
-              {((!r.assignee && r.status === "submitted") ||
-                r.assignee === user?.id) && (
+              {can("note") && (
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();

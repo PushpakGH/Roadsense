@@ -4,6 +4,14 @@ import { loadConfig } from './src/civicfix/config.js';
 
 const app = express();
 app.disable('x-powered-by');
-app.use(await createApp(loadConfig({ ...process.env, NODE_ENV: 'production' })));
+const allowedOrigins = [
+  process.env.ALLOWED_ORIGINS,
+  process.env.VERCEL_URL && `https://${process.env.VERCEL_URL}`,
+].filter(Boolean).join(',');
+app.use(await createApp(loadConfig({
+  ...process.env,
+  ALLOWED_ORIGINS: allowedOrigins,
+  NODE_ENV: 'production',
+})));
 
 export default app;

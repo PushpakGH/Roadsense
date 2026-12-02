@@ -24,3 +24,5 @@ Thumbs.db
 # CivicFix local media and env
 storage/civicfix-media/
 apps/api/.env.civicfix
+.vercel
+.env.local

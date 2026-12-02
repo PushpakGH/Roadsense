@@ -14,7 +14,8 @@
     "civicfix:test": "node --test --test-concurrency=1 test/civicfix/",
     "civicfix:provision-officer": "node scripts/civicfix-provision-officer.mjs",
     "civicfix:demo-reset": "node scripts/civicfix-demo-reset.mjs",
-    "civicfix:fixtures": "node scripts/civicfix-contract-fixtures.mjs"
+    "civicfix:fixtures": "node scripts/civicfix-contract-fixtures.mjs",
+    "civicfix:check-cloudinary": "node scripts/civicfix-check-cloudinary.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1152.0",

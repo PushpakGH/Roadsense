@@ -9,7 +9,7 @@ Mode: coordinator + parallel coding subagents; coordinator owns decisions, share
 - Current commit / exact checks: see Evidence log below.
 - Dependencies/credentials (values live only in git-ignored `apps/api/.env.civicfix`; never here):
   - MongoDB Atlas: supplied 2026-12-02; connectivity verified (ping ok, dedicated `civicfix` database, empty). Used for local dev runs only; tests use in-memory MongoDB; demo reset refuses hosted DBs by design.
-  - Cloudinary: key/secret supplied and accepted by Cloudinary, but the supplied cloud name is rejected (`cloud_name mismatch`). **Blocked until the real cloud name is provided**; dev uses `MEDIA_PROVIDER=local` explicitly.
+  - Cloudinary: **verified 2026-12-02** with the real cloud name (the earlier `CivicFix-Backend` value was the key label, not the cloud name). Dev env now uses `MEDIA_PROVIDER=cloudinary`. Check anytime: `npm --workspace apps/api run civicfix:check-cloudinary` (ping, authenticated upload, signed server read, unsigned `/upload/` 404 and `/authenticated/` 401, delete confirmed via Admin API).
   - Node host (Render) account: not supplied; config prepared only.
 
 ## Backend architecture decisions (coordinator)
@@ -71,3 +71,4 @@ Coordinator review fixes applied on top of subagent output: CSRF token missing f
 - Not verified: real Cloudinary (no credentials), Atlas, hosted deployment, browser/frontend integration.
 
 Update only this progress file; never mark frontend complete on its behalf.
+- 2026-12-02 Cloudinary live: `civicfix:check-cloudinary` 6/6 PASS. Real-process e2e (API on disposable in-memory DB, Cloudinary storage, prefix `civicfix_e2echeck`): health `mediaProvider: cloudinary`; resident multipart create 201; owner photo 200 `image/jpeg`, EXIF stripped, `no-store`; signed-out public original 200; officer assign/start 200; resolve with after-photo 200; public after-photo 200; City Pulse gallery 1 / fixed 1; public JSON contains no Cloudinary URL/key; withdrawn report's public photo 404. 3 test assets deleted afterwards. Note: a just-fetched signed delivery URL can be CDN-cached briefly after delete (`invalidate: true` queued); signed URLs never leave the API, so this is not client-exposed.

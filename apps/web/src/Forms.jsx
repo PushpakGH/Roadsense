@@ -73,7 +73,8 @@ export function ReportForm({ existing }) {
     // The API takes flat location fields: landmark plus lat/lng as a pair.
     const landmark = (form.get("landmark") || "").trim();
     form.delete("landmark");
-    if (landmark) form.set("landmark", landmark);
+    // On edit an explicit blank clears the landmark; an absent field would keep it.
+    if (existing || landmark) form.set("landmark", landmark);
     if (point) {
       form.set("lat", point.lat);
       form.set("lng", point.lng);

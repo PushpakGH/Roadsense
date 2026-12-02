@@ -199,3 +199,10 @@ The health request using vercel curl unexpectedly created an automation protecti
 On 2026-12-02 the user explicitly approved making all CivicFix deployments public. Vercel confirmed ssoProtection=false. Anonymous fetches to the submitted https://civicfix-14ssiuwmu-binary-owl4.vercel.app returned 200 for /, /reports and /api/auth/session. /api/health returned 503 with db=ok and storage=down, consistent with the known Cloudinary mismatch.
 
 The submitted deployment's file IDs matched local SHA-1 values for App.jsx, ReportRadar.jsx, ThemeSelect.jsx, globeScene.js and pulse.css. This establishes that those uploaded sources match the current checkout. The live Atlas reports collection has zero reports, explaining the missing report marquee cards and location markers compared with the isolated laptop test data. No live reports were inserted.
+
+
+## Labelled live demo population
+
+After explicit user approval, inserted 80 synthetic reports into the empty Atlas reports collection, plus four inactive synthetic actor records. Data was generated in an isolated local MongoDB instance first. Description fields and public descriptions start with [Demo report], resolution notes with [Demo resolution]. Photo references were removed because Cloudinary account settings still fail verification. The target was checked for zero reports immediately before insertion. Existing application users were preserved.
+
+The submitted preview URL remains https://civicfix-14ssiuwmu-binary-owl4.vercel.app. Chrome verified three scrolling lanes, 60 mapped public reports and a detail page containing the demo label. There are 64 publicly eligible non-withdrawn samples. The source-only version comparison was accurate, while the data mismatch caused the visual difference between localhost and the live site. City Pulse pin DTOs currently omit descriptions and labels, causing generic captions in the globe cards in both environments. Further caption enrichment remains open.

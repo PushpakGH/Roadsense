@@ -132,6 +132,21 @@ npm --workspace apps/api run civicfix:demo-reset
 npm --workspace apps/api run civicfix:demo-reset -- --env-file ./demo.env
 ```
 
+Exact npm-less command (run from `apps/api`; a local `mongod` on 127.0.0.1 or a mongodb-memory-server works the same):
+
+```bash
+cd apps/api
+CIVICFIX_DEMO_MODE=true \
+CIVICFIX_MONGODB_URI=mongodb://127.0.0.1:27017/civicfix_demo_local \
+CIVICFIX_DEMO_PASSWORD=demo-pass-123 \
+MEDIA_PROVIDER=local \
+CIVICFIX_MEDIA_PREFIX=civicfix_demo \
+CIVICFIX_MEDIA_DIR=/tmp/civicfix-demo-media \
+node scripts/civicfix-demo-reset.mjs
+```
+
+Re-running is safe: it prints the same counts (80 reports) each time. A `mongodb+srv://` URI or a non-`civicfix_demo_` database exits 1 before any connection.
+
 **Guards (all must pass):**
 - `CIVICFIX_DEMO_MODE=true`
 - URI: `mongodb://` (not `mongodb+srv://`), host loopback (127.0.0.1, localhost, ::1)

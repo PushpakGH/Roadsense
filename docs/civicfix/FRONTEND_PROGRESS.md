@@ -2,9 +2,17 @@
 
 Branch: `feat/civicfix-frontend`.
 
+## Globe framing and appearance controls
+
+The globe uses a bounded orthographic zoom from 0.7 to 1.0, preserving the complete curved silhouette at every viewport. Rotation follows a quaternion arc, with the heading arriving before the lens settles. Interrupting focus starts the return from the current camera position. Removed the decorative dashed orbit ring and reduced atmospheric thickness. The ground halo responds to focus. Poster fallback uses the same scale range; reduced motion applies the view immediately.
+
+The header has a compact sun/moon/monitor control opening an Appearance menu. Light, Dark and System are native radio choices, with keyboard arrows, Escape dismissal and outside-click dismissal. System is the initial preference, updates automatically with the OS and is restored by clearing the override. Explicit choices persist locally and synchronize across tabs. The head script applies saved overrides before React paints. Light and dark palettes cover surfaces, controls, status badges, errors, tooltips and map tiles. Tablet navigation collapses below 900px.
+
+Playwright/Chrome verified globe motion and exact return to overview, theme persistence, system light/dark changes, keyboard radio selection and Escape, and horizontal overflow at 320, 390, 768, 954 and 1440px. Screenshots of the focused globe, Appearance menu and light report detail were visually inspected. Additional browser checks passed for interrupted motion, public marker tooltip, cross-tab preference synchronization, outside-click dismissal and direct map-marker navigation. Reduced-motion view was exercised. Production web build and git diff whitespace check passed. Evidence scripts/screenshots are local ignored files under apps/web/artifacts/polish-*. The existing dynamically loaded globe bundle still produces Vite's chunk-size warning.
+
 ## Dashboard globe interactions
 
-The globe displays pins after either the poster loads or the 3D scene draws its first ready frame. Hover moves the camera towards India over 850 ms. Leaving returns it to the overview. Reduced motion applies the destination immediately. Report pins support hover, keyboard focus and touch. The tooltip follows the pin and shows category, status, public name, description and location. Playback controls were removed. Leaflet markers now open the public report directly. The local recent-reports list honours the requested page size.
+The globe displays pins after either the poster loads or the 3D scene draws its first ready frame. Hover turns the camera towards India and eases closer over 1100 ms. The overview returns over 800 ms. Leaving returns it to the overview. Reduced motion applies the destination immediately. Report pins support hover, keyboard focus and touch. The tooltip follows the pin and shows category, status, public name, description and location. Playback controls were removed. Leaflet markers now open the public report directly. The local recent-reports list honours the requested page size.
 
 Verified the loading order with delayed assets, measured intermediate camera positions and return to the original view, inspected the pin tooltip and followed a neighbourhood marker to its report. TasteSkill captured the dashboard in Chrome at 390, 768, 1024 and 1440 px. The phone tooltip flips vertically when neither side has room.
 

@@ -7,6 +7,7 @@ import { ReportForm } from "./Forms";
 import AccountPage from "./AccountPage";
 import { t, lang } from "./ui";
 import { Notifications } from "./Extras";
+import ThemeSelect from "./ThemeSelect";
 export default function App() {
   const [user, setUser] = useState(null),
     [loading, setLoading] = useState(true),
@@ -137,6 +138,7 @@ export default function App() {
             )}
           </nav>
           <div className="headerActions">
+            <ThemeSelect />
             {user?.role === "resident" && <Notifications />}
             <button
               className="language"

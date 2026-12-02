@@ -1,7 +1,7 @@
 // Aceternity UI Globe's hexagon, atmosphere and ring layers, adapted for public
 // report points and mounted directly in Three.js to keep the React 18 shell small.
 import ThreeGlobe from "three-globe";
-import { AmbientLight, DirectionalLight, OrthographicCamera, Scene, Vector3, WebGLRenderer } from "three";
+import { AmbientLight, DirectionalLight, OrthographicCamera, Quaternion, Scene, Vector3, WebGLRenderer } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import countries from "./assets/countries.json";
 
@@ -17,7 +17,7 @@ export function mountGlobe(host, onLoss, positionPins, onReady) {
     .hexPolygonColor(country => country.india ? "#ffc27c" : "#75949a")
     .showAtmosphere(true)
     .atmosphereColor("#649895")
-    .atmosphereAltitude(0.07);
+    .atmosphereAltitude(0.025);
   globe.globeMaterial().color.set("#20343f");
   globe.globeMaterial().shininess = 5;
   const scene = new Scene();
@@ -25,6 +25,10 @@ export function mountGlobe(host, onLoss, positionPins, onReady) {
   light.position.set(80, 180, 170);
   scene.add(globe, light, new AmbientLight("#c0d5d8", 1.7));
   const camera = new OrthographicCamera(-110, 110, 110, -110, 1, 700);
+  // At unit zoom the frustum already fits the globe and its atmosphere.
+  const overviewZoom = 0.7;
+  camera.zoom = overviewZoom;
+  camera.updateProjectionMatrix();
   const { x, y, z } = globe.getCoords(20, 70, 2);
   camera.position.set(x, y, z);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -73,16 +77,21 @@ export function mountGlobe(host, onLoss, positionPins, onReady) {
       stopMotion();
       const origin = camera.position.clone();
       const destination = focused ? globe.getCoords(23, 81, 2) : { x, y, z };
-      const target = new Vector3(destination.x, destination.y, destination.z);
+      const target = new Vector3(destination.x, destination.y, destination.z).normalize();
+      const arc = new Quaternion().setFromUnitVectors(origin.clone().normalize(), target);
+      const rotation = new Quaternion();
       const fromZoom = camera.zoom;
-      const toZoom = focused ? 3.1 : 1;
+      const toZoom = focused ? 1 : overviewZoom;
       const start = performance.now();
-      const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 850;
+      const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : focused ? 1100 : 800;
       function frame(now) {
         const p = duration ? Math.min(1, (now - start) / duration) : 1;
-        const eased = p * p * (3 - 2 * p);
-        camera.position.lerpVectors(origin, target, eased).setLength(origin.length());
-        camera.zoom = fromZoom + (toZoom - fromZoom) * eased;
+        // Establish the heading first, then let the lens settle on the report locations.
+        const turn = Math.min(1, p / 0.78);
+        rotation.identity().slerp(arc, turn * turn * (3 - 2 * turn));
+        camera.position.copy(origin).applyQuaternion(rotation);
+        const lens = p * p * p * (p * (p * 6 - 15) + 10);
+        camera.zoom = fromZoom + (toZoom - fromZoom) * lens;
         camera.updateProjectionMatrix();
         controls.update();
         draw();

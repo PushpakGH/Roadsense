@@ -118,7 +118,6 @@ export function ReportRadar({ rows }) {
     <div className="orbitField" onPointerDown={e => {
       setZoomed(true); if (!e.target.closest("button")) inspect(null);
     }}>
-      <div className="orbitalTrack" aria-hidden="true"/>
       <div className="sphere">
         <img fetchpriority="high" onLoad={() => setPosterReady(true)} src={globeImage} width="600" height="600" alt={t("Globe centred on India", "भारत पर केंद्रित ग्लोब")}/>
         <div ref={host} className={"globeCanvas" + (ready ? " ready" : "")} tabIndex={ready ? 0 : -1}

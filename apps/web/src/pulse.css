@@ -1,16 +1,35 @@
 :root {
-  color-scheme: dark;
-  --canvas: #101516;
-  --surface: #161d1f;
-  --ink: #f3f4ee;
-  --muted: #acb9b7;
-  --border: #323c3e;
-  --saffron: #ffb56b;
-  --green: #98d2b0;
+  color-scheme: light dark;
+  --dark-map-filter: invert(1) hue-rotate(170deg) saturate(.5) brightness(.83);
+  --canvas: light-dark(#f8f8f4, #101516);
+  --surface: light-dark(#ffffff, #161d1f);
+  --ink: light-dark(#192424, #f3f4ee);
+  --muted: light-dark(#505e5e, #acb9b7);
+  --border: light-dark(#cad2cd, #323c3e);
+  --saffron: light-dark(#904709, #ffb56b);
+  --green: light-dark(#286444, #98d2b0);
   font-family: "Chivo Variable", "Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif;
   background: var(--canvas);
   color: var(--ink);
 }
+:root[data-theme="light"] {color-scheme: light}
+:root[data-theme="dark"] {color-scheme: dark}
+/* A single quiet header control, with native keyboard-operated theme choices. */
+.themeMenu {position: relative; flex-shrink: 0}
+.themeMenu summary {display: grid; place-items: center; list-style: none; width: 40px; height: 44px; border-radius: 7px; cursor: pointer; color: var(--muted)}
+.themeMenu summary::-webkit-details-marker {display: none}
+.themeMenu summary:hover, .themeMenu[open] summary {color: var(--ink); background: light-dark(#e9efeb, #243133)}
+.themeMenu summary:focus-visible {outline: 2px solid var(--saffron); outline-offset: 2px}
+.themePanel {position: absolute; right: 0; top: calc(100% + 9px); z-index: 1100; width: 204px; margin: 0; padding: 13px 8px 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 12px 32px #0000001f}
+.themePanel legend {float: left; width: 100%; padding: 0 10px 8px; margin: 0; font-size: 11px; font-weight: 600; color: var(--muted)}
+.themeOption {position: relative; clear: both; display: flex; flex-direction: row; align-items: center; gap: 11px; min-height: 44px; padding: 8px 10px; margin: 2px 0; border-radius: 6px; color: var(--muted); cursor: pointer; font-size: 14px; font-weight: 450}
+.themeOption:hover, .themeOption:has(:checked) {background: light-dark(#edf2ee, #243133); color: var(--ink)}
+.themeOption:has(:focus-visible) {outline: 2px solid var(--saffron); outline-offset: -2px}
+.themeOption input {position: absolute; width: 1px; height: 1px; opacity: 0; padding: 0}
+.themeCheck {margin-left: auto; visibility: hidden; color: var(--saffron)}
+.themeOption:has(:checked) .themeCheck {visibility: visible}
+.themePanel p {margin: 10px 9px 4px; padding-top: 11px; border-top: 1px solid var(--border); font-size: 11px; line-height: 1.5; color: var(--muted)}
+.metrics {background: var(--surface)}
 header {background: var(--canvas)}
 .headerInner {min-height: 74px; padding-block: 13px}
 .brand {letter-spacing: -1.5px}
@@ -21,32 +40,36 @@ nav a.active {color: var(--ink)}
 nav a.active:after {height: 2px; bottom: -15px; background: var(--saffron)}
 .headerActions button, .menuToggle {background: transparent}
 .signIn {padding: 8px 14px; border: 1px solid var(--border); border-radius: 6px; min-height: 44px}
-button, input, select, textarea, .category, .upload, .skip:focus {background: #1c2527; border-color: #405052}
-button:hover, .category.selected, .row:hover {background: #243133}
-.primary {color: #25190e; background: var(--saffron); border-color: var(--saffron); font-weight: 620}
+button, input, select, textarea, .category, .upload, .skip:focus {background: light-dark(#fff, #1c2527); border-color: light-dark(#9caeaa, #405052)}
+button:hover, .category.selected, .row:hover {background: light-dark(#e9efeb, #243133)}
+.primary {color: #25190e; background: #ffb56b; border-color: #d48c47; font-weight: 620}
 .primary:hover {color: #25190e; background: #ffc893}
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, [tabindex="0"]:focus-visible {outline: 2px solid var(--saffron); outline-offset: 3px}
-.demoBanner {color: #c7d6c9; background: #1d2a25}
+.demoBanner {color: light-dark(#355240, #c7d6c9); background: light-dark(#e4eee3, #1d2a25)}
 .columns > section, .reportForm > section, .detailGrid > section, .filters, .auth > section,
 .notificationPanel, .nearby, .comparison {background: var(--surface); border-color: var(--border)}
 .row {border-color: var(--border)}
-.icon {background: #29302b; color: #b6c5a5}
-.icon.water_leak {background: #203337; color: #8ac2c8}
-.icon.garbage {background: #332e25; color: #d3ba8c}
-.icon.streetlight {background: #353025; color: #e2c783}
-.badge {color: #f0b994; background: #382c26}
-.badge.resolved {color: #a3dab2; background: #24372c}
-.badge.in_progress {color: #f1ca82; background: #393121}
-.badge.assigned {color: #a4c8dc; background: #24343d}
-.badge.withdrawn {color: #c7c8cb; background: #323236}
-.error {color: #ffb9a5; background: #3d2925}
-.map {background: #222d30}
-.leaflet-tile-pane {filter: invert(1) hue-rotate(170deg) saturate(.5) brightness(.83)}
+.icon {background: light-dark(#e7edde, #29302b); color: light-dark(#475e40, #b6c5a5)}
+.icon.water_leak {background: light-dark(#e1edef, #203337); color: light-dark(#27616a, #8ac2c8)}
+.icon.garbage {background: light-dark(#f1e8d8, #332e25); color: light-dark(#725322, #d3ba8c)}
+.icon.streetlight {background: light-dark(#f5edd4, #353025); color: light-dark(#725b17, #e2c783)}
+.badge {color: light-dark(#803e17, #f0b994); background: light-dark(#f8e7db, #382c26)}
+.badge.resolved {color: light-dark(#2b5e39, #a3dab2); background: light-dark(#e1efdf, #24372c)}
+.badge.in_progress {color: light-dark(#6e4e15, #f1ca82); background: light-dark(#f7ecd0, #393121)}
+.badge.assigned {color: light-dark(#30586d, #a4c8dc); background: light-dark(#e2edf2, #24343d)}
+.badge.withdrawn {color: light-dark(#424448, #c7c8cb); background: light-dark(#e8eaeb, #323236)}
+.error {color: light-dark(#8a3929, #ffb9a5); background: light-dark(#f9e6de, #3d2925)}
+.map {background: light-dark(#e4eae5, #222d30)}
+.leaflet-tile-pane {filter: none}
+:root[data-theme="dark"] .leaflet-tile-pane {filter: var(--dark-map-filter)}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .leaflet-tile-pane {filter: var(--dark-map-filter)}
+}
 .leaflet-popup-content-wrapper, .leaflet-popup-tip {background: #eef3ed; color: #1d3432}
 .leaflet-container a {color: #185a64}
-.legend i {background: #ce8168}
-.legend .in_progress {background: #e4ad5d}
-.legend .resolved {background: #8bc89e}
+.legend i {background: light-dark(#ad5134, #ce8168)}
+.legend .in_progress {background: light-dark(#925d19, #e4ad5d)}
+.legend .resolved {background: light-dark(#337147, #8bc89e)}
 .timelineMark {background: var(--green)}
 footer {min-height: 75px}
 main:has(.pulseHero) {padding-top: 0}
@@ -61,35 +84,31 @@ main:has(.pulseHero) {padding-top: 0}
 .regionLabel, .radarHead, .signalNumber, .weekLabel small {
   font-family: ui-monospace, "Cascadia Code", Consolas, "Nirmala UI", monospace;
 }
-.regionLabel {display: flex; gap: 11px; align-items: center; color: #c3c9bf; text-transform: uppercase; letter-spacing: .13em; font-size: 12px}
+.regionLabel {display: flex; gap: 11px; align-items: center; color: light-dark(#455950, #c3c9bf); text-transform: uppercase; letter-spacing: .13em; font-size: 12px}
 .regionLabel i {width: 22px; height: 15px; border-radius: 2px; background: linear-gradient(to bottom,#ffa960 0 33%,#e8eadd 33% 66%,#5eab81 66% 100%)}
 .pulseIntro h1 {font-size: clamp(62px, 6.7vw, 102px); font-weight: 530; letter-spacing: -.075em; line-height: 1.08; margin: 18px 0 16px}
 .pulseIntro h1 span {color: var(--saffron)}
 html[lang="hi"] .pulseIntro h1 {letter-spacing: -.055em; font-size: clamp(46px, 5.4vw, 76px); line-height: 1.34}
-.pulseIntro p {color: #b9c4c2; font-size: clamp(16px, 1.45vw, 19px); max-width: 33ch; line-height: 1.6; margin: 0}
+.pulseIntro p {color: light-dark(#465956, #b9c4c2); font-size: clamp(16px, 1.45vw, 19px); max-width: 33ch; line-height: 1.6; margin: 0}
 .heroActions {display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; margin-top: 26px}
 .heroActions a {display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-size: 14px}
-.heroActions a:not(.primary) {color: #d3dcda}
+.heroActions a:not(.primary) {color: light-dark(#364a47, #d3dcda)}
 .radar {
   min-width: 0; position: relative; isolation: isolate;
-  background: radial-gradient(ellipse at 54% 45%, #1a2a2c 0%, transparent 68%);
+  background: radial-gradient(ellipse at 54% 45%, light-dark(#d6e5df, #1a2a2c) 0%, transparent 68%);
 }
 .radarHead, .radarFeed {position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px}
 .radarHead {color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .11em}
 .radarHead > span {display: flex; align-items: center; gap: 8px}
 .radarHead > span svg {color: var(--green)}
-.radarHead button {font-family: inherit; font-size: 11px; letter-spacing: 0; color: #c0d3cd; padding-inline: 7px}
+.radarHead button {font-family: inherit; font-size: 11px; letter-spacing: 0; color: light-dark(#405c52, #c0d3cd); padding-inline: 7px}
 .radar button {background: transparent; border: 0; min-height: 44px}
 .radar button:hover {color: var(--saffron); background: #ffffff08}
 .orbitField {
   background-image: radial-gradient(#75979338 .85px, transparent .9px);
   background-size: 18px 18px; display: grid; place-items: center; position: relative;
 }
-.orbitalTrack {
-  position: absolute; left: 7%; right: 7%; top: 32%; height: 39%; border: 1px dashed #62818460;
-  transform: rotate(-19deg); border-radius: 50%; pointer-events: none;
-}
-.sphere {width: min(100%, 360px); aspect-ratio: 1; position: relative}
+.sphere {width: min(100%, 440px); aspect-ratio: 1; position: relative}
 .sphere img, .globeCanvas, .globeCanvas canvas {width: 100%; height: 100%; display: block}
 .globeCanvas {position: absolute; inset: 0; visibility: hidden}
 .globeCanvas.ready {visibility: visible; cursor: grab}
@@ -120,8 +139,13 @@ html[lang="hi"] .pulseIntro h1 {letter-spacing: -.055em; font-size: clamp(46px, 
 .weekBand .metrics span {margin: 0}
 .pulseHero + .weekBand + .columns {grid-template-columns: 1fr 1fr}
 @media(max-width: 900px) {
+  .headerInner {gap: 12px; flex-wrap: wrap}
+  .menuToggle {display: flex; order: 3; border: 0; padding: 5px}
+  .headerInner nav {display: none; order: 4; width: 100%; align-items: center; flex-wrap: wrap}
+  .headerInner nav.expanded {display: flex}
+  nav a.active:after {bottom: 0}
   .pulseHero {grid-template-columns: 1fr 1fr; gap: 20px}
-  .sphere {width: min(100%,310px)}
+  .sphere {width: min(100%,380px)}
   .signalLink {gap: 6px; flex-wrap: wrap; align-content: center}
   .signalLink strong {font-size: 12px}
 }
@@ -132,7 +156,7 @@ html[lang="hi"] .pulseIntro h1 {letter-spacing: -.055em; font-size: clamp(46px, 
   .pulseIntro h1 {font-size: clamp(52px,12vw,73px); margin: 12px 0}
   .pulseIntro p {font-size: 16px; max-width: 43ch}
   .heroActions {margin-top: 17px}
-  .sphere {width: min(80%,310px)}
+  .sphere {width: min(100%,350px)}
   .radarHead, .radarFeed {border-block-start: 1px solid var(--border)}
   .weekBand {display: block; padding: 16px 0 19px}
   .weekLabel {display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px}
@@ -159,9 +183,11 @@ html[lang="hi"] .pulseIntro h1 {letter-spacing: -.055em; font-size: clamp(46px, 
 
 /* Keep points anchored to the same projected coordinates as the terrain. */
 .orbitField {overflow: hidden; isolation: isolate}
-.sphere {--magnification: 1; transform-origin: 57% 48%; transform: scale(var(--magnification)); transition: transform 850ms cubic-bezier(.22,.68,.21,1)}
-.zoomed:not(.hasScene) .sphere {--magnification: 3.1}
-.hasScene .sphere {transition: none}
+.orbitField::before {content: ""; position: absolute; inset: 7%; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, light-dark(#9bbdb645, #608c8530), transparent 68%); opacity: .35; transform: scale(.7); transition: opacity 1100ms ease, transform 1100ms cubic-bezier(.4,0,.2,1)}
+.zoomed .orbitField::before {opacity: 1; transform: scale(1.3)}
+.sphere {--magnification: .7; transform: scale(var(--magnification)); transition: transform 950ms cubic-bezier(.4,0,.2,1)}
+.zoomed .sphere, .hasScene .sphere {--magnification: 1}
+.hasScene .sphere {transform: none; transition: none}
 .radar .reportPin {
   position: absolute; width: 18px; height: 18px; min-height: 0; padding: 0;
   transform: translate(-50%, -50%) scale(calc(1 / var(--magnification)));
@@ -172,8 +198,8 @@ html[lang="hi"] .pulseIntro h1 {letter-spacing: -.055em; font-size: clamp(46px, 
 .reportPin::after {content: ""; position: absolute; inset: 5px; border-radius: 50%; background: #fff1cd; border: 1px solid #593617; box-shadow: 0 0 0 2px #f1a95e}
 .reportPin.selected::after, .reportPin:hover::after, .reportPin:focus-visible::after {background: #fff; box-shadow: 0 0 0 2px #ed984d, 0 0 0 5px #f5a25566}
 .reportPin:focus-visible {z-index: 4}
-.globeTip, .leaflet-tooltip.mapTip {color: var(--ink); background: #192224; border: 1px solid #547071; border-radius: 7px; padding: 11px 14px; box-shadow: 0 4px 16px #06101166; font-size: 13px; white-space: normal}
-.globeTip {position: absolute; z-index: 6; width: min(238px, 95%); background: #182023; border-color: #475655; pointer-events: none}
+.globeTip, .leaflet-tooltip.mapTip {color: var(--ink); background: light-dark(#ffffff, #192224); border: 1px solid light-dark(#91a29c, #547071); border-radius: 7px; padding: 11px 14px; box-shadow: 0 4px 16px #06101166; font-size: 13px; white-space: normal}
+.globeTip {position: absolute; z-index: 6; width: min(238px, 95%); background: light-dark(#ffffff, #182023); border-color: light-dark(#879995, #475655); pointer-events: none}
 .tipHeading {display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px}
 .globeTip p {display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden}
 .globeTip small {margin-top: 5px}
@@ -205,4 +231,17 @@ html[lang="hi"] .pulseIntro h1 {letter-spacing: -.055em; font-size: clamp(46px, 
 }
 @media(max-width: 420px) {
   .headerInner nav.expanded {flex-wrap: wrap; justify-content: flex-start; gap: 5px 18px}
+}
+
+@media(max-width: 420px) {
+  .headerInner {column-gap: 4px}
+  .headerActions {gap: 2px}
+  .themeMenu summary {width: 34px}
+  .signIn {padding-inline: 9px}
+  .signIn svg {display: none}
+}
+@media(max-width: 350px) {
+  .themePanel {right: -54px}
+  .headerActions .language {font-size: 12px; padding-inline: 2px}
+  .brand {font-size: 21px; gap: 6px}
 }

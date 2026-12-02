@@ -38,7 +38,10 @@ export async function startTestApi({ env = {}, now } = {}) {
       return models.User.create({ email, displayName, role, phone, active, passwordHash: await hashPassword(password) });
     },
     async stop() {
-      await new Promise(r => server.close(r));
+      // Drop keep-alive sockets left by fetch() so server.close() never waits on idle clients.
+      const closed = new Promise(r => server.close(r));
+      server.closeAllConnections();
+      await closed;
       await disconnectModels(uri);
       await mongo.stop();
       await rm(mediaDir, { recursive: true, force: true });

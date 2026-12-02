@@ -17,8 +17,8 @@ export const demo =
   (import.meta.env.DEV && import.meta.env.VITE_CIVICFIX_DEMO !== "false");
 const key = "civicfix.preview.v1";
 export const officers = [
-  { id: "o1", name: "Aditi Rao", role: "officer" },
-  { id: "o2", name: "Ravi Shah", role: "officer" },
+  { id: "o1", name: "Aditi Rao", displayName: "Aditi Rao", role: "officer" },
+  { id: "o2", name: "Ravi Shah", displayName: "Ravi Shah", role: "officer" },
 ];
 export const personas = [
   { id: "r1", name: "Meera Patel", role: "resident" },
@@ -193,6 +193,7 @@ async function preview(path, method, body) {
     return { user };
   }
   if (route === "/auth/session") return { user: viewer };
+  // The preview answers in the same shapes as the API (see docs/civicfix/CONTRACT.md).
   if (route === "/auth/logout") {
     choosePersona(null);
     return {};
@@ -205,32 +206,47 @@ async function preview(path, method, body) {
       (r) => r.resolution && new Date(r.resolution.resolvedAt) >= monday,
     );
     return {
-      pins: publicRows,
-      reportedThisWeek: publicRows.filter(
-        (r) => new Date(r.createdAt) >= monday,
-      ).length,
-      fixedThisWeek: fixed.length,
-      averageDaysToFix: fixed.length
-        ? fixed.reduce(
-            (n, r) =>
-              n +
-              (new Date(r.resolution.resolvedAt) - new Date(r.createdAt)) /
-                86400000,
-            0,
-          ) / fixed.length
-        : null,
+      pins: publicRows
+        .filter((r) => r.location.point)
+        .map((r) => ({
+          publicId: r.publicId,
+          category: r.category,
+          status: r.status,
+          point: r.location.point,
+        })),
+      gallery: [],
+      metrics: {
+        reportedThisWeek: publicRows.filter(
+          (r) => new Date(r.createdAt) >= monday,
+        ).length,
+        fixedThisWeek: fixed.length,
+        averageDaysToFix: fixed.length
+          ? fixed.reduce(
+              (n, r) =>
+                n +
+                (new Date(r.resolution.resolvedAt) - new Date(r.createdAt)) /
+                  86400000,
+              0,
+            ) / fixed.length
+          : null,
+      },
     };
   }
   if (route.startsWith("/officer") && viewer?.role !== "officer")
     fail("Officer access required.");
   if (route.startsWith("/me/") && viewer?.role !== "resident")
     fail("Sign in as a resident.");
-  if (route === "/officer/officers") return { items: officers };
-  if (route === "/officer/insights")
+  if (route === "/officer/officers")
+    return { items: officers.map((o) => ({ id: o.id, displayName: o.name })) };
+  if (route === "/officer/insights") {
+    const open = records.filter((r) => r.status !== "resolved").length;
     return {
-      open: publicRows.filter((r) => r.status !== "resolved").length,
-      resolved: publicRows.filter((r) => r.status === "resolved").length,
+      totals: {
+        open,
+        resolved: records.length - open,
+      },
     };
+  }
   if (route === "/me/reports" && method === "POST") {
     const id = "CF-" + crypto.randomUUID().slice(0, 8),
       at = new Date().toISOString();
@@ -253,7 +269,7 @@ async function preview(path, method, body) {
       records.shift();
       throw new Error("Preview storage is full. Remove the photo and retry.");
     }
-    return r;
+    return privateView(r);
   }
   if (route === "/me/notifications") {
     const read = JSON.parse(sessionStorage.getItem(key + ".read") || "[]");
@@ -267,10 +283,21 @@ async function preview(path, method, body) {
           publicId: r.publicId,
         })),
       )
-      .filter((e) => e.status && e.status !== "submitted");
+      .filter((e) => e.status && e.status !== "submitted")
+      .map((e) => ({
+        eventId: e.eventId,
+        kind: e.status,
+        status: e.status,
+        at: e.at,
+        read: read.includes(e.eventId),
+        report: { id: e.reportId, publicId: e.publicId, category: records.find((r) => r.id === e.reportId)?.category },
+      }));
     return {
       items,
-      unreadTotal: items.filter((e) => !read.includes(e.eventId)).length,
+      page: 1,
+      pageSize: 20,
+      total: items.length,
+      unreadCount: items.filter((e) => !e.read).length,
     };
   }
   if (route === "/me/notifications/read") {
@@ -300,7 +327,7 @@ async function preview(path, method, body) {
         )
         .map((r) => ({
           ...publicView(r),
-          confirmed: r.confirmedBy?.includes(viewer.id),
+          confirmedByMe: Boolean(r.confirmedBy?.includes(viewer.id)),
         })),
     };
   }
@@ -349,7 +376,7 @@ async function preview(path, method, body) {
     [id, action] = tail?.split("/") || [];
   const r = rows.find((r) => (r.id || r.publicId) === id);
   if (!r) fail("Report unavailable.");
-  if (method === "GET") return r;
+  if (method === "GET") return pub ? r : privateView(r, route.startsWith("/officer"));
   if (pub) fail("Read only.");
   const previous = structuredClone(r);
   if (
@@ -395,13 +422,41 @@ async function preview(path, method, body) {
     Object.assign(r, previous);
     fail("Preview storage is full. Retry without a photo.");
   }
-  return r;
+  return privateView(r, route.startsWith("/officer"));
+}
+// Owner and officer DTO shape: allowedActions, landmark, assignee object.
+function privateView(r, officer = false) {
+  const assigned = r.assignee ? officers.find((o) => o.id === r.assignee) : null;
+  const mine = officer ? r.assignee === viewer?.id : r.owner === viewer?.id;
+  const open = r.status === "submitted" && !r.assignee;
+  const allowedActions = officer
+    ? [
+        open && "assign",
+        r.status === "assigned" && mine && "start",
+        (open || (mine && r.status !== "withdrawn")) && "note",
+        r.status === "in_progress" && mine && "resolve",
+      ].filter(Boolean)
+    : r.status === "submitted" ? ["edit", "withdraw"] : [];
+  return {
+    ...r,
+    location: { ...r.location, landmark: r.location.label },
+    assignee: assigned ? { id: assigned.id, displayName: assigned.name } : null,
+    allowedActions,
+  };
 }
 async function fields(form) {
+  const point = form.get("lat")
+    ? { lat: Number(form.get("lat")), lng: Number(form.get("lng")) }
+    : null;
+  const landmark = (form.get("landmark") || "").trim();
   const result = {
     category: form.get("category"),
     description: form.get("description"),
-    location: JSON.parse(form.get("location")),
+    location: {
+      label: landmark,
+      indicator: point || landmark ? "approximate" : "unknown",
+      point,
+    },
   };
   const privateName = viewer?.publicDisplayName ? "" : viewer?.name;
   result.publicSummary = screenedText(result.description, privateName);

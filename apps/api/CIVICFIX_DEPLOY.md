@@ -193,7 +193,7 @@ The first CLI deployment automatically selected production and has no production
 
 The health request using vercel curl unexpectedly created an automation protection bypass. A repeat curl call was rejected by automatic review. Cleanup through project inspection could not access that setting. Remove the automation bypass in project Settings / Deployment Protection. Public anonymous access remains unverified.
 
- 
+
 ## Submitted link access verification
 
 On 2026-12-02 the user explicitly approved making all CivicFix deployments public. Vercel confirmed ssoProtection=false. Anonymous fetches to the submitted https://civicfix-14ssiuwmu-binary-owl4.vercel.app returned 200 for /, /reports and /api/auth/session. /api/health returned 503 with db=ok and storage=down, consistent with the known Cloudinary mismatch.
@@ -212,6 +212,16 @@ The submitted preview URL remains https://civicfix-14ssiuwmu-binary-owl4.vercel.
 
 Reproduced HTTP 201 for text-only reports and the generic INTERNAL error when a photo was attached. Cloudinary ping with authorized development credentials still returned cloud_name mismatch. stagePhoto now maps storage write failures to HTTP 503 MEDIA_UNAVAILABLE with a safe actionable message. The form preserves its draft and offers an explicit Submit without photo action. That action excludes only the newly selected photo and retains the idempotency key.
 
-All 28 media tests passed, including a storage-failure regression, and the frontend build passed. Deployed dpl_3CTW7VREn5f3YhWCWf6LXJVhzaYW and assigned the stable public alias https://civicfix-binary-owl4.vercel.app. Vercel rejected assigning the original generated deployment URL to a newer deployment, so the earlier submitted URL still points to its original immutable build.
+All 28 media tests passed, including a storage-failure regression, and the frontend build passed. Deployed dpl_3CTW7VREn5f3YhWCWf6LXJVhzaYW and assigned the stable public alias https://civicfix-binary-owl4.vercel.app. Vercel rejected assigning the original generated deployment URL to a newer deployment, so direct alias reassignment is unsupported. The project-level rewrite described below now serves the fixed app through that submitted hostname.
 
 Chrome verified registration, failed photo upload with the new message, retained description, explicit retry without photo, successful detail navigation and exactly one created report. Correct matching Cloudinary account credentials are still required to enable uploads.
+
+
+## Exact submitted URL preserved through project routing
+
+The user required retaining https://civicfix-14ssiuwmu-binary-owl4.vercel.app. Implemented the CDN routing rule "Submitted CivicFix URL", id abb835ef-cbc3-4411-9dc8-dc23f759bbbb. It matches only that exact hostname, uses regex source ^/(.*)$ and rewrites to https://civicfix-binary-owl4.vercel.app/$1. It is a rewrite, preserving the browser address. The named path-to-regexp variant initially returned API 404s; explicit regex capture substitution was verified working.
+
+The stable alias targets ready preview dpl_3nz25Qz9c4XbxhBZSNFFNa1W6gRt. Preview ALLOWED_ORIGINS includes the exact submitted origin and stable alias. Anonymous requests to the original hostname returned 200 for auth/session, city-pulse and register. Future fixes can move the stable alias while retaining the submitted hostname. Avoid applying the rewrite to the target hostname, which would create a loop. The rule is stored in Vercel's project CDN configuration, outside deployment-level vercel.json.
+
+
+Chrome end-to-end verification on the exact submitted hostname passed after route publication. Registration navigated to /my-reports, the session remained authenticated with a CSRF token, a failed photo upload preserved the draft, and Submit without photo navigated to the saved detail. The test account had exactly one report afterward. The browser stayed on civicfix-14ssiuwmu-binary-owl4.vercel.app throughout. Cloudinary still requires matching credentials.

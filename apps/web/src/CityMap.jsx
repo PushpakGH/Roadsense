@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { categories } from "./data";
+import { label, t } from "./ui";
+import { publicCaption, validPoint } from "./publicMap";
 export default function CityMap({ rows = [], point, onPick }) {
   const container = useRef(),
     map = useRef(),
@@ -10,8 +11,8 @@ export default function CityMap({ rows = [], point, onPick }) {
   pick.current = onPick;
   useEffect(() => {
     const m = L.map(container.current, { scrollWheelZoom: false }).setView(
-      [22.722, 75.871],
-      14,
+      [22.4, 79],
+      4,
     );
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution:
@@ -34,23 +35,28 @@ export default function CityMap({ rows = [], point, onPick }) {
     const bounds = [];
     for (const r of rows) {
       const p = r.location?.point;
-      if (!p) continue;
-      const link = document.createElement("a");
-      link.href = "/reports/" + encodeURIComponent(r.publicId);
-      link.textContent = categories[r.category] + " · " + r.publicId;
-      L.circleMarker(p, {
-        color: "#fff",
-        fillColor:
-          r.status === "resolved"
-            ? "#256449"
-            : r.status === "in_progress"
-              ? "#bb7521"
-              : "#bd543a",
-        fillOpacity: 1,
-        radius: 9,
-        weight: 3,
-      })
-        .bindPopup(link)
+      if (!validPoint(p)) continue;
+      const caption = publicCaption(r);
+      function contents(withLink) {
+        const panel = document.createElement("div");
+        panel.className = "mapReportTip";
+        for (const [tag, value] of [["strong", caption.name], ["p", caption.description], ["small", caption.location]]) {
+          const part = document.createElement(tag);
+          part.textContent = value;
+          panel.append(part);
+        }
+        if (withLink) {
+          const link = document.createElement("a");
+          link.href = "/reports/" + encodeURIComponent(r.publicId);
+          link.textContent = t("View report", "रिपोर्ट देखें") + " ↗";
+          panel.append(link);
+        }
+        return panel;
+      }
+      const icon = L.divIcon({ className: "cityReportPin " + r.status, iconSize: [28, 28], iconAnchor: [14, 14] });
+      L.marker(p, { icon, keyboard: true, title: label(r.category) + " · " + caption.location })
+        .bindTooltip(contents(false), { direction: "auto", className: "mapTip", opacity: 1 })
+        .bindPopup(contents(true), { maxWidth: 240 })
         .addTo(layer.current);
       bounds.push(p);
     }

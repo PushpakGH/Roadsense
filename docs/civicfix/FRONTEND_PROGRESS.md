@@ -2,7 +2,16 @@
 
 Branch: `feat/civicfix-frontend`.
 
-## Current milestone — India report radar
+## Current milestone — interactive report locations and account forms
+
+- The globe loads its 3D scene when near the viewport and smoothly zooms towards India on pointer entry, keyboard focus or scrolling through the section. Reduced motion disables the transition. The recenter control resets the view.
+- Globe pins and Leaflet markers expose public display name, screened public description and approximate location on hover/focus; touch supports pin selection and map popups. Six additional city fixtures make geographically separated reports visible. Original fixture IDs are retained for existing tab sessions.
+- Removed the Indore/India heading, demo radar label and manual 3D activation text. The footer still identifies the local sample workspace.
+- `/register` and `/login` now show actual forms. Local development uses browser IndexedDB account records with salted PBKDF2 verifiers, email uniqueness, sign-out/sign-in, optional public-name consent and return to the report form. Production continues through the shared API client. The local officer role preview remains under a disclosure on login.
+- Local accounts are a development adapter. MongoDB-backed CivicFix registration, authentication, consent persistence and the optional `publicDisplayName` public DTO need backend integration. Display only that explicit public field, with Anonymous resident as the fallback. Screening is conservative and does not guarantee automatic anonymisation.
+- Latest production build and `git diff --check` passed. The globe bundle still raises the documented deferred chunk-size warning. Browser checks passed for globe hover/scroll zoom, 12 public pins, hover details on both maps, popup report links, registration, return to the report form, a newly submitted report tooltip, wrong-password rejection, sign-out/sign-in, duplicate-email rejection and the officer preview. Rendered 1440/768/390/320px views had no horizontal overflow. Browser page-error collection was empty. Phone account and report screenshots were visually inspected.
+
+## Earlier milestone — India report radar
 
 City Pulse opens with a dark India-centred globe, a saffron report action and the weekly totals above the street map and recent reports. The same dark controls and locally served Chivo type carry through the resident and officer screens. Hindi uses the device's Devanagari font. Desktop has two hero columns. At 700px they stack, and the phone header keeps language, sign-in and navigation available.
 

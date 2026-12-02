@@ -6,7 +6,7 @@ import {
 import CityMap from "./CityMap";
 import { ReportRadar } from "./ReportRadar";
 import { Button } from "./components/ui/button";
-import { demo, categories, statuses } from "./data";
+import { categories, statuses } from "./data";
 import { useData, Notice, Rows, Heading, label, t } from "./ui";
 export function Pulse() {
   const [rev, refresh] = useState(0),
@@ -29,7 +29,6 @@ export function Pulse() {
     <>
       <div className="pulseHero">
         <div className="pulseIntro">
-          <div className="regionLabel"><i aria-hidden="true"/>{demo ? t("Indore / India", "इंदौर / भारत") : t("India / Public reports", "भारत / सार्वजनिक रिपोर्ट")}</div>
           <h1>{t("City Pulse", "शहर की नब्ज़")}<span aria-hidden="true">.</span></h1>
           <p>{t("Report a problem on your street. Follow the work from the first complaint to the final repair.", "अपनी सड़क की समस्या दर्ज करें। पहली शिकायत से लेकर मरम्मत पूरी होने तक प्रगति देखें।")}</p>
           <div className="heroActions">

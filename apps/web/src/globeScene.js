@@ -5,7 +5,7 @@ import { AmbientLight, DirectionalLight, OrthographicCamera, Scene, Vector3, Web
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import countries from "./assets/countries.json";
 
-export function mountGlobe(host, onLoss) {
+export function mountGlobe(host, onLoss, positionPins) {
   const renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   const globe = new ThreeGlobe({ animateIn: false })
@@ -17,16 +17,7 @@ export function mountGlobe(host, onLoss) {
     .hexPolygonColor(country => country.india ? "#ffc27c" : "#75949a")
     .showAtmosphere(true)
     .atmosphereColor("#649895")
-    .atmosphereAltitude(0.07)
-    .pointAltitude(0.009)
-    .pointColor(() => "#ffb465")
-    .pointRadius(1.15)
-    .pointsMerge(true)
-    .ringAltitude(0.014)
-    .ringColor(() => progress => `rgba(255,181,92,${1 - progress})`)
-    .ringMaxRadius(8)
-    .ringPropagationSpeed(3)
-    .ringRepeatPeriod(1700);
+    .atmosphereAltitude(0.07);
   globe.globeMaterial().color.set("#20343f");
   globe.globeMaterial().shininess = 5;
   const scene = new Scene();
@@ -42,50 +33,44 @@ export function mountGlobe(host, onLoss) {
   controls.update();
   const canvas = renderer.domElement;
   host.append(canvas);
+  const vertex = new Vector3();
+  const direction = new Vector3();
+  function draw() {
+    renderer.render(scene, camera);
+    direction.copy(camera.position).normalize();
+    positionPins(point => {
+      const coords = globe.getCoords(point.lat, point.lng, 0.004);
+      vertex.set(coords.x, coords.y, coords.z);
+      const visible = vertex.dot(direction) > 0;
+      vertex.project(camera);
+      return { left: 50 * (1 + vertex.x), top: 50 * (1 - vertex.y), visible };
+    });
+  }
   const observer = new ResizeObserver(() => {
     renderer.setSize(host.clientWidth, host.clientHeight);
-    renderer.render(scene, camera);
+    draw();
   });
   observer.observe(host);
   canvas.addEventListener("webglcontextlost", onLoss);
-  let visible = true;
-  let moving = false;
-  function draw() { renderer.render(scene, camera); }
-  function run() {
-    const animate = visible && !document.hidden && moving;
-    renderer.setAnimationLoop(animate ? draw : null);
-    if (animate) globe.resumeAnimation();
-    else globe.pauseAnimation();
-    draw();
-  }
-  const visibility = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    run();
-  });
-  visibility.observe(host);
   controls.addEventListener("change", draw);
-  document.addEventListener("visibilitychange", run);
-  let pendingDraw;
+  globe.onGlobeReady(() => requestAnimationFrame(draw));
+  globe.pauseAnimation();
+  const firstFrame = requestAnimationFrame(draw);
   return {
-    update(points, selected, play) {
-      globe.pointsData(points).ringsData(play && selected ? [selected] : []);
-      moving = play;
-      run();
-      // Globe layer updates are batched. Render their next frame even on pause.
-      cancelAnimationFrame(pendingDraw);
-      pendingDraw = requestAnimationFrame(draw);
+    redraw: draw,
+    recenter() {
+      camera.position.set(x, y, z);
+      controls.update();
+      draw();
     },
     turn(direction) {
       camera.position.applyAxisAngle(new Vector3(0, 1, 0), direction * Math.PI / 12);
       controls.update();
     },
     dispose() {
+      cancelAnimationFrame(firstFrame);
       observer.disconnect();
-      cancelAnimationFrame(pendingDraw);
-      visibility.disconnect();
-      document.removeEventListener("visibilitychange", run);
       canvas.removeEventListener("webglcontextlost", onLoss);
-      renderer.setAnimationLoop(null);
       controls.dispose();
       globe._destructor();
       renderer.dispose();

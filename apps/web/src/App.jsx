@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { ArrowUpRight, Menu, X, Radar, LogOut, ShieldCheck } from "lucide-react";
-import { api, demo, choosePersona } from "./data";
+import { api, demo } from "./data";
 import { Pulse, Directory } from "./Pulse";
 import Detail from "./Detail";
-import { Auth, ReportForm } from "./Forms";
+import { ReportForm } from "./Forms";
+import AccountPage from "./AccountPage";
 import { t, lang } from "./ui";
 import { Notifications } from "./Extras";
 export default function App() {
@@ -33,7 +34,7 @@ export default function App() {
   }
   let page;
   if (["login", "register"].includes(parts[0]))
-    page = <Auth register={parts[0] === "register"} />;
+    page = <AccountPage register={parts[0] === "register"} />;
   else if (protectedPage && loading)
     page = (
       <p role="status">
@@ -51,9 +52,10 @@ export default function App() {
             "आपकी रिपोर्ट और अपडेट आपके खाते में मिलेंगे।",
           )}
         </p>
-        <a className="primary" href="/login">
+        <a className="primary" href={path === "/my-reports/new" ? "/login?next=report" : "/login"}>
           {t("Sign in", "प्रवेश करें")} →
         </a>
+        <p><a href={path === "/my-reports/new" ? "/register?next=report" : "/register"}>{t("Create an account", "खाता बनाएँ")}</a></p>
       </div>
     );
   else if (
@@ -122,6 +124,7 @@ export default function App() {
             >
               {t("Explore reports", "रिपोर्ट देखें")}
             </a>
+            {!user && <a href="/register" className={path === "/register" ? "active" : ""}>{t("Create account", "खाता बनाएँ")}</a>}
             {user && (
               <a
                 className={protectedPage ? "active" : ""}
@@ -160,15 +163,6 @@ export default function App() {
           </div>
         </div>
       </header>
-      {demo && path !== "/" && (
-        <div className="demoBanner">
-          {t(
-            "Interactive preview · Synthetic reports saved in this tab only.",
-            "इंटरैक्टिव डेमो · नमूना रिपोर्ट केवल इस टैब में सहेजी जाती हैं।",
-          )}{" "}
-          <a href="/login">{t("Switch demo role", "डेमो भूमिका बदलें")}</a>
-        </div>
-      )}
       <main id="main">
         {error && (
           <p role="alert" className="error">
@@ -183,8 +177,8 @@ export default function App() {
         </a>
         <p>
           {t(
-            demo ? "Demo workspace · Sample reports saved in this tab" : "Public civic issue register",
-            demo ? "डेमो कार्यस्थल · नमूना रिपोर्ट इस टैब में सहेजी जाती हैं" : "सार्वजनिक नागरिक समस्या रजिस्टर",
+            demo ? "Local workspace · Includes sample reports" : "Public civic issue register",
+            demo ? "स्थानीय कार्यस्थल · नमूना रिपोर्ट सहित" : "सार्वजनिक नागरिक समस्या रजिस्टर",
           )}
         </p>
         <a href="/reports">

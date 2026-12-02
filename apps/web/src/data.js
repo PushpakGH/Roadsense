@@ -1,3 +1,4 @@
+import { screenedText } from "./publicText";
 export const categories = {
   pothole: "Pothole",
   garbage: "Garbage",
@@ -73,8 +74,19 @@ const places = [
     "resolved",
   ],
 ];
+// Additional public examples are spread across cities. Keep the original six IDs
+// stable so existing tab-local edits and timelines survive the fixture update.
+const cityExamples = [
+  ["water_leak", "Water is leaking beside the pedestrian crossing.", "Dadar, Mumbai", 19.018, 72.843, "submitted", "Anaya K."],
+  ["streetlight", "The lamps along the footpath go dark after sunset.", "Jayanagar, Bengaluru", 12.93, 77.584, "in_progress", "Kiran R."],
+  ["garbage", "A full collection bin is blocking the pavement.", "Lajpat Nagar, New Delhi", 28.568, 77.243, "assigned", "Ishaan S."],
+  ["pothole", "A pothole has opened beside the bus stop.", "Salt Lake, Kolkata", 22.588, 88.41, "submitted", "Mitali D."],
+  ["water_leak", "A damaged pipe is flooding the cycle lane.", "Banjara Hills, Hyderabad", 17.415, 78.434, "resolved", "Noor A."],
+  ["streetlight", "The light at the market entrance is flickering.", "Fancy Bazaar, Guwahati", 26.182, 91.742, "submitted", "Riya B."],
+];
+const examples = [...places, ...cityExamples];
 function seed() {
-  return places.map(([category, description, label, lat, lng, status], i) => {
+  return examples.map(([category, description, label, lat, lng, status], i) => {
     const id = "CF-" + (1048 - i),
       owner = i === 1 ? "r1" : "r2",
       createdAt = new Date(Date.now() - (i + 1) * 3600000).toISOString();
@@ -110,6 +122,10 @@ function seed() {
 let records = demo
   ? JSON.parse(sessionStorage.getItem(key) || "null") || seed()
   : [];
+if (demo) {
+  const known = new Set(records.map(r => r.id));
+  records.push(...seed().slice(places.length).filter(r => !known.has(r.id)));
+}
 let viewer = demo
   ? JSON.parse(sessionStorage.getItem(key + ".user") || "null")
   : null;
@@ -132,20 +148,20 @@ const fileData = (file) =>
     reader.readAsDataURL(file);
   });
 function publicView(r) {
+  const example = examples.find((p, i) => r.publicId === "CF-" + (1048 - i));
+  const knownLabel = examples.some(p => p[2] === r.location.label);
   return {
     publicId: r.publicId,
-    description:
-      categories[r.category] +
-      " reported near " +
-      (places.some((p) => p[2] === r.location.label)
-        ? r.location.label
-        : "the selected area"),
+    publicDisplayName: r.publicDisplayName || (example && (example[6] || (r.owner === "r1" ? "Meera P." : "Arun M."))) || null,
+    description: r.publicSummary || (example && example[1] === r.description
+      ? example[1]
+      : categories[r.category] + " reported near " + (knownLabel ? r.location.label : "the selected area")),
     category: r.category,
     status: r.status,
     location: {
-      label: places.some((p) => p[2] === r.location.label)
+      label: r.publicLandmark || (knownLabel
         ? r.location.label
-        : "Approximate area",
+        : "Approximate area"),
       point: r.location.point
         ? {
             lat: +r.location.point.lat.toFixed(3),
@@ -170,6 +186,12 @@ async function preview(path, method, body) {
     publicRows = records
       .filter((r) => r.status !== "withdrawn")
       .map(publicView);
+  if (method === "POST" && ["/auth/register", "/auth/login"].includes(route)) {
+    const { localAccount } = await import("./localAccounts");
+    const user = await localAccount(route === "/auth/register", body);
+    choosePersona(user);
+    return { user };
+  }
   if (route === "/auth/session") return { user: viewer };
   if (route === "/auth/logout") {
     choosePersona(null);
@@ -216,6 +238,7 @@ async function preview(path, method, body) {
       id,
       publicId: id,
       owner: viewer.id,
+      publicDisplayName: viewer.publicDisplayName || null,
       version: 1,
       status: "submitted",
       createdAt: at,
@@ -380,6 +403,9 @@ async function fields(form) {
     description: form.get("description"),
     location: JSON.parse(form.get("location")),
   };
+  const privateName = viewer?.publicDisplayName ? "" : viewer?.name;
+  result.publicSummary = screenedText(result.description, privateName);
+  result.publicLandmark = screenedText(result.location?.label, privateName);
   if (form.get("photo")?.size)
     result.photos = { original: await fileData(form.get("photo")) };
   return result;

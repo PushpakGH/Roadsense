@@ -2,7 +2,13 @@
 
 Branch: `feat/civicfix-frontend`.
 
-## Current milestone — interactive report locations and account forms
+## Dashboard globe interactions
+
+The globe displays pins after either the poster loads or the 3D scene draws its first ready frame. Hover moves the camera towards India over 850 ms. Leaving returns it to the overview. Reduced motion applies the destination immediately. Report pins support hover, keyboard focus and touch. The tooltip follows the pin and shows category, status, public name, description and location. Playback controls were removed. Leaflet markers now open the public report directly. The local recent-reports list honours the requested page size.
+
+Verified the loading order with delayed assets, measured intermediate camera positions and return to the original view, inspected the pin tooltip and followed a neighbourhood marker to its report. TasteSkill captured the dashboard in Chrome at 390, 768, 1024 and 1440 px. The phone tooltip flips vertically when neither side has room.
+
+## Previous milestone — interactive report locations and account forms
 
 - The globe loads its 3D scene when near the viewport and smoothly zooms towards India on pointer entry, keyboard focus or scrolling through the section. Reduced motion disables the transition. The recenter control resets the view.
 - Globe pins and Leaflet markers expose public display name, screened public description and approximate location on hover/focus; touch supports pin selection and map popups. Six additional city fixtures make geographically separated reports visible. Original fixture IDs are retained for existing tab sessions.

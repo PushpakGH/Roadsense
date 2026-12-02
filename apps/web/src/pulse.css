@@ -160,7 +160,8 @@ html[lang="hi"] .pulseIntro h1 {letter-spacing: -.055em; font-size: clamp(46px, 
 /* Keep points anchored to the same projected coordinates as the terrain. */
 .orbitField {overflow: hidden; isolation: isolate}
 .sphere {--magnification: 1; transform-origin: 57% 48%; transform: scale(var(--magnification)); transition: transform 850ms cubic-bezier(.22,.68,.21,1)}
-.zoomed .sphere {--magnification: 3.1}
+.zoomed:not(.hasScene) .sphere {--magnification: 3.1}
+.hasScene .sphere {transition: none}
 .radar .reportPin {
   position: absolute; width: 18px; height: 18px; min-height: 0; padding: 0;
   transform: translate(-50%, -50%) scale(calc(1 / var(--magnification)));
@@ -172,7 +173,11 @@ html[lang="hi"] .pulseIntro h1 {letter-spacing: -.055em; font-size: clamp(46px, 
 .reportPin.selected::after, .reportPin:hover::after, .reportPin:focus-visible::after {background: #fff; box-shadow: 0 0 0 2px #ed984d, 0 0 0 5px #f5a25566}
 .reportPin:focus-visible {z-index: 4}
 .globeTip, .leaflet-tooltip.mapTip {color: var(--ink); background: #192224; border: 1px solid #547071; border-radius: 7px; padding: 11px 14px; box-shadow: 0 4px 16px #06101166; font-size: 13px; white-space: normal}
-.globeTip {position: absolute; bottom: calc(100% + 4px); left: 0; max-width: min(100%,280px); pointer-events: none}
+.globeTip {position: absolute; z-index: 6; width: min(238px, 95%); background: #182023; border-color: #475655; pointer-events: none}
+.tipHeading {display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px}
+.globeTip p {display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden}
+.globeTip small {margin-top: 5px}
+.globeTip small svg {color: var(--saffron); flex-shrink: 0}
 .globeTip p, .mapReportTip p {margin: 3px 0; line-height: 1.4; overflow-wrap: anywhere}
 .globeTip small {display: flex; gap: 4px; align-items: center; color: var(--muted)}
 .mapReportTip {width: max-content; max-width: min(200px,45vw); overflow-wrap: anywhere}

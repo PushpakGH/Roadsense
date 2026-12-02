@@ -338,11 +338,13 @@ async function preview(path, method, body) {
             .includes(params.get("q").toLowerCase())),
     );
     const page = Number(params.get("page") || 1);
+    const requestedSize = Number(params.get("pageSize") || 20);
+    const pageSize = Number.isInteger(requestedSize) && requestedSize > 0 ? Math.min(requestedSize, 50) : 20;
     return {
-      items: filtered.slice((page - 1) * 20, page * 20),
+      items: filtered.slice((page - 1) * pageSize, page * pageSize),
       total: filtered.length,
       page,
-      pageSize: 20,
+      pageSize,
     };
   }
   const [, tail] = route.split("/reports/"),

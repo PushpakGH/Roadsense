@@ -5,7 +5,7 @@ import { AmbientLight, DirectionalLight, OrthographicCamera, Scene, Vector3, Web
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import countries from "./assets/countries.json";
 
-export function mountGlobe(host, onLoss, positionPins) {
+export function mountGlobe(host, onLoss, positionPins, onReady) {
   const renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   const globe = new ThreeGlobe({ animateIn: false })
@@ -53,21 +53,51 @@ export function mountGlobe(host, onLoss, positionPins) {
   observer.observe(host);
   canvas.addEventListener("webglcontextlost", onLoss);
   controls.addEventListener("change", draw);
-  globe.onGlobeReady(() => requestAnimationFrame(draw));
+  let readyFrame, motionFrame;
+  let disposed = false;
+  function stopMotion() { cancelAnimationFrame(motionFrame); }
+  controls.addEventListener("start", stopMotion);
+  globe.onGlobeReady(() => {
+    if (disposed) return;
+    readyFrame = requestAnimationFrame(() => {
+      renderer.setSize(host.clientWidth, host.clientHeight);
+      draw();
+      onReady();
+    });
+  });
   globe.pauseAnimation();
   const firstFrame = requestAnimationFrame(draw);
   return {
     redraw: draw,
-    recenter() {
-      camera.position.set(x, y, z);
-      controls.update();
-      draw();
+    setFocused(focused) {
+      stopMotion();
+      const origin = camera.position.clone();
+      const destination = focused ? globe.getCoords(23, 81, 2) : { x, y, z };
+      const target = new Vector3(destination.x, destination.y, destination.z);
+      const fromZoom = camera.zoom;
+      const toZoom = focused ? 3.1 : 1;
+      const start = performance.now();
+      const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 850;
+      function frame(now) {
+        const p = duration ? Math.min(1, (now - start) / duration) : 1;
+        const eased = p * p * (3 - 2 * p);
+        camera.position.lerpVectors(origin, target, eased).setLength(origin.length());
+        camera.zoom = fromZoom + (toZoom - fromZoom) * eased;
+        camera.updateProjectionMatrix();
+        controls.update();
+        draw();
+        if (p < 1) motionFrame = requestAnimationFrame(frame);
+      }
+      frame(start);
     },
     turn(direction) {
       camera.position.applyAxisAngle(new Vector3(0, 1, 0), direction * Math.PI / 12);
       controls.update();
     },
     dispose() {
+      disposed = true;
+      stopMotion();
+      cancelAnimationFrame(readyFrame);
       cancelAnimationFrame(firstFrame);
       observer.disconnect();
       canvas.removeEventListener("webglcontextlost", onLoss);

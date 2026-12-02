@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, ChevronRight, Pause, Play, LocateFixed, MapPin } from "lucide-react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ArrowUpRight, LocateFixed, MapPin, UserRound } from "lucide-react";
 import { Button } from "./components/ui/button";
 import globeImage from "./assets/india-globe.webp";
 import { publicCaption, validPoint } from "./publicMap";
-import { label, t } from "./ui";
+import { Badge, label, t } from "./ui";
 
 const radians = degrees => degrees * Math.PI / 180;
 // The fallback image was rendered with this orthographic centre and radius.
@@ -18,30 +18,35 @@ function project({ lat, lng }) {
 
 export function ReportRadar({ rows }) {
   const reports = useMemo(() => (rows || []).filter(r => r.publicId && validPoint(r.location?.point)), [rows]);
-  const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [selected, setSelected] = useState(null);
+  const [posterReady, setPosterReady] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const [near, setNear] = useState(false);
   const [ready, setReady] = useState(false);
   const [inspected, inspect] = useState(null);
   const section = useRef(null), host = useRef(null), scene = useRef(null);
   const markers = useRef(new Map());
-  const report = reports[index % reports.length];
+  const tip = useRef(null);
+  const report = reports.find(r => r.publicId === selected) || reports[0];
   const detail = reports.find(r => r.publicId === inspected);
   const caption = detail && publicCaption(detail);
 
-  function focusIndia() {
-    setZoomed(true);
+  function resetView() {
+    setZoomed(false);
+    inspect(null);
   }
   useEffect(() => {
     const element = section.current;
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) setNear(true);
-    }, { rootMargin: "100px" });
+      else resetView();
+    });
     observer.observe(element);
+    // Touch users enter the close view by scrolling into the globe.
     function scroll() {
+      if (matchMedia("(hover: hover)").matches) return;
       const rect = element.getBoundingClientRect();
-      if (scrollY > 0 && rect.top < innerHeight * .85 && rect.bottom > innerHeight * .18) setZoomed(true);
+      if (rect.top < innerHeight * .7 && rect.bottom > innerHeight * .3) setZoomed(true);
     }
     window.addEventListener("scroll", scroll, { passive: true });
     return () => { observer.disconnect(); window.removeEventListener("scroll", scroll); };
@@ -63,38 +68,59 @@ export function ReportRadar({ rows }) {
       if (!active) return;
       scene.current = mountGlobe(host.current, restore, transform => {
         for (const { node, point } of markers.current.values()) place(node, transform(point));
-      });
-      setReady(true);
+      }, () => { if (active) setReady(true); });
     }).catch(restore);
     return () => { active = false; scene.current?.dispose(); scene.current = null; };
   }, [near]);
   useEffect(() => { if (ready) scene.current?.redraw(); }, [ready, reports]);
-  useEffect(() => { if (zoomed && ready) scene.current?.recenter(); }, [zoomed, ready]);
-  useEffect(() => {
-    if (!playing || inspected || reports.length < 2) return;
-    const timer = setInterval(() => { if (!document.hidden) setIndex(i => i + 1); }, 5500);
-    return () => clearInterval(timer);
-  }, [playing, inspected, reports.length]);
-  function select(r, i) {
+  useEffect(() => { if (ready) scene.current?.setFocused(zoomed); }, [ready, zoomed]);
+
+  useLayoutEffect(() => {
+    const anchor = markers.current.get(inspected)?.node;
+    const popup = tip.current;
+    if (!anchor || !popup) return;
+    let frame;
+    function place() {
+      const pin = anchor.getBoundingClientRect();
+      const area = section.current.getBoundingClientRect();
+      const x = pin.left + pin.width / 2 - area.left;
+      const y = pin.top + pin.height / 2 - area.top;
+      const width = popup.offsetWidth, height = popup.offsetHeight;
+      const fitsRight = x + 14 + width <= area.width;
+      const fitsLeft = x - 14 >= width;
+      const left = fitsRight ? x + 14 : fitsLeft ? x - width - 14 : x - width / 2;
+      const top = fitsRight || fitsLeft ? y - 16 : y > height + 14 ? y - height - 14 : y + 14;
+      popup.style.left = Math.max(0, Math.min(left, area.width - width)) + "px";
+      popup.style.top = Math.max(0, Math.min(top, area.height - height)) + "px";
+      frame = requestAnimationFrame(place);
+    }
+    place();
+    return () => cancelAnimationFrame(frame);
+  }, [inspected]);
+
+  function select(r) {
     inspect(r.publicId);
-    setIndex(i);
+    setSelected(r.publicId);
   }
-  return <section ref={section} className={"radar" + (zoomed ? " zoomed" : "")}
+  return <section ref={section} className={"radar" + (zoomed ? " zoomed" : "") + (ready ? " hasScene" : "")}
     aria-label={t("Report locations", "रिपोर्ट के स्थान")}
-    onPointerEnter={e => { if (e.pointerType !== "touch") focusIndia(); }}
-    onFocus={focusIndia} onKeyDown={e => { if (e.key === "Escape") inspect(null); }}>
+    onPointerEnter={e => { if (e.pointerType !== "touch") setZoomed(true); }}
+    onPointerLeave={e => { if (e.pointerType !== "touch") resetView(); }}
+    onFocus={() => setZoomed(true)}
+    onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) resetView(); }}
+    onKeyDown={e => { if (e.key === "Escape") resetView(); }}>
     <div className="radarHead">
       <span><MapPin size={14}/>{t("Report locations", "रिपोर्ट के स्थान")}</span>
       <Button variant="ghost" aria-label={t("Recenter map", "मानचित्र फिर से केंद्रित करें")} onClick={() => {
-        scene.current?.recenter(); setZoomed(v => !v); inspect(null);
+        resetView(); scene.current?.setFocused(false);
       }}><LocateFixed size={17}/></Button>
     </div>
     <div className="orbitField" onPointerDown={e => {
-      focusIndia(); if (!e.target.closest("button")) inspect(null);
+      setZoomed(true); if (!e.target.closest("button")) inspect(null);
     }}>
       <div className="orbitalTrack" aria-hidden="true"/>
       <div className="sphere">
-        <img src={globeImage} width="600" height="600" alt={t("Globe centred on India", "भारत पर केंद्रित ग्लोब")}/>
+        <img fetchpriority="high" onLoad={() => setPosterReady(true)} src={globeImage} width="600" height="600" alt={t("Globe centred on India", "भारत पर केंद्रित ग्लोब")}/>
         <div ref={host} className={"globeCanvas" + (ready ? " ready" : "")} tabIndex={ready ? 0 : -1}
           role="img" aria-label={t("Globe. Use arrow keys to rotate.", "ग्लोब। घुमाने के लिए तीर कुंजियाँ दबाएँ।")}
           onKeyDown={e => {
@@ -102,33 +128,30 @@ export function ReportRadar({ rows }) {
               e.preventDefault(); scene.current?.turn(e.key === "ArrowLeft" ? -1 : 1);
             }
           }}/>
-        {reports.map((r, i) => {
+        {(ready || posterReady) && reports.map(r => {
           const position = project(r.location.point);
           return <button key={r.publicId} type="button" className={"reportPin" + (report === r ? " selected" : "")}
             ref={node => { if (node) markers.current.set(r.publicId, { node, point: r.location.point }); else markers.current.delete(r.publicId); }}
             style={{left: position.left + "%", top: position.top + "%"}} hidden={!position.visible}
             aria-label={label(r.category) + " · " + publicCaption(r).location}
             aria-describedby={inspected === r.publicId ? "globe-report-tip" : undefined}
-            onPointerEnter={e => { if (e.pointerType !== "touch") select(r, i); }}
+            onPointerEnter={e => { if (e.pointerType !== "touch") select(r); }}
             onPointerLeave={e => { if (e.pointerType !== "touch" && document.activeElement !== e.currentTarget) inspect(null); }}
-            onFocus={() => select(r, i)} onBlur={() => inspect(null)} onClick={() => select(r, i)}/>;
+            onFocus={() => select(r)} onBlur={() => inspect(null)} onClick={() => select(r)}/>;
         })}
       </div>
     </div>
-    <div className="radarFeed">
-      {caption && <div className="globeTip" id="globe-report-tip" role="tooltip">
-        <strong>{caption.name}</strong><p>{caption.description}</p><small><MapPin size={13}/> {caption.location}</small>
+    {caption && <div ref={tip} className="globeTip" id="globe-report-tip" role="tooltip">
+        <div className="tipHeading"><strong>{label(detail.category)}</strong><Badge value={detail.status}/></div>
+        <p>{caption.description}</p>
+        <small><MapPin size={13}/> {caption.location}</small>
+        <small><UserRound size={13}/> {caption.name}</small>
       </div>}
-      {report ? <a className="signalLink" href={"/reports/" + encodeURIComponent(report.publicId)} onFocus={() => setPlaying(false)}>
+    <div className="radarFeed">
+      {report ? <a className="signalLink" href={"/reports/" + encodeURIComponent(report.publicId)}>
         <span className="signalNumber">{report.publicId}</span><strong>{label(report.category)} <span>· {publicCaption(report).location}</span></strong><ArrowUpRight size={15}/>
       </a> : <span>{t("No mapped reports", "मानचित्र पर कोई रिपोर्ट नहीं")}</span>}
-      <div className="radarControls">
-        <Button variant="ghost" disabled={!reports.length} aria-pressed={!playing}
-          aria-label={playing ? t("Pause reports", "रिपोर्ट रोकें") : t("Play reports", "रिपोर्ट चलाएँ")}
-          onClick={() => { inspect(null); setPlaying(v => !v); }}>{playing ? <Pause size={15}/> : <Play size={15}/>}</Button>
-        <Button variant="ghost" disabled={reports.length < 2} aria-label={t("Next report", "अगली रिपोर्ट")}
-          onClick={() => { const next = (index + 1) % reports.length; select(reports[next], next); setPlaying(false); }}><ChevronRight size={18}/></Button>
-      </div>
+
     </div>
   </section>;
 }

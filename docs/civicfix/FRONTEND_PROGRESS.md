@@ -4,6 +4,8 @@ Branch: `feat/civicfix-frontend`.
 
 ## Globe framing and appearance controls
 
+The landing page anchors the globe on the right of wide panels. Report cards fade as they approach the globe so that their text and the India markers have distinct reading areas. At panel widths of 450px or less, the globe moves to the centre above three compact scrolling rows. This breakpoint follows the panel width, including split-screen tablet layouts. Chrome checks at 320, 390, 768, 954 and 1440px covered horizontal overflow, narrow-panel separation, report pin tooltips and feed controls.
+
 The City Pulse globe opens from a world overview into a circular India detail view. Its camera centres on 21° N, 82.5° E and enlarges the terrain 2.55× relative to unit zoom. The highlighted geography includes the mainland, Northeast and island polygons from Natural Earth's public-domain 1:50m India geometry (ne_50m_admin_0_countries, ADM0_A3 IND). Keep report pins projected through the same camera. The static poster remains the fallback when WebGL is unavailable.
 
 Three alternating, continuously looping rows behind the globe use the supplied 21st.dev marquee pattern adapted to public report data. Each card shows public display name, category, description and location. The header control pauses/resumes all rows and the reduced-motion preference keeps them still. Chrome verified three rows, working pause/resume and no horizontal overflow at 954, 768 and 390px. Focused screenshots are under apps/web/artifacts/india-lanes-*.png.

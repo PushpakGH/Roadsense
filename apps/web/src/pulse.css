@@ -75,7 +75,7 @@ footer {min-height: 75px}
 main:has(.pulseHero) {padding-top: 0}
 .pulseHero {
   display: grid;
-  grid-template-columns: .9fr 1.1fr;
+  grid-template-columns: minmax(0,.78fr) minmax(0,1.22fr);
   align-items: center;
   gap: clamp(24px, 4vw, 70px);
   padding: 24px 0 28px;
@@ -249,11 +249,16 @@ html[lang="hi"] .pulseIntro h1 {letter-spacing: -.055em; font-size: clamp(46px, 
 /* Scrolling public dispatches sit behind the circular India detail view. */
 .radarActions {display:flex; align-items:center}
 .radarActions button {width:40px}
-.orbitField:has(.reportStreams) {min-height:clamp(315px,31vw,435px); justify-items:start; padding-left:2%}
-.orbitField:has(.reportStreams) .sphere {width:min(65%,365px)}
+.orbitField:has(.reportStreams) {
+  min-height: clamp(300px, 28vw, 365px);
+  justify-items: end;
+  padding: 14px 3%;
+  border-block: 1px solid var(--border);
+}
+.orbitField:has(.reportStreams) .sphere {width:min(50%,320px)}
 .globeCanvas {border-radius:50%; overflow:hidden}
 .globeCanvas:focus-visible {outline-offset:-3px}
-.reportStreams {position:absolute; inset:0; display:grid; align-content:space-around; overflow:hidden; pointer-events:none; mask-image:linear-gradient(to right,transparent,#000 8%,#000 98%,transparent)}
+.reportStreams {position:absolute; inset:12px 0; display:grid; align-content:space-around; overflow:hidden; pointer-events:none; mask-image:linear-gradient(to right,transparent,#000 3%,#000 41%,transparent 72%)}
 .streamLane,.streamGroup {display:flex; width:max-content}
 .streamLane {animation:report-stream 56s linear infinite; animation-delay:-9s}
 .streamLane:nth-child(2) {animation-direction:reverse; animation-duration:64s; animation-delay:-22s}
@@ -266,3 +271,26 @@ html[lang="hi"] .pulseIntro h1 {letter-spacing: -.055em; font-size: clamp(46px, 
 .reportStreams.paused .streamLane {animation-play-state:paused}
 @keyframes report-stream {to {transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce) {.radarActions button:has(.lucide-pause),.radarActions button:has(.lucide-play) {display:none}}
+
+/* Give each story room to breathe on narrow panels, including tablet split views. */
+.radar {container-type:inline-size}
+@container (max-width:450px) {
+  .orbitField:has(.reportStreams) {
+    min-height: 0;
+    grid-template-rows: auto auto;
+    justify-items: center;
+    row-gap: 8px;
+    padding: 10px 0 14px;
+  }
+  .orbitField:has(.reportStreams) .sphere {grid-row:1; width:min(62%,208px)}
+  .reportStreams {
+    position:relative; inset:auto; grid-row:2; width:100%; gap:5px;
+    mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent);
+  }
+  .streamGroup {gap:7px; padding-right:7px}
+  .streamCard {width:auto; max-width:290px; padding:5px 9px; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:7px}
+  .streamCard small {max-width:115px}
+  .streamCard strong {display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .streamCard span {display:none}
+  .orbitField::before {inset:0 0 30%}
+}

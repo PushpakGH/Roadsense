@@ -3,13 +3,20 @@
 import ThreeGlobe from "three-globe";
 import { AmbientLight, DirectionalLight, OrthographicCamera, Quaternion, Scene, Vector3, WebGLRenderer } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import indiaOutline from "./assets/india-outline.json";
 import countries from "./assets/countries.json";
 
 export function mountGlobe(host, onLoss, positionPins, onReady) {
   const renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   const globe = new ThreeGlobe({ animateIn: false })
-    .hexPolygonsData(countries)
+    .hexPolygonsData(countries.filter(country => !country.india))
+    .polygonsData([{ geometry: indiaOutline }])
+    .polygonAltitude(0.003)
+    .polygonCapColor(() => "#c58e53")
+    .polygonSideColor(() => "#c58e53")
+    .polygonStrokeColor(() => "#ffd49a")
+    .polygonsTransitionDuration(0)
     .hexPolygonResolution(3)
     .hexPolygonsTransitionDuration(0)
     .hexPolygonUseDots(true)
@@ -76,12 +83,12 @@ export function mountGlobe(host, onLoss, positionPins, onReady) {
     setFocused(focused) {
       stopMotion();
       const origin = camera.position.clone();
-      const destination = focused ? globe.getCoords(23, 81, 2) : { x, y, z };
+      const destination = focused ? globe.getCoords(21, 82.5, 2) : { x, y, z };
       const target = new Vector3(destination.x, destination.y, destination.z).normalize();
       const arc = new Quaternion().setFromUnitVectors(origin.clone().normalize(), target);
       const rotation = new Quaternion();
       const fromZoom = camera.zoom;
-      const toZoom = focused ? 1 : overviewZoom;
+      const toZoom = focused ? 2.55 : overviewZoom;
       const start = performance.now();
       const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : focused ? 1100 : 800;
       function frame(now) {

@@ -245,3 +245,24 @@ html[lang="hi"] .pulseIntro h1 {letter-spacing: -.055em; font-size: clamp(46px, 
   .headerActions .language {font-size: 12px; padding-inline: 2px}
   .brand {font-size: 21px; gap: 6px}
 }
+
+/* Scrolling public dispatches sit behind the circular India detail view. */
+.radarActions {display:flex; align-items:center}
+.radarActions button {width:40px}
+.orbitField:has(.reportStreams) {min-height:clamp(315px,31vw,435px); justify-items:start; padding-left:2%}
+.orbitField:has(.reportStreams) .sphere {width:min(65%,365px)}
+.globeCanvas {border-radius:50%; overflow:hidden}
+.globeCanvas:focus-visible {outline-offset:-3px}
+.reportStreams {position:absolute; inset:0; display:grid; align-content:space-around; overflow:hidden; pointer-events:none; mask-image:linear-gradient(to right,transparent,#000 8%,#000 98%,transparent)}
+.streamLane,.streamGroup {display:flex; width:max-content}
+.streamLane {animation:report-stream 56s linear infinite; animation-delay:-9s}
+.streamLane:nth-child(2) {animation-direction:reverse; animation-duration:64s; animation-delay:-22s}
+.streamLane:nth-child(3) {animation-duration:60s; animation-delay:-35s}
+.streamGroup {gap:12px; padding-right:12px}
+.streamCard {width:202px; padding:9px 12px; display:grid; gap:3px; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--ink)}
+.streamCard small,.streamCard span {font-size:10px; line-height:1.4; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.streamCard span {display:flex; align-items:center; gap:4px}
+.streamCard strong {font-size:12px; line-height:1.35; font-weight:500; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden}
+.reportStreams.paused .streamLane {animation-play-state:paused}
+@keyframes report-stream {to {transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce) {.radarActions button:has(.lucide-pause),.radarActions button:has(.lucide-play) {display:none}}

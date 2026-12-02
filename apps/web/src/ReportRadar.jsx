@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, LocateFixed, MapPin, UserRound } from "lucide-react";
+import { ArrowUpRight, Pause, Play, LocateFixed, MapPin, UserRound } from "lucide-react";
 import { Button } from "./components/ui/button";
 import globeImage from "./assets/india-globe.webp";
 import { publicCaption, validPoint } from "./publicMap";
@@ -19,6 +19,7 @@ function project({ lat, lng }) {
 export function ReportRadar({ rows }) {
   const reports = useMemo(() => (rows || []).filter(r => r.publicId && validPoint(r.location?.point)), [rows]);
   const [selected, setSelected] = useState(null);
+  const [paused, setPaused] = useState(false);
   const [posterReady, setPosterReady] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const [near, setNear] = useState(false);
@@ -111,13 +112,38 @@ export function ReportRadar({ rows }) {
     onKeyDown={e => { if (e.key === "Escape") resetView(); }}>
     <div className="radarHead">
       <span><MapPin size={14}/>{t("Report locations", "रिपोर्ट के स्थान")}</span>
+      <div className="radarActions">
+        {reports.length > 0 && <button type="button" onClick={() => setPaused(!paused)}
+          aria-label={paused ? t("Resume report feed", "रिपोर्ट फ़ीड चलाएँ") : t("Pause report feed", "रिपोर्ट फ़ीड रोकें")}>
+          {paused ? <Play size={15}/> : <Pause size={15}/>}
+        </button>}
       <Button variant="ghost" aria-label={t("Recenter map", "मानचित्र फिर से केंद्रित करें")} onClick={() => {
         resetView(); scene.current?.setFocused(false);
       }}><LocateFixed size={17}/></Button>
+      </div>
     </div>
     <div className="orbitField" onPointerDown={e => {
       setZoomed(true); if (!e.target.closest("button")) inspect(null);
     }}>
+      {reports.length > 0 && <div className={"reportStreams" + (paused ? " paused" : "")} aria-hidden="true">
+        {[0, 1, 2].map(lane => {
+          const group = reports.filter((_, index) => index % 3 === lane);
+          const entries = group.length ? group : reports;
+          const cards = Array.from({length: Math.max(4, entries.length)}, (_, i) => entries[i % entries.length]);
+          return <div className="streamLane" key={lane}>
+            {[0, 1].map(copy => <div className="streamGroup" key={copy}>
+              {cards.map((r, i) => {
+                const caption = publicCaption(r);
+                return <div className="streamCard" key={i}>
+                  <small>{caption.name} · {label(r.category)}</small>
+                  <strong>{caption.description}</strong>
+                  <span><MapPin size={11}/>{caption.location}</span>
+                </div>;
+              })}
+            </div>)}
+          </div>;
+        })}
+      </div>}
       <div className="sphere">
         <img fetchpriority="high" onLoad={() => setPosterReady(true)} src={globeImage} width="600" height="600" alt={t("Globe centred on India", "भारत पर केंद्रित ग्लोब")}/>
         <div ref={host} className={"globeCanvas" + (ready ? " ready" : "")} tabIndex={ready ? 0 : -1}

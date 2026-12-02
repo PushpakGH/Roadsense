@@ -4,7 +4,9 @@ Branch: `feat/civicfix-frontend`.
 
 ## Globe framing and appearance controls
 
-The globe uses a bounded orthographic zoom from 0.7 to 1.0, preserving the complete curved silhouette at every viewport. Rotation follows a quaternion arc, with the heading arriving before the lens settles. Interrupting focus starts the return from the current camera position. Removed the decorative dashed orbit ring and reduced atmospheric thickness. The ground halo responds to focus. Poster fallback uses the same scale range; reduced motion applies the view immediately.
+The City Pulse globe opens from a world overview into a circular India detail view. Its camera centres on 21° N, 82.5° E and enlarges the terrain 2.55× relative to unit zoom. The highlighted geography includes the mainland, Northeast and island polygons from Natural Earth's public-domain 1:50m India geometry (ne_50m_admin_0_countries, ADM0_A3 IND). Keep report pins projected through the same camera. The static poster remains the fallback when WebGL is unavailable.
+
+Three alternating, continuously looping rows behind the globe use the supplied 21st.dev marquee pattern adapted to public report data. Each card shows public display name, category, description and location. The header control pauses/resumes all rows and the reduced-motion preference keeps them still. Chrome verified three rows, working pause/resume and no horizontal overflow at 954, 768 and 390px. Focused screenshots are under apps/web/artifacts/india-lanes-*.png.
 
 The header has a compact sun/moon/monitor control opening an Appearance menu. Light, Dark and System are native radio choices, with keyboard arrows, Escape dismissal and outside-click dismissal. System is the initial preference, updates automatically with the OS and is restored by clearing the override. Explicit choices persist locally and synchronize across tabs. The head script applies saved overrides before React paints. Light and dark palettes cover surfaces, controls, status badges, errors, tooltips and map tiles. Tablet navigation collapses below 900px.
 

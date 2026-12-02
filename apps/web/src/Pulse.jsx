@@ -8,6 +8,7 @@ import { ReportRadar } from "./ReportRadar";
 import { Button } from "./components/ui/button";
 import { categories, statuses } from "./data";
 import { useData, Notice, Rows, Heading, label, t } from "./ui";
+import { OfficerNav, OfficerTotals } from './OfficerInsights';
 export function Pulse() {
   const [rev, refresh] = useState(0),
     [view, setView] = useState("map");
@@ -132,7 +133,8 @@ export function Directory({ scope }) {
   const [q, search] = useState(""),
     [status, setStatus] = useState(""),
     [cat, setCat] = useState(""),
-    [page, setPage] = useState(1);
+    [page, setPage] = useState(1),
+    [sort, setSort] = useState('priority');
   const path =
     scope === "officer"
       ? "/officer/reports"
@@ -142,7 +144,7 @@ export function Directory({ scope }) {
   const data = useData(
       // Officer default view is the open queue; a chosen status needs the full list.
       // Blank filters are omitted: the API rejects an empty category or status.
-      path + "?" + new URLSearchParams(Object.entries({ ...(scope === "officer" && { view: status ? "all" : "open" }), q, status, category: cat, page }).filter(([, v]) => v !== "")),
+      path + "?" + new URLSearchParams(Object.entries({ ...(scope === "officer" && { view: status ? "all" : "open", sort }), q, status, category: cat, page }).filter(([, v]) => v !== "")),
     ),
     base = scope === "mine" ? "/my-reports" : path;
   const stats = useData(scope === "officer" ? "/officer/insights" : null);
@@ -163,13 +165,9 @@ export function Directory({ scope }) {
           </a>
         )}
       </Heading>
-      {stats.data && (
-        <p>
-          {stats.data.totals.open} {t("open", "खुले")} · {stats.data.totals.resolved}{" "}
-          {t("resolved", "हल हुए")}
-        </p>
-      )}
+      {scope === 'officer' && <><OfficerNav/><Notice state={stats}/>{stats.data && <OfficerTotals totals={stats.data.totals}/>}<p className="quiet">{t('Highest priority first by default. Due dates use the demo triage policy.', 'डिफ़ॉल्ट रूप से उच्च प्राथमिकता पहले। समय सीमा डेमो नीति पर आधारित है।')}</p></>}
       <div className="filters">
+        {scope === 'officer' && <label>{t('Sort by', 'क्रम')}<select value={sort} onChange={e=>{setSort(e.target.value);setPage(1);}}><option value="priority">{t('Highest priority', 'उच्च प्राथमिकता')}</option><option value="newest">{t('Newest first', 'नई पहले')}</option><option value="oldest">{t('Oldest first', 'पुरानी पहले')}</option></select></label>}
         <label>
           {t("Search", "खोजें")}
           <input
@@ -213,7 +211,7 @@ export function Directory({ scope }) {
           <p className="quiet">
             {data.data.total} {t("reports", "रिपोर्ट")}
           </p>
-          <Rows rows={data.data.items} base={base} />
+          <Rows rows={data.data.items} base={base} triage={scope === 'officer'} />
           <div className="controls">
             <button disabled={page === 1} onClick={() => setPage(page - 1)}>
               ←

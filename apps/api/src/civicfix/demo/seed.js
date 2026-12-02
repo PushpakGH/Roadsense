@@ -8,6 +8,7 @@ import { hashPassword } from '../../auth.js';
 import { buildPublicProjection } from '../reports/projection.js';
 import { stagePhoto } from '../media/photos.js';
 import { CATEGORIES, STATUSES, OPEN_STATUSES, TERMINAL_STATUSES, SLA } from '../constants.js';
+import { cellFor, cellCenter } from '../insights/grid.js';
 
 // Mulberry32 seeded PRNG: simple, deterministic, fast
 function mulberry32(a) {
@@ -131,9 +132,12 @@ export async function seedDemo({ models, media, config, now, password }) {
     
     if (hasLocation) {
       const clusterIdx = Math.floor(i / 20) % 3;
-      const cluster = clusters[clusterIdx];
-      const latOffset = (rng() - 0.5) * 0.05;
-      const lngOffset = (rng() - 0.5) * 0.05;
+      const origin = clusters[clusterIdx];
+      const grid = cellFor(origin.lat, origin.lng);
+      const cluster = cellCenter(grid.row, grid.col);
+      // Keep each synthetic cluster inside one 250m cell (old ±2.5km jitter defeated hotspots).
+      const latOffset = (rng() - 0.5) * 0.0004;
+      const lngOffset = (rng() - 0.5) * 0.0004;
       location = {
         indicator: 'approximate',
         area: ['South Mumbai', 'Central Mumbai', 'North Mumbai'][clusterIdx],
@@ -145,15 +149,13 @@ export async function seedDemo({ models, media, config, now, password }) {
     }
     
     // Description and landmark
-    const descriptions = [
-      'Deep pothole on main road causing accidents',
-      'Garbage pile in the street needs immediate cleanup',
-      'Streetlight broken for 3 weeks',
-      'Water leaking from underground pipe',
-      'Major pothole blocking traffic flow',
-      'Broken streetlight blocking visibility at night'
-    ];
-    const description = descriptions[i % descriptions.length];
+    const descriptions = {
+      pothole: 'Pothole beside the synthetic crossing needs inspection.',
+      garbage: 'Overflowing collection bin beside the synthetic crossing.',
+      streetlight: 'Streetlight not working along the synthetic footpath.',
+      water_leak: 'Water pooling from a pipe near the synthetic crossing.'
+    };
+    const description = '[Demo report] ' + descriptions[category];
     
     // Build base report
     const baseReport = {

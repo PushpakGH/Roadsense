@@ -5,6 +5,9 @@ import mongoose from 'mongoose';
 import { badRequest, conflict, notFound } from '../errors.js';
 import { discardPhoto, stagePhoto } from '../media/photos.js';
 import { buildPublicProjection } from './projection.js';
+import { canReopen } from './reopen.js';
+import { REOPEN_WINDOW_MS } from '../constants.js';
+import { screenText } from './screening.js';
 
 const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
@@ -89,8 +92,12 @@ export async function createReport(ctx, user, data, file) {
   }
 }
 
-export async function listOwnReports(ctx, user, { page, pageSize, status }) {
-  const filter = { reporterId: toObjectId(user.id), ...(status ? { status } : {}) };
+export async function listOwnReports(ctx, user, { page, pageSize, status, category, q }) {
+  const filter = { reporterId: toObjectId(user.id), ...(status ? { status } : {}), ...(category ? { category } : {}) };
+  if (q) {
+    const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    filter.$or = ['description', 'publicId', 'location.landmark', 'location.area'].map(key => ({ [key]: { $regex: escaped, $options: 'i' } }));
+  }
   const [items, total] = await Promise.all([
     ctx.models.Report.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * pageSize).limit(pageSize).lean(),
     ctx.models.Report.countDocuments(filter)
@@ -169,5 +176,31 @@ export async function withdrawOwnReport(ctx, user, id, { version }) {
     { new: true, lean: true }
   );
   if (!updated) await explainMiss(ctx, owner, { status: ['submitted'], version });
+  return updated;
+}
+
+export async function reopenOwnReport(ctx, user, id, { version, reason }) {
+  const current = await getOwnReport(ctx, user, id);
+  const now = ctx.now();
+  if (current.status !== 'resolved') throw conflict('Only resolved reports can be reopened.', 'INVALID_TRANSITION');
+  if (current.version !== version) throw conflict('This report changed. Refresh and try again.', 'VERSION_CONFLICT');
+  if (!canReopen(current, now)) throw conflict('The seven-day window for reopening this resolution has ended.', 'REOPEN_WINDOW_CLOSED');
+  const assignee = await ctx.models.User.exists({ _id: current.assigneeId, role: 'officer', active: true });
+  if (!assignee) throw conflict('The previous officer is unavailable. Contact the service operator for reassignment.', 'ASSIGNEE_UNAVAILABLE');
+  const reporter = await reporterOf(ctx, current.reporterId);
+  const { text: publicNote } = screenText(reason, { reporter: reporter || {} });
+  const updated = await ctx.models.Report.findOneAndUpdate({
+    _id: current._id, reporterId: current.reporterId, version, status: 'resolved',
+    'resolution.resolvedAt': { $gte: new Date(now.getTime() - REOPEN_WINDOW_MS), $lte: now }
+  }, {
+    $set: { status: 'assigned', resolvedAt: null, resolution: null },
+    $unset: { 'photos.after': '' },
+    $inc: { version: 1, reopenCount: 1 },
+    $push: {
+      history: historyEvent(ctx, user, 'reopened', { fromStatus: 'resolved', toStatus: 'assigned', note: reason, publicNote: publicNote || null, assigneeId: current.assigneeId }),
+      resolutionHistory: { ...current.resolution, ...(current.photos?.after ? { afterPhoto: current.photos.after } : {}) }
+    }
+  }, { new: true, lean: true });
+  if (!updated) await explainMiss(ctx, { _id: current._id, reporterId: current.reporterId }, { status: ['resolved'], version });
   return updated;
 }

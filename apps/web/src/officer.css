@@ -1,0 +1,336 @@
+.officerTabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--border);
+  margin: 0 0 24px;
+  overflow-x: auto;
+}
+.officerTabs a {
+  padding: 12px 0;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+.officerTabs a[aria-current] {
+  border-bottom: 2px solid var(--saffron);
+  color: var(--ink);
+}
+.officerTotals {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border-block: 1px solid var(--border);
+  margin: 24px 0 32px;
+}
+.officerTotals div {
+  padding: 20px 16px;
+  border-right: 1px solid var(--border);
+}
+.officerTotals div:first-child {
+  padding-left: 0;
+}
+.officerTotals div:last-child {
+  border: 0;
+}
+.officerTotals dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.officerTotals dd {
+  font-size: 32px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  margin: 8px 0 0;
+  letter-spacing: -1px;
+}
+.officerTotals .needsAttention dd {
+  color: var(--saffron);
+}
+.insightGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.insightPanel {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  margin-bottom: 24px;
+}
+.insightPanel h2 {
+  font-size: 19px;
+  margin: 0 0 16px;
+}
+.insightPanel .sectionTitle {
+  margin: 0 0 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.insightPanel .sectionTitle h2 {
+  margin: 0;
+}
+.insightPanel p,
+.insightPanel small {
+  font-size: 13px;
+}
+.trendKey {
+  display: flex;
+  gap: 20px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.trendKey span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.trendKey i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.createdSwatch,
+.createdBar {
+  background: var(--saffron);
+}
+.resolvedSwatch,
+.resolvedBar {
+  background: var(--green);
+}
+.trendPlot {
+  display: flex;
+  gap: 10px;
+  margin: 28px 0 20px;
+}
+.trendWeek {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.trendBars {
+  height: 140px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0,
+    transparent 34px,
+    var(--border) 35px,
+    transparent 36px
+  );
+}
+.trendBars span {
+  width: 18px;
+  max-width: 42%;
+  border-radius: 3px 3px 0 0;
+}
+.trendWeek small {
+  display: block;
+  margin-top: 10px;
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.tableScroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.insightPanel table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.insightPanel th,
+.insightPanel td {
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.insightPanel thead th {
+  color: var(--muted);
+  font-weight: 450;
+  font-size: 12px;
+}
+.insightPanel td {
+  text-align: right;
+}
+.insightPanel th:not(:first-child) {
+  text-align: right;
+}
+.chartData {
+  font-size: 13px;
+  margin-top: 18px;
+}
+.chartData summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: list-item;
+  padding: 12px 0;
+  color: var(--muted);
+}
+.evidenceNote {
+  border-left: 2px solid var(--saffron);
+  padding-left: 12px;
+  line-height: 1.65;
+  margin-top: 24px;
+}
+.hotspotPanel {
+  margin-top: 8px;
+}
+.hotspotMap {
+  height: 360px;
+}
+.mapReset {
+  margin: 0 0 12px;
+  font-size: 13px;
+  min-height: 44px;
+}
+.clusterFocus {
+  border: 0;
+  background: transparent;
+  padding: 4px 0;
+  color: var(--saffron);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 13px;
+  min-height: 44px;
+}
+.hotspotList {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.hotspotList li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+}
+.hotspotList small {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+.queueRow .rowContent {
+  min-width: 0;
+}
+.queueTriage {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  margin-top: 7px;
+  color: var(--muted);
+}
+.queueTriage b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.overdueLabel {
+  color: var(--saffron);
+  font-weight: 600;
+}
+.reopenForm {
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  margin-top: 24px;
+}
+.reopenForm label {
+  display: block;
+}
+.reopenForm textarea {
+  width: 100%;
+  margin: 8px 0;
+}
+.reopenForm button {
+  margin-top: 8px;
+}
+.eventKind {
+  display: block;
+  color: var(--saffron);
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 1000px) {
+  .insightGrid {
+    grid-template-columns: 1fr;
+  }
+  .officerTotals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .officerTotals div:nth-child(3) {
+    border: 0;
+  }
+  .officerTotals div:nth-child(n + 4) {
+    border-top: 1px solid var(--border);
+  }
+  .officerTotals div:nth-child(4) {
+    padding-left: 0;
+  }
+}
+@media (max-width: 600px) {
+  .insightPanel {
+    padding: 16px;
+  }
+  .officerTotals dd {
+    font-size: 26px;
+  }
+  .officerTotals div {
+    padding: 16px 10px;
+  }
+  .officerTotals dt {
+    font-size: 11px;
+  }
+  .trendPlot {
+    gap: 6px;
+  }
+  .trendBars {
+    height: 120px;
+    gap: 3px;
+  }
+  .trendWeek small {
+    font-size: 9px;
+  }
+  .hotspotMap {
+    height: 280px;
+  }
+  .hotspotList {
+    grid-template-columns: 1fr;
+  }
+  .queueRow {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+  }
+  .queueRow > svg:last-child {
+    display: none;
+  }
+  .queueRow .badge {
+    font-size: 10px;
+    padding: 4px 6px;
+  }
+  .queueTriage {
+    gap: 5px 10px;
+    font-size: 11px;
+  }
+}

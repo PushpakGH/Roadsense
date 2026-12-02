@@ -64,6 +64,13 @@ const reportSchema = new Schema({
     default: null
   },
   resolvedAt: { type: Date, default: null },
+  reopenCount: { type: Number, default: 0 },
+  // Preserve prior completion evidence when the resident disputes a repair.
+  // Storage references remain protected; only the current completion is delivered by photo routes.
+  resolutionHistory: { type: [new Schema({
+    note: String, publicNote: String, resolverId: ObjectId, resolvedAt: Date,
+    afterPhoto: { type: photoRefSchema, default: undefined }
+  }, { _id: false })], default: [] },
   confirmations: {
     userIds: { type: [ObjectId], default: [] },  // private membership; never public
     count: { type: Number, default: 0 }

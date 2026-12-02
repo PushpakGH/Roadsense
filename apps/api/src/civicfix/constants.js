@@ -7,11 +7,12 @@ export const ROLES = Object.freeze(['resident', 'officer']);
 export const PHOTO_KINDS = Object.freeze(['original', 'after']);
 
 // History event kinds. Status events carry fromStatus/toStatus; note/edit events do not change status.
-export const EVENT_KINDS = Object.freeze(['submitted', 'edited', 'assigned', 'in_progress', 'resolved', 'withdrawn', 'note']);
+export const EVENT_KINDS = Object.freeze(['submitted', 'edited', 'assigned', 'in_progress', 'resolved', 'withdrawn', 'note', 'reopened']);
 // Events that are public in the safe timeline (edited is owner/officer only).
-export const PUBLIC_EVENT_KINDS = Object.freeze(['submitted', 'assigned', 'in_progress', 'resolved', 'note']);
+export const PUBLIC_EVENT_KINDS = Object.freeze(['submitted', 'assigned', 'in_progress', 'resolved', 'note', 'reopened']);
 // Events that produce resident (owner) notifications.
 export const NOTIFY_EVENT_KINDS = Object.freeze(['assigned', 'in_progress', 'resolved']);
+export const REOPEN_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
 // Frozen text/media limits (CONTRACT.md recommendation, accepted by backend for slice 1).
 export const LIMITS = Object.freeze({

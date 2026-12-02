@@ -1,8 +1,29 @@
-# RoadSense
+# CivicFix · Civic issue reporting
 
 ## Second hackathon: CivicFix
 
-For the CivicFix conversion, **start at [the teammate/agent entry point](docs/civicfix/START_HERE.md)** and [three phases for backend and frontend](docs/civicfix/THREE_PHASES.md). Say “I own frontend” or “I own backend” to your coding agent. Each role has file ownership, checks and its own progress file. Stack: MERN, JWT/RBAC, Leaflet maps, Cloudinary photos and Vercel frontend (separate Express backend host). Product implementation has not started.
+Residents can report potholes, garbage, streetlights and water leaks, follow a status timeline and dispute a resolution within seven days. Officers assign work, record progress and resolution notes, review priority/due dates and inspect trends/hotspots. Public responses screen contact details, round map points and respect photo publication choices. This is a hackathon prototype, not an official municipal service.
+
+Frontend and Express API run together in one Vercel project with MongoDB Atlas and Cloudinary. [Open the submitted preview](https://civicfix-14ssiuwmu-binary-owl4.vercel.app) · [Current deployment evidence](apps/api/CIVICFIX_DEPLOY.md) · [Testing recommendations and deliberate deferrals](docs/civicfix/TESTING_REVIEW.md).
+
+For team development, **start at [the teammate/agent entry point](docs/civicfix/START_HERE.md)** and [three phases for backend and frontend](docs/civicfix/THREE_PHASES.md). Each role has file ownership and its own progress file. The runtime below retains RoadSense as a historical baseline; its Python/model setup is unnecessary for CivicFix.
+
+## Run CivicFix locally
+
+Requires Node.js 20+ and `npm install`. For a disposable seeded demo using the real Express/MongoDB API, with no cloud credentials or existing MongoDB instance needed, run in PowerShell:
+
+```powershell
+$env:CIVICFIX_DEMO_PASSWORD = Read-Host 'Choose a local demo password (8+ characters)'
+npm run civicfix:preview
+```
+
+Open http://127.0.0.1:5191. Sign in as `resident1@demo.local` / `resident2@demo.local` or `officer1@demo.local` / `officer2@demo.local`, using the local password you chose. This starts a fresh disposable MongoDB, 80 synthetic reports, temporary local photo storage and Vite with `VITE_CIVICFIX_DEMO=false`. Ctrl+C removes that process's temporary data; it never resets shared Atlas. The first run may download a MongoDB test binary. Use local test data only.
+
+For persistent development, copy `apps/api/.env.civicfix.example` to `apps/api/.env.civicfix`, set your dedicated database and a persistent JWT secret, then run `npm run civicfix:api`. In another terminal set `VITE_CIVICFIX_DEMO=false` and `CIVICFIX_API_ORIGIN=http://127.0.0.1:3100`, then run `npm run dev:web`. Provision officers with `civicfix:provision-officer` as described in [the API guide](apps/api/CIVICFIX_DEPLOY.md); public registration creates residents only.
+
+Check with `npm run civicfix:test`, `node --test apps/web/test/preview-metrics.test.mjs` and `npm run build`. Use [the testing review](docs/civicfix/TESTING_REVIEW.md) for scope, evidence and remaining work.
+
+## Earlier RoadSense baseline
 
 These instructions are published on the `docs/civicfix-plan` branch; a fork copying only `main` will miss them. See the entry point for exact fork/fetch commands. The existing RoadSense runtime instructions follow.
 

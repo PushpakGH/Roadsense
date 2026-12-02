@@ -11,3 +11,4 @@ storage/
 **/*.pt
 **/*.onnx
 **/*.log
+.playwright-cli/

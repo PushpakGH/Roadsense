@@ -126,6 +126,13 @@ Visibility rule (ONE function, used everywhere): `public.eligible === true && st
   Pins: visible reports with `public.point`, newest first, limit 500. Gallery: visible resolved with publishable after-photo, newest resolvedAt first, limit 12.
 - Public DTO must never contain: `_id`/`id`, reporterId, assigneeId, actor ids, email, phone, displayName, storage keys, `version`, `requestKey`, canonical description/landmark/area/point.
 
+## Testing review extension — 2026-12-03
+
+- `POST /me/reports/:id/reopen` is resident/owner-only, strict `{version,reason}` (trimmed 10–2000 chars), within seven days inclusive of current resolution, prior active officer required. Atomic Resolved → Assigned, same assignee, version/reopenCount +1, current resolution/resolvedAt/after-photo cleared; prior completion retained in protected resolutionHistory. Public `reopened` event includes screened reason, no actor IDs. Conflicts: VERSION_CONFLICT, INVALID_TRANSITION, REOPEN_WINDOW_CLOSED, ASSIGNEE_UNAVAILABLE. Owner DTO adds reopenUntil/reopenCount and allowedAction reopen. Priority adds 10 per reopen in JS and Mongo expressions.
+- `GET /officer/notifications`, `POST /officer/notifications/read`: same notification shape/read semantics below, officer-only; only reopened history events explicitly addressed to that officer. No contact information in notification payloads.
+- Resolution DTO adds hasAfterPhoto. Insights totals add resolvedWithoutPhoto (current resolved records only). Missing proof is distinct from private unpublished proof.
+- Owner list additionally accepts q/category, always scoped by reporterId.
+
 ## Insights — module `insights/` (Agent: insights)
 - `GET /officer/insights` (officer) → `{timezone:'UTC', generatedAt, scope:'all CivicFix reports (withdrawn excluded)',
   totals:{open, submitted, assigned, inProgress, resolved, overdue}, byCategory:[{category, open, resolved, total}] (all 4 categories, zeros included),

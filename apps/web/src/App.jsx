@@ -8,6 +8,7 @@ import AccountPage from "./AccountPage";
 import { t, lang } from "./ui";
 import { Notifications } from "./Extras";
 import ThemeSelect from "./ThemeSelect";
+import OfficerInsights from './OfficerInsights';
 export default function App() {
   const [user, setUser] = useState(null),
     [loading, setLoading] = useState(true),
@@ -84,6 +85,7 @@ export default function App() {
   else if (isMine && parts[1])
     page = <Detail id={parts[1]} scope="mine" user={user} />;
   else if (isMine) page = <Directory scope="mine" />;
+  else if (isOfficer && parts[1] === 'insights') page = <OfficerInsights />;
   else if (isOfficer && parts[1] === "reports" && parts[2])
     page = <Detail id={parts[2]} scope="officer" user={user} />;
   else if (isOfficer) page = <Directory scope="officer" />;
@@ -139,7 +141,7 @@ export default function App() {
           </nav>
           <div className="headerActions">
             <ThemeSelect />
-            {user?.role === "resident" && <Notifications />}
+            {user && <Notifications officer={user.role === 'officer'} />}
             <button
               className="language"
               onClick={() => {

@@ -1,5 +1,15 @@
 # CivicFix shared contract proposal
 
+## Integrated extension — 2026-12-03
+
+The testing-recommendation review adds the following compatible behavior. The statuses and roles below remain unchanged.
+
+- Resident `POST /me/reports/:id/reopen` accepts strict `{version, reason}` (trimmed reason 10–2000 chars). Owner only; currently Resolved, with a previous active officer, within seven days inclusive of current `resolution.resolvedAt`. Missing/foreign 404, wrong role 403, stale version 409 VERSION_CONFLICT, wrong status 409 INVALID_TRANSITION, expired window 409 REOPEN_WINDOW_CLOSED, unavailable prior officer 409 ASSIGNEE_UNAVAILABLE. One conditional update returns the OwnerDTO; retries with stale state cannot increment twice.
+- Reopen returns Assigned to the same officer, clears current resolution/resolvedAt/after-photo, archives prior completion privately, appends `reopened` history with screened public reason, increments `reopenCount` and `version`. Priority adds `10*reopenCount` in both calculations and database sorting. OwnerDTO adds `reopenCount`, `reopenUntil` and eligible `reopen` allowedAction. Server checks eligibility again at mutation time.
+- Resolution DTOs add `hasAfterPhoto:boolean` to distinguish missing evidence from unpublished evidence. Officer insights totals add `resolvedWithoutPhoto` for currently Resolved reports lacking after-photo; reopen removes the report from that count.
+- Officer `GET /officer/notifications` and `POST /officer/notifications/read` use the resident alert envelope and receipt rules, but only include `reopened` events addressed to that officer's ID in the committed event. Other officers cannot read/acknowledge those events. Resident alerts remain assigned/in-progress/resolved.
+- Owner report lists accept `q` and `category` as well as existing pagination/status, retaining ownership in every query. Ward and invalid-disposition changes remain deferred as described in TESTING_REVIEW.md.
+
 Read START_HERE.md and THREE_PHASES.md first, then PLAN.md for rationale. Use this shared contract for role implementation; coordinate changes rather than editing it independently. All paths are under `/api`. This is a target contract, not implemented API documentation. Current stack is MERN/JWT/Leaflet/Cloudinary with Vercel frontend and a separately hosted Express API. Frontend uses relative /api through local proxy/preview rewrite. Phase-3 extensions require an agreed contract addition before implementation; preserve existing enum/API compatibility.
 
 ## Shared wire format

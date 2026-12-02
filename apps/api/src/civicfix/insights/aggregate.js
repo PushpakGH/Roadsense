@@ -46,7 +46,8 @@ export async function insightsAggregation(collection, now) {
         assigned: count({ $eq: ['$status', 'assigned'] }),
         inProgress: count({ $eq: ['$status', 'in_progress'] }),
         resolved: count({ $eq: ['$status', 'resolved'] }),
-        overdue: count(overdueExpression(now))
+        overdue: count(overdueExpression(now)),
+        resolvedWithoutPhoto: count({ $and: [{ $eq: ['$status', 'resolved'] }, { $eq: [{ $ifNull: ['$photos.after', null] }, null] }] })
       } }],
       byCategory: [{ $group: { _id: '$category', open: count(isOpen), resolved: count({ $eq: ['$status', 'resolved'] }), total: { $sum: 1 } } }],
       created: [
@@ -65,7 +66,7 @@ export async function insightsAggregation(collection, now) {
   ]).toArray();
 
   const t = facets.totals[0] || {};
-  const totals = { open: t.open || 0, submitted: t.submitted || 0, assigned: t.assigned || 0, inProgress: t.inProgress || 0, resolved: t.resolved || 0, overdue: t.overdue || 0 };
+  const totals = { open: t.open || 0, submitted: t.submitted || 0, assigned: t.assigned || 0, inProgress: t.inProgress || 0, resolved: t.resolved || 0, overdue: t.overdue || 0, resolvedWithoutPhoto: t.resolvedWithoutPhoto || 0 };
   const byCat = new Map(facets.byCategory.map(r => [r._id, r]));
   const byCategory = CATEGORIES.map(category => {
     const r = byCat.get(category);

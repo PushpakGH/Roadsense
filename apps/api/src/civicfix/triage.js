@@ -17,7 +17,7 @@ export function priorityScore(report, now) {
   const sla = slaFor(report.category);
   if (!sla || !OPEN_STATUSES.includes(report.status)) return null;
   const ageHours = Math.max(0, (new Date(now).getTime() - new Date(report.createdAt).getTime()) / HOUR_MS);
-  return 10 * sla.severity + Math.floor((10 * ageHours) / sla.targetHours) + Math.min(report.confirmations?.count || 0, 10);
+  return 10 * sla.severity + Math.floor((10 * ageHours) / sla.targetHours) + Math.min(report.confirmations?.count || 0, 10) + 10 * (report.reopenCount || 0);
 }
 
 /** {dueAt, overdue, priority, severity, targetHours, policy}. overdue only while open and now > dueAt. */
@@ -46,7 +46,8 @@ export function priorityExpression(now) {
       $add: [
         10 * severity,
         { $floor: { $divide: [{ $multiply: [10, { $max: [0, { $divide: [{ $subtract: [new Date(now), '$createdAt'] }, HOUR_MS] }] }] }, targetHours] } },
-        { $min: [{ $ifNull: ['$confirmations.count', 0] }, 10] }
+        { $min: [{ $ifNull: ['$confirmations.count', 0] }, 10] },
+        { $multiply: [10, { $ifNull: ['$reopenCount', 0] }] }
       ]
     }
   }));

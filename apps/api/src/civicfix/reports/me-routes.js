@@ -4,8 +4,8 @@ import { asyncRoute, notFound, parseOr400 } from '../errors.js';
 import { photoUpload, sendPhoto } from '../media/photos.js';
 import { PHOTO_KINDS } from '../constants.js';
 import { toOwnerDTO } from './projection.js';
-import { createReport, editOwnReport, getOwnReport, listOwnReports, withdrawOwnReport } from './service.js';
-import { createReportSchema, editReportSchema, listReportsQuerySchema, withdrawReportSchema } from './validation.js';
+import { createReport, editOwnReport, getOwnReport, listOwnReports, withdrawOwnReport, reopenOwnReport } from './service.js';
+import { createReportSchema, editReportSchema, listReportsQuerySchema, withdrawReportSchema, reopenReportSchema } from './validation.js';
 
 export function register(api, ctx) {
   const resident = requireRole('resident');
@@ -43,5 +43,10 @@ export function register(api, ctx) {
     if (!PHOTO_KINDS.includes(req.params.kind)) throw notFound();
     const report = await getOwnReport(ctx, req.auth.user, req.params.id);
     await sendPhoto(ctx, res, report.photos?.[req.params.kind]);
+  }));
+
+  api.post('/me/reports/:id/reopen', resident, asyncRoute(async (req, res) => {
+    const data = parseOr400(reopenReportSchema, req.body || {});
+    res.json(dto(await reopenOwnReport(ctx, req.auth.user, req.params.id, data)));
   }));
 }

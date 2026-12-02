@@ -26,3 +26,4 @@ storage/civicfix-media/
 apps/api/.env.civicfix
 .vercel
 .env.local
+.playwright-cli/

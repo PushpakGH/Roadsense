@@ -5,6 +5,20 @@ import { Heading, Badge, Notice, useData, label, date, t } from "./ui";
 import { ReportForm } from "./Forms";
 import CityMap from "./CityMap";
 import { Comparison } from "./Extras";
+function ReopenReport({ report, busy, enabled, onSubmit }) {
+  const [open, show] = useState(false), [reason, setReason] = useState('');
+  return <div className="reopenForm">
+    <h3>{t('Is the issue still there?', 'क्या समस्या अभी भी है?')}</h3>
+    {enabled ? <>
+      <p className="quiet">{t('You can reopen this report within seven days of resolution. It returns to the assigned officer.', 'समाधान के सात दिनों के भीतर रिपोर्ट फिर खोल सकते हैं। यह उसी अधिकारी को वापस जाएगी।')}</p>
+      {!open ? <button onClick={()=>show(true)}>{t('Not fixed', 'समस्या बनी हुई है')}</button> : <form onSubmit={e=>{e.preventDefault();onSubmit(reason.trim());}}>
+        <label>{t('What is still wrong?', 'कौन सी समस्या अभी भी है?')}<textarea value={reason} onChange={e=>setReason(e.target.value)} minLength={10} maxLength={2000} required rows={4}/></label>
+        <p className="quiet">{t('Use at least 10 characters. Keep phone numbers and other personal details out of the public update.', 'कम से कम 10 अक्षर लिखें। सार्वजनिक अपडेट में फोन नंबर और निजी विवरण न लिखें।')}</p>
+        <button className="primary" disabled={busy || reason.trim().length < 10}>{busy ? t('Reopening…', 'फिर खोल रहे हैं…') : t('Reopen report', 'रिपोर्ट फिर खोलें')}</button>
+      </form>}
+    </> : <p className="quiet">{t('The seven-day reopen window is closed or this resolution has no assigned officer.', 'सात दिन की अवधि समाप्त हो गई है या इस समाधान पर अधिकारी आवंटित नहीं है।')}</p>}
+  </div>;
+}
 export default function Detail({ id, scope, user }) {
   const [rev, refresh] = useState(0),
     [edit, setEdit] = useState(false),
@@ -91,6 +105,8 @@ export default function Detail({ id, scope, user }) {
               <CheckCircle2 />
               <h2>{t("Resolution recorded", "समाधान दर्ज")}</h2>
               <p>{r.resolution.note}</p>
+              {r.resolution.hasAfterPhoto === false && <p className="evidenceNote">{t('Resolved without photo proof. The officer supplied a resolution note.', 'फोटो प्रमाण के बिना हल किया गया। अधिकारी ने समाधान नोट दिया है।')}</p>}
+              {r.resolution.hasAfterPhoto && !after && <p className="quiet">{t('An after-photo was recorded and is not published here.', 'समाधान फोटो दर्ज है और यहाँ प्रकाशित नहीं है।')}</p>}
               <Comparison before={original} after={after} />
               {after && (
                 <figure>
@@ -111,6 +127,7 @@ export default function Detail({ id, scope, user }) {
             {r.timeline?.map((event, i) => (
               <li key={event.eventId || i}>
                 <span className="timelineMark" />
+                {event.kind === 'reopened' && <span className="eventKind">{t('Reopened · Resident says not fixed', 'फिर खोली गई · निवासी के अनुसार समस्या बनी है')}</span>}
                 <strong>
                   {event.status
                     ? label(event.status)
@@ -155,6 +172,7 @@ export default function Detail({ id, scope, user }) {
               )}
             </div>
           )}
+          {scope === 'mine' && r.status === 'resolved' && <ReopenReport report={r} busy={busy} enabled={can('reopen')} onSubmit={reason=>act('reopen',{reason})}/>}
           {scope === "officer" && (
             <div className="actionStack">
               {can("assign") && (

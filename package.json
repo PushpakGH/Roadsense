@@ -12,7 +12,8 @@
     "dev:api": "npm --workspace apps/api run dev",
     "build": "npm --workspace apps/web run build",
     "civicfix:api": "npm --workspace apps/api run civicfix:dev",
-    "civicfix:test": "npm --workspace apps/api run civicfix:test"
+    "civicfix:test": "npm --workspace apps/api run civicfix:test",
+    "civicfix:preview": "node scripts/civicfix-preview.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

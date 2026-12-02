@@ -1,0 +1,99 @@
+Here are verified incidents for each of the four civic issue categories, with working links, to use as case studies for your project.
+
+### 🗑️ Overflowing Garbage
+
+**1. Pimpri Chinchwad (Pune), Maharashtra — Garbage Mound Collapse Kills 9 (July 2026)**
+Thousands of tonnes of waste from a landfill slid onto an administrative building at a waste-to-energy plant following heavy rain, trapping 23 workers. Nine were killed and 14 rescued. The incident led to an FIR against the plant’s project head and safety officer for culpable homicide.
+- **Times of India:** [NGT takes suo motu notice of TOI report on Moshi waste plant tragedy, death toll now 9](https://timesofindia.indiatimes.com/articleshowprint/136304158.cms)
+- **Kurier (citing Times of India):** [Riesiger Müllberg in Indien eingestürzt: Mehrere Tote](https://kurier.at/chronik/welt/tote-einsturz-muellberg-indien-abfall/403175752)
+
+**2. Vellore, Tamil Nadu — Auto Driver Dies in Garbage Dump Fire (July 2026)**
+A 31-year-old auto driver succumbed to severe burn injuries after a fire broke out at a garbage dump near the Senbakkam railway overbridge. He had gone to the area to relieve himself.
+- **The New Indian Express:** [Auto driver succumbs to burn injuries in garbage dump fire in Vellore](https://www.newindianexpress.com/states/tamil-nadu/2026/jul/24/auto-driver-succumbs-to-burn-injuries-in-garbage-dump-fire-in-vellore)
+
+---
+
+### 💡 Damaged Streetlights
+
+**1. Bhopal, Madhya Pradesh — Man Electrocuted by Live Streetlight Pole (September 2026)**
+A 29-year-old man died after suffering an electric shock when he came in contact with a live streetlight pole while crossing a road near a mall. The death prompted the Bhopal Municipal Corporation to launch a city-wide audit of streetlight poles and electrical installations to identify exposed wiring and damaged equipment.
+- **Times of India:** [Death jolts BMC out of sleep: Streetlight poles audit on now](https://timesofindia.indiatimes.com/articleshowprint/134573375.cms)
+
+**2. Mohali (Aerocity), Punjab — Labourer Dies of Electric Shock Near Streetlight (June 2026)**
+A daily-wage labourer, aged between 40 and 42, died after allegedly suffering an electric shock near a streetlight in C-Block of Aerocity. Residents protested, saying exposed electrical wires and faulty fittings near several streetlights posed a constant threat, and that complaints to officials had been ignored.
+- **Times of India:** [Aerocity simmers after man’s death from electric shock](http://toi.timesofindia.indiatimes.com/city/chandigarh/aerocity-simmers-after-mans-death-from-electric-shock/articleshow/131866439.cms)
+
+---
+
+### 💧 Water Leaks
+
+**1. Indore, Madhya Pradesh — Sewage Contamination from Leaking Pipeline Kills 7+ (December 2025)**
+A leaking main drinking-water pipeline passing beneath a public toilet allowed sewage to mix with the water supply. At least seven people died and over 40 were hospitalised. The National Human Rights Commission (NHRC) took suo motu cognizance of the incident, noting that residents had complained about contaminated water for days but no action was taken. A later judicial commission report found an **859-day delay** in the tender process to replace damaged pipelines.
+- **NHRC (PIB):** [NHRC takes suo motu cognizance of death of 7 persons after consuming contaminated water](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2210551)
+- **Bhaskar English:** [Indore’s Bhagirathpura contaminated-water deaths: Action recommended against 8 officials, report says leakage was concealed](https://www.bhaskarenglish.in/local/mp/indore/news/bhagirathpura-indore-water-contamination-probe-report-officials-139203820.html)
+
+**2. Aligarh, Uttar Pradesh — Labourer Killed While Repairing Water Pipeline Leak (April 2026)**
+A 32-year-old labourer was working in a pit dug to repair a water pipeline on Railway Road when a mound of soil caved in and fell on him, killing him. The civic body was carrying out road, sewer, and drain construction work in the area under a government scheme.
+- **The Indian Express:** [Aligarh: Labourer fixing water pipe leak killed after debris falls on him](https://indianexpress.com/article/cities/lucknow/aligarh-labourer-fixing-water-pipe-leak-killed-after-debris-falls-on-him)
+
+---
+
+### 🕳️ Potholes (Additional Cases, Beyond Those Shared Earlier)
+
+**1. Nashik, Maharashtra — Teenager Killed After Losing Balance on Uneven Road Strip (December 2026)**
+A 17-year-old Class XII student died after she lost balance on an uneven side strip of a road undergoing Kumbh Mela-related work and fell in front of a heavy vehicle. The municipal corporation filed an FIR against the contractor and suspended a branch engineer; inspections had found **inadequate safety measures and potholes** at several locations.
+- **Times of India:** [After teen’s death, Nashik civic body lodges FIR against contractor, suspends branch engineer](https://timesofindia.indiatimes.com/articleshowprint/136304158.cms)
+
+**2. Noida, Uttar Pradesh — Software Engineer Dies After Car Falls into Deep, Water-Filled Pothole (January 2026)**
+A 27-year-old software engineer died after his car fell into a deep, water-filled pothole on a foggy night. The pothole was part of a construction site and had **no reflectors or warning signs**. He survived for nearly two hours after the crash before help could reach him.
+- **Amar Ujala (Hindi):** [एनसीआर में गड्ढा: जानलेवा गड्ढे में गिरकर इंजीनियर की मौत](https://www.amarujala.com/columns/opinion/noida-engineer-dies-after-falling-into-deadly-pothole-a-tragedy-and-a-massive-systemic-failure-2026-01-22)
+
+These cases should give you strong, citable real-world examples for every category in your platform project. Let me know if you need help turning any of these into structured test data or issue descriptions.
+Ye final list hai, order mein. Upar ke 5 demo se pehle zaroori hain.
+
+## Demo se pehle (must)
+
+**1. Officer dashboard mein trends UI**
+- `Pulse.jsx` ke officer view mein `/officer/insights` ka poora data dikhao: totals (open, submitted, assigned, in progress, resolved, overdue), 8-week created vs resolved trend chart, category-wise open/resolved, aur category-wise average days to resolve.
+- `data.js` ka mock `/officer/insights` abhi sirf `open` aur `resolved` deta hai, use real API ke shape jaisa karo.
+- Done jab: officer desk par chart aur saari counts real API se aayein.
+
+**2. Officer queue mein priority aur overdue**
+- Har row par `triage.priority`, `triage.overdue` aur `dueAt` dikhao (API already bhejti hai). Default sort priority hi rahe.
+- Done jab: overdue report par badge dikhe aur priority number dikhe.
+
+**3. Hotspot map**
+- Officer desk par `/officer/hotspots` ke cells Leaflet map par dikhao (250 m cell, kam se kam 2 reports), saath mein `unmappedCount`.
+- Done jab: seed data ke clusters map par dikhein.
+
+**4. Reopen flow ("Not fixed")**
+- Backend: `POST /me/reports/:id/reopen` with `{version, reason}`. Sirf `resolved` report, sirf owner, resolve ke 7 din ke andar.
+- Report status wapas `assigned` (pichla assignee), `resolvedAt` null, naya event `reopened`, `reopenCount` +1 (`constants.js`, `models.js`, `service.js`, `projection.js`, notifications mein).
+- Priority mein har reopen par +10 (`triage.js` aur `priorityExpression` dono mein).
+- UI: resolved report par resident ko "Not fixed" button aur reason box. Public timeline mein reopen dikhe, officer ko notification mile.
+- Tests: version conflict, 7 din ke baad reject, dusre user ka reopen reject.
+
+**5. Real backend par demo run**
+- `VITE_CIVICFIX_DEMO=false` aur `CIVICFIX_API_ORIGIN` set karo. `civicfix-demo-reset` se seed karo.
+- `npm --workspace apps/api run civicfix:test` chalao aur jo fail ho wo fix karo.
+- Demo ka poora scenario (report with photo, assign, in progress, resolved, citizen timeline) real backend par ek baar chalao.
+
+## Uske baad
+
+**6. Ward**
+- Report mein `ward` field (form mein dropdown), officer ke profile mein `ward`, officer queue mein ward filter. Ye shared contract badalta hai, to `INTERFACES.md` bhi update karo.
+
+**7. "No photo proof" label**
+- After-photo optional hi rahega (brief ki shart hai). Jo report bina after-photo ke resolve ho, uski public detail par "Resolved without photo proof" likha aaye, aur officer insights mein aise resolutions ka count dikhe.
+
+**8. Invalid report action**
+- Officer "Mark invalid" kar sake (note ke saath). Naya terminal status `invalid`, public list aur metrics se bahar, timeline mein dikhe. Report karne wale ko notification mile.
+
+**9. Demo ka extra step**
+- Dusra resident same report ko confirm kare aur officer queue mein uski priority badhti dikhe (item 2 ke baad hi ho sakta hai).
+
+**10. README aur pitch**
+- README ki purani line ("implementation has not started") hatao aur run steps likho.
+- Pitch mein ek slide: "existing apps ki problem → CivicFix mein kya hai". Sirf wahi rows rakho jo upar ke items ke baad sach hon.
+
+Ye list mein nahi hai: OTP/phone verification aur RoadSense AI ka CivicFix mein integration. Ye abhi scope se bahar hain, pitch mein ise "future" bolo.

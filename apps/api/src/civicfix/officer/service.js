@@ -247,7 +247,7 @@ export async function resolveReport(ctx, officer, id, { note, version, photoPubl
     const update = {
       $set: set,
       $inc: { version: 1 },
-      $push: { history: historyEvent(ctx, officer, 'resolved', { fromStatus: 'in_progress', toStatus: 'resolved' }) }
+      $push: { history: historyEvent(ctx, officer, 'resolved', { fromStatus: 'in_progress', toStatus: 'resolved', note: trimmed, publicNote: publicNote || null }) }
     };
 
     const updated = await ctx.models.Report.findOneAndUpdate(filter, update, { new: true, lean: true });
@@ -373,6 +373,7 @@ export async function officerDetailDTO(ctx, report, officer) {
       note: report.resolution.note,
       publicNote: report.resolution.publicNote,
       resolvedAt: report.resolution.resolvedAt,
+      hasAfterPhoto: Boolean(report.photos?.after),
       resolver: null
     } : null,
     timeline,

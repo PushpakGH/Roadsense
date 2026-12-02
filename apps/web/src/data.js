@@ -1,3 +1,4 @@
+import { previewInsights, previewHotspots, previewTriage } from "./previewMetrics";
 import { screenedText } from "./publicText";
 export const categories = {
   pothole: "Pothole",
@@ -170,11 +171,12 @@ function publicView(r) {
         : null,
     },
     createdAt: r.createdAt,
-    timeline: r.timeline.map(({ status, at }) => ({ status, at })),
+    timeline: r.timeline.map(({ status, kind, at, note }) => ({ status, kind, at, ...(kind === "reopened" && note ? {note:screenedText(note)} : {}) })),
     resolution: r.resolution
       ? {
           note: "Officer recorded a resolution.",
           resolvedAt: r.resolution.resolvedAt,
+          hasAfterPhoto: Boolean(r.photos?.after),
         }
       : null,
     confirmationCount: r.confirmationCount,
@@ -239,14 +241,9 @@ async function preview(path, method, body) {
   if (route === "/officer/officers")
     return { items: officers.map((o) => ({ id: o.id, displayName: o.name })) };
   if (route === "/officer/insights") {
-    const open = records.filter((r) => r.status !== "resolved").length;
-    return {
-      totals: {
-        open,
-        resolved: records.length - open,
-      },
-    };
+    return previewInsights(records);
   }
+  if (route === '/officer/hotspots') return previewHotspots(records);
   if (route === "/me/reports" && method === "POST") {
     const id = "CF-" + crypto.randomUUID().slice(0, 8),
       at = new Date().toISOString();
@@ -271,10 +268,10 @@ async function preview(path, method, body) {
     }
     return privateView(r);
   }
-  if (route === "/me/notifications") {
+  if (["/me/notifications", "/officer/notifications"].includes(route)) {
     const read = JSON.parse(sessionStorage.getItem(key + ".read") || "[]");
     const items = records
-      .filter((r) => r.owner === viewer.id)
+      .filter((r) => viewer.role === "officer" ? r.assignee === viewer.id : r.owner === viewer.id)
       .flatMap((r) =>
         r.timeline.map((event, index) => ({
           ...event,
@@ -283,10 +280,10 @@ async function preview(path, method, body) {
           publicId: r.publicId,
         })),
       )
-      .filter((e) => e.status && e.status !== "submitted")
+      .filter((e) => viewer.role === "officer" ? e.kind === "reopened" : e.status && e.status !== "submitted" && e.kind !== "reopened")
       .map((e) => ({
         eventId: e.eventId,
-        kind: e.status,
+        kind: e.kind === "reopened" ? "reopened" : e.status,
         status: e.status,
         at: e.at,
         read: read.includes(e.eventId),
@@ -300,7 +297,7 @@ async function preview(path, method, body) {
       unreadCount: items.filter((e) => !e.read).length,
     };
   }
-  if (route === "/me/notifications/read") {
+  if (["/me/notifications/read", "/officer/notifications/read"].includes(route)) {
     const existing = JSON.parse(sessionStorage.getItem(key + ".read") || "[]");
     sessionStorage.setItem(
       key + ".read",
@@ -354,7 +351,7 @@ async function preview(path, method, body) {
       ? records.filter((r) => r.owner === viewer.id)
       : records;
   if (["/reports", "/officer/reports", "/me/reports"].includes(route)) {
-    const filtered = rows.filter(
+    let filtered = rows.filter(
       (r) =>
         (!params.get("category") || params.get("category") === r.category) &&
         (!params.get("status") || params.get("status") === r.status) &&
@@ -364,11 +361,16 @@ async function preview(path, method, body) {
             .toLowerCase()
             .includes(params.get("q").toLowerCase())),
     );
+    if (route === '/officer/reports') {
+      if (!params.get('status')) filtered=filtered.filter(r=>!['resolved','withdrawn'].includes(r.status));
+      const sort=params.get('sort') || 'priority';
+      filtered.sort((a,b)=>sort==='priority' ? (previewTriage(b).priority||0)-(previewTriage(a).priority||0) || new Date(a.createdAt)-new Date(b.createdAt) : sort==='oldest' ? new Date(a.createdAt)-new Date(b.createdAt) : new Date(b.createdAt)-new Date(a.createdAt));
+    }
     const page = Number(params.get("page") || 1);
     const requestedSize = Number(params.get("pageSize") || 20);
     const pageSize = Number.isInteger(requestedSize) && requestedSize > 0 ? Math.min(requestedSize, 50) : 20;
     return {
-      items: filtered.slice((page - 1) * pageSize, page * pageSize),
+      items: filtered.slice((page - 1) * pageSize, page * pageSize).map(r=>pub ? r : privateView(r,route.startsWith("/officer"))),
       total: filtered.length,
       page,
       pageSize,
@@ -388,7 +390,13 @@ async function preview(path, method, body) {
     fail("This report has changed. Refresh and try again.");
   if (own && r.status === "submitted" && method === "PATCH")
     Object.assign(r, await fields(body));
-  else {
+  else if (own && action === 'reopen') {
+    if (!privateView(r).allowedActions.includes('reopen')) fail('The reopen window is closed.');
+    if (typeof body.reason !== 'string' || body.reason.trim().length < 10 || body.reason.trim().length > 2000) fail('Enter a reason between 10 and 2000 characters.');
+    r.status='assigned'; r.resolution=null; r.reopenCount=(r.reopenCount || 0)+1;
+    if (r.photos) delete r.photos.after;
+    r.timeline.push({kind:'reopened',status:'assigned',at:new Date().toISOString(),note:body.reason.trim()});
+  } else {
     const next = {
       withdraw: "withdrawn",
       assign: "assigned",
@@ -438,12 +446,15 @@ function privateView(r, officer = false) {
         (open || (mine && r.status !== "withdrawn")) && "note",
         r.status === "in_progress" && mine && "resolve",
       ].filter(Boolean)
-    : r.status === "submitted" ? ["edit", "withdraw"] : [];
+    : r.status === "submitted" ? ["edit", "withdraw"] : r.status === "resolved" && r.assignee && Date.now()-new Date(r.resolution?.resolvedAt) <= 7*86400000 ? ["reopen"] : [];
   return {
     ...r,
     location: { ...r.location, landmark: r.location.label },
     assignee: assigned ? { id: assigned.id, displayName: assigned.name } : null,
     allowedActions,
+    triage: officer ? previewTriage(r) : undefined,
+    resolution: r.resolution ? {...r.resolution, hasAfterPhoto:Boolean(r.photos?.after)} : null,
+    reopenCount:r.reopenCount || 0,
   };
 }
 async function fields(form) {
@@ -493,6 +504,7 @@ const fieldNames = {
   lat: "Location",
   lng: "Location",
   note: "Note",
+  reason: "Reopen reason",
   photo: "Photo",
   assigneeId: "Officer",
   version: "Version",

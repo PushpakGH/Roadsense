@@ -73,7 +73,7 @@ export function Notice({ state }) {
     <p role="status">{t("Loading…", "लोड हो रहा है…")}</p>
   ) : null;
 }
-export function Rows({ rows = [], base = "/reports" }) {
+export function Rows({ rows = [], base = "/reports", triage = false }) {
   if (!rows.length)
     return <p>{t("No matching reports.", "कोई रिपोर्ट नहीं मिली।")}</p>;
   return (
@@ -82,7 +82,7 @@ export function Rows({ rows = [], base = "/reports" }) {
         const Icon = icons[r.category] || Construction;
         return (
           <a
-            className="row"
+            className={"row" + (triage ? ' queueRow' : '')}
             key={r.publicId}
             href={
               base +
@@ -99,6 +99,7 @@ export function Rows({ rows = [], base = "/reports" }) {
                 <MapPin size={13} />
                 {r.location?.label || t("Unknown location", "स्थान अज्ञात")}
               </small>
+              {triage && r.triage && <span className="queueTriage"><b>{t('Priority', 'प्राथमिकता')} {r.triage.priority ?? '—'}</b>{r.triage.overdue && <span className="overdueLabel">{t('Overdue', 'समय सीमा पार')}</span>}<span>{t('Due', 'समय सीमा')} <time dateTime={r.triage.dueAt} title={r.triage.dueAt ? new Date(r.triage.dueAt).toLocaleString() : undefined}>{date(r.triage.dueAt)}</time></span></span>}
             </span>
             <Badge value={r.status} />
             <ChevronRight size={16} />

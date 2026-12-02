@@ -444,3 +444,19 @@ test('seed: all 4 categories present', async () => {
     await api.stop();
   }
 });
+
+
+test('seed: three usable hotspot cells and clearly labelled category fixtures', async () => {
+  const api = await startTestApi();
+  try {
+    const { seedDemo } = await import('../../src/civicfix/demo/seed.js');
+    const { hotspotsAggregation } = await import('../../src/civicfix/insights/aggregate.js');
+    await seedDemo({models:api.models,media:api.app.locals.ctx.media,config:api.config,now:()=>new Date(),password:'SyntheticTest8'});
+    const hotspots = await hotspotsAggregation(api.models.Report.collection,new Date());
+    assert.equal(hotspots.cells.length,3);
+    assert.ok(hotspots.cells.every(c=>c.total>=2));
+    const records = await api.models.Report.find({}).lean();
+    assert.ok(records.every(r=>r.description.startsWith('[Demo report]')));
+    assert.ok(records.find(r=>r.category==='streetlight').description.includes('Streetlight'));
+  } finally {await api.stop();}
+});

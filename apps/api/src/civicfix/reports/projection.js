@@ -5,6 +5,7 @@
  */
 import { PUBLIC_EVENT_KINDS, PUBLIC_POINT_DECIMALS } from '../constants.js';
 import { screenText } from './screening.js';
+import { canReopen, reopenDeadline } from './reopen.js';
 
 /**
  * Build the public projection subdocument.
@@ -159,7 +160,8 @@ export function toPublicDTO(report, { detail = false } = {}) {
   if (report.resolution) {
     dto.resolution = {
       note: report.resolution.publicNote,
-      resolvedAt: report.resolution.resolvedAt
+      resolvedAt: report.resolution.resolvedAt,
+      hasAfterPhoto: Boolean(photos?.after)
     };
   } else {
     dto.resolution = null;
@@ -239,12 +241,16 @@ export function toOwnerDTO(report, { now } = {}) {
 
   // Allowed actions: only ['edit', 'withdraw'] if status is 'submitted'
   dto.allowedActions = status === 'submitted' ? ['edit', 'withdraw'] : [];
+  if (canReopen(report, now ? now() : new Date())) dto.allowedActions.push('reopen');
+  dto.reopenCount = report.reopenCount || 0;
+  dto.reopenUntil = status === 'resolved' ? reopenDeadline(report) : null;
 
   // Resolution
   if (resolution) {
     dto.resolution = {
       note: resolution.note, // canonical, unscreened
-      resolvedAt: resolution.resolvedAt
+      resolvedAt: resolution.resolvedAt,
+      hasAfterPhoto: Boolean(photos?.after)
     };
   } else {
     dto.resolution = null;

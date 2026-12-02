@@ -2,6 +2,8 @@
 
 ## CivicFix deployment
 
+Testing recommendations integrated on 2026-12-03: officer Trends/hotspots, queue priority/due/overdue, owner seven-day Not fixed/reopen flow, officer reopen alerts, photo-evidence labels/counts and corrected seeded clusters. Local verification: 230 API tests, 3 preview-metric tests, build, real photo→resolution→reopen journey and responsive/Hindi/dark/failure states passed. Use `npm run civicfix:preview` for an isolated real-API demo; see [TESTING_REVIEW.md](../civicfix/TESTING_REVIEW.md). Hosted checkpoint below predates this feature release until the deployment guide records the new deployment.
+
 CivicFix is deployed as one Vercel project with Express API and Vite frontend services. The main submitted URL is https://civicfix-14ssiuwmu-binary-owl4.vercel.app. Its host-specific project CDN rewrite forwards to a stable alias targeting verified Preview deployment `dpl_59Fq4c9XyiaGYkh8VvCvKEJCgMa7`. Atlas and Cloudinary health both pass. A real Chrome test on that exact hostname saved a labelled report with a photo, displayed it after reload and verified anonymous access was denied for the private image. Matching existing Cloudinary settings were applied privately to the ignored local environment and Vercel Preview. See the [CivicFix deployment guide](../../apps/api/CIVICFIX_DEPLOY.md) for current verification and release routing. CivicFix role/phase context lives in [START_HERE.md](../civicfix/START_HERE.md); RoadSense notes below describe the earlier baseline.
 
 ## Runtime

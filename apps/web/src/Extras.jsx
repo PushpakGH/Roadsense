@@ -54,14 +54,15 @@ export function Nearby({ category, point }) {
   );
 }
 
-export function Notifications() {
+export function Notifications({ officer = false }) {
   const [open, setOpen] = useState(false),
     [revision, setRevision] = useState(0);
-  const state = useData("/me/notifications", revision);
+  const prefix = officer ? '/officer' : '/me';
+  const state = useData(prefix + "/notifications", revision);
   async function read(item) {
     try {
-      await api("/me/notifications/read", "POST", { eventIds: [item.eventId] });
-      location.href = "/my-reports/" + item.report.id;
+      await api(prefix + "/notifications/read", "POST", { eventIds: [item.eventId] });
+      location.href = (officer ? '/officer/reports/' : '/my-reports/') + item.report.id;
     } catch {
       setRevision(revision + 1);
     }
@@ -80,7 +81,7 @@ export function Notifications() {
           )}
           {state.data?.items?.map((item) => (
             <button key={item.eventId} onClick={() => read(item)}>
-              {item.report.publicId} · {label(item.status)} · {date(item.at)}
+              {item.report.publicId} · {item.kind === 'reopened' ? t('Reopened', 'फिर खोली गई') : label(item.status)} · {date(item.at)}
             </button>
           ))}
         </section>

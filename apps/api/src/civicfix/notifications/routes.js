@@ -16,11 +16,13 @@ const readSchema = z.object({
 });
 
 /** Aggregation stages producing one row per notification event owned by `userId`, with a `read` flag. */
-function notificationStages(userId) {
+function notificationStages(userId, role = 'resident') {
+  const officer = role === 'officer';
+  const eventMatch = officer ? { 'history.kind': 'reopened', 'history.assigneeId': userId } : { 'history.kind': { $in: NOTIFY_EVENT_KINDS } };
   return [
-    { $match: { reporterId: userId, 'history.kind': { $in: NOTIFY_EVENT_KINDS } } },
+    { $match: officer ? { history: { $elemMatch: { kind: 'reopened', assigneeId: userId } } } : { reporterId: userId, 'history.kind': { $in: NOTIFY_EVENT_KINDS } } },
     { $unwind: '$history' },
-    { $match: { 'history.kind': { $in: NOTIFY_EVENT_KINDS } } },
+    { $match: eventMatch },
     { $lookup: {
       from: 'notification_receipts',
       let: { eventId: '$history.eventId' },
@@ -36,19 +38,24 @@ function notificationStages(userId) {
   ];
 }
 
-async function unreadCount(ctx, userId) {
-  const [row] = await ctx.models.Report.aggregate([...notificationStages(userId), { $match: { read: false } }, { $count: 'n' }]);
+async function unreadCount(ctx, userId, role) {
+  const [row] = await ctx.models.Report.aggregate([...notificationStages(userId, role), { $match: { read: false } }, { $count: 'n' }]);
   return row?.n || 0;
 }
 
 export function register(api, ctx) {
-  const resident = requireRole('resident');
+  registerFor(api, ctx, '/me', 'resident');
+  registerFor(api, ctx, '/officer', 'officer');
+}
 
-  api.get('/me/notifications', resident, asyncRoute(async (req, res) => {
+function registerFor(api, ctx, scope, role) {
+  const guard = requireRole(role);
+
+  api.get(scope + '/notifications', guard, asyncRoute(async (req, res) => {
     const { page, pageSize } = parseOr400(listSchema, req.query);
     const userId = toObjectId(req.auth.user.id);
     const [result] = await ctx.models.Report.aggregate([
-      ...notificationStages(userId),
+      ...notificationStages(userId, role),
       { $facet: {
         items: [{ $sort: { at: -1, eventId: 1 } }, { $skip: (page - 1) * pageSize }, { $limit: pageSize }],
         total: [{ $count: 'n' }],
@@ -58,11 +65,11 @@ export function register(api, ctx) {
     res.json({ items: result.items, page, pageSize, total: result.total[0]?.n || 0, unreadCount: result.unread[0]?.n || 0 });
   }));
 
-  api.post('/me/notifications/read', resident, asyncRoute(async (req, res) => {
+  api.post(scope + '/notifications/read', guard, asyncRoute(async (req, res) => {
     const data = parseOr400(readSchema, req.body || {});
     const userId = toObjectId(req.auth.user.id);
     const owned = await ctx.models.Report.aggregate([
-      ...notificationStages(userId).slice(0, 3),
+      ...notificationStages(userId, role).slice(0, 3),
       ...(data.all ? [] : [{ $match: { 'history.eventId': { $in: data.eventIds } } }]),
       { $project: { _id: 0, eventId: '$history.eventId' } }
     ]);
@@ -81,6 +88,6 @@ export function register(api, ctx) {
         if (!(err?.code === 11000 || (errors.length && errors.every(e => e.code === 11000)))) throw err;
       }
     }
-    res.json({ unreadCount: await unreadCount(ctx, userId) });
+    res.json({ unreadCount: await unreadCount(ctx, userId, role) });
   }));
 }

@@ -63,6 +63,10 @@ export const editReportSchema = z.object({
 }).strict().superRefine(pairedCoords);
 
 export const withdrawReportSchema = z.object({ version: versionField }).strict();
+export const reopenReportSchema = z.object({
+  version: versionField,
+  reason: z.string().trim().min(10, 'TOO_SHORT').max(LIMITS.noteMax, 'TOO_LONG')
+}).strict();
 
 const intParam = (def, max) => z.preprocess(
   v => (v === undefined || v === '' ? def : typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : v),
@@ -74,5 +78,7 @@ export const pageQuery = {
 };
 export const listReportsQuerySchema = z.object({
   ...pageQuery,
-  status: optionalChoice(STATUSES)
+  status: optionalChoice(STATUSES),
+  category: optionalChoice(CATEGORIES),
+  q: trimmed(LIMITS.searchMax)
 }).strict();

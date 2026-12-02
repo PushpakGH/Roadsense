@@ -1,0 +1,11 @@
+{
+  "method": "POST",
+  "route": "/api/me/reports",
+  "status": 403,
+  "body": {
+    "error": {
+      "code": "CSRF_FAILED",
+      "message": "CSRF token mismatch."
+    }
+  }
+}

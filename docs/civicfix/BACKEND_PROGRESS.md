@@ -1,13 +1,62 @@
 # Backend checkpoint
 
-Owner: backend developer/agent. Status: not started; responsibility selection authorises local role implementation per START_HERE.md.
+Owner: backend developer/agent. Branch: `feat/civicfix-backend` (from `main` @ a85ef48, which already contains the merged planning pack).
+Mode: coordinator + parallel coding subagents; coordinator owns decisions, shared skeleton, review and verification.
 
-- Phase 1: pending.
+- Phase 1: **complete (local)** — identity, resident reporting, media adapters, public projection groundwork, contract fixtures. Cloudinary provider integration is implemented but **blocked on credentials** (mock-tested only).
 - Phase 2: pending.
 - Phase 3: pending.
-- Current commit / exact checks: none for CivicFix product implementation.
-- Dependencies/credentials: Cloudinary, hosted MongoDB and Node host not verified; never paste values here.
-- Contract questions / requests to frontend: none recorded yet.
-- Next: inspect actual code/config, start Backend 1, publish contract response fixtures, commit coherent verified milestones.
+- Current commit / exact checks: see Evidence log below.
+- Dependencies/credentials: Cloudinary, Atlas and Node host credentials not supplied; never paste values here.
+
+## Backend architecture decisions (coordinator)
+
+| Topic | Decision | Why |
+| --- | --- | --- |
+| Isolation | New entry `apps/api/src/civicfix/index.js` + `app.js` factory; own mongoose connection (`createConnection`) and DB `civicfix` (tests: in-memory). Legacy `src/server.js` untouched. | Preserve RoadSense data/code; no vision/Socket.IO in CivicFix startup/health. |
+| Run | `npm --workspace apps/api run civicfix:dev` (port 3100), env file `apps/api/.env.civicfix` (example committed). | Separate from RoadSense port 3000. |
+| Auth | JWT HS256 in HttpOnly cookie `civicfix.sid`, iss/aud/exp verified, `jti` checked against DB session + active user on every request (instant revoke/deactivate). scrypt passwords (reused). Stateless CSRF token = HMAC(secret, jti) returned in session bodies, sent as `X-CSRF-Token`; Origin allow-list on all unsafe methods. | THREE_PHASES JWT/RBAC requirement without losing revocation; no tokens in JS-readable storage. |
+| Roles | `resident` (self-register only), `officer` (CLI `civicfix:provision-officer`, password from env only). Registration rejects any `role` key. | No public privileged registration. |
+| Media | `sharp` decode-by-content → rotate → re-encode JPEG/PNG without metadata; 5 MB / 20 MP. Stores: `local` (dev) and `cloudinary` (`type: authenticated`, API streams bytes; provider URLs never reach clients). Production refuses local; cloud errors never fall back. | Contract media rules; Cloudinary privacy boundary stays in API. |
+| Public boundary | Server-derived `public` sub-document (screened text, ~110 m rounded point, eligibility). Public routes read only that. | No raw-input public fallback. |
+| Writes | One conditional `findOneAndUpdate` per mutation matching status/owner/assignee/version; `$inc version`; history pushed atomically. | Concurrency rules (one claim winner, stale edits fail). |
+| Tests | `node:test` + `mongodb-memory-server` (disposable DB, temp media dir): `npm --workspace apps/api run civicfix:test`. | Runs without Docker or local mongod. |
+| Hosting | Express API on a Node host (Render config to follow in phase 3); app factory is serverless-adaptable. Vercel serves the frontend and rewrites `/api` to the API origin (frontend owns vercel.json). | THREE_PHASES topology. |
+
+## Map library recommendation (for frontend owner; backend shapes data for it)
+
+**Leaflet 1.9 + react-leaflet 4.2 with OpenStreetMap tiles** — already in `apps/web/package.json`, React 18 compatible, no API key/billing, works on Vercel, satisfies the mandated Leaflet kit. Most frictionless choices:
+- Pins as `CircleMarker` (colour + text legend) — avoids the Vite default-marker-icon asset bug and needs no extra plugin.
+- Officer hotspots: backend returns ~250 m cells with centre + counts → render as `Circle`/`CircleMarker`; no heatmap/cluster plugin needed. Add `react-leaflet-cluster` only if public pins exceed a few hundred (City Pulse pins are bounded server-side).
+- Location input: tap-to-place draggable pin + GPS on user action; text landmark/area fallback; no geocoding service (no location inference requirement, no extra key).
+- Keep visible OSM attribution; list fallback on tile failure.
+Backend wire format: DTO points are `{lat,lng}`; storage is GeoJSON `[lng,lat]`.
+
+## Contract questions / requests to frontend
+
+(Recorded, not silently changed. Backend implements the interpretation shown until agreed otherwise.)
+1. CONTRACT says wire format GeoJSON `[longitude, latitude]` but the public DTO shows `point?: {lat,lng}`. Backend emits `{lat,lng}` in DTOs.
+2. Multipart field names for create/edit (not in contract): `category, description, landmark, area, lat, lng, requestKey, photoPublishable, photo` (+ `version, clearLocation, removePhoto` on PATCH). JSON bodies accepted when no photo.
+3. CSRF transport: `csrfToken` in `/auth/session|login|register` body, send as `X-CSRF-Token` on every unsafe request.
+4. `SessionResponse = {user:{id,email,displayName,role,phone}|null, csrfToken, expiresAt?}`; register auto-signs-in (201).
+5. Duplicate registration email returns 409 `EMAIL_TAKEN` (reveals account existence; acceptable for demo, revisit before public release).
+
+## Phase 1 delivered (Backend 1)
+
+- Isolated entry `apps/api/src/civicfix/` (config/env validation, own DB connection, health = DB + storage, JSON 404 for retired RoadSense routes and unknown `/api` paths).
+- Auth: `POST /auth/register` (resident only; any `role` key → 400 NOT_ALLOWED), `POST /auth/login`, `GET /auth/session` (returns csrfToken after reload), `POST /auth/logout` (DB revocation). JWT HS256 cookie + DB session/active-user check per request; Origin allow-list + CSRF on unsafe methods; failed-login and registration throttles (configurable: `CIVICFIX_LOGIN_FAILURE_LIMIT`, `CIVICFIX_REGISTER_LIMIT_PER_HOUR`).
+- Officer provisioning: `CIVICFIX_OFFICER_PASSWORD=… npm --workspace apps/api run civicfix:provision-officer -- --email E --name N` (idempotent; refuses to promote a resident).
+- Resident reports: `GET/POST /me/reports`, `GET/PATCH /me/reports/:id`, `POST /me/reports/:id/withdraw`, `GET /me/reports/:id/photos/:kind`. Request-key replay (200, one report), version-conditional single-write edits/withdrawal, 409 `VERSION_CONFLICT` / `INVALID_TRANSITION`, foreign → 404.
+- Media: sharp re-encode (EXIF/GPS stripped), 5 MB / 20 MP, JPEG/PNG by content; local + Cloudinary (`authenticated`) adapters; staged upload with cleanup of failed/superseded photos; `no-store` + `nosniff` photo responses.
+- Public projection stored on every write: screened text (emails/phones and reporter's own contact redacted), ~110 m rounded point, eligibility (withdrawn → hidden; resolved stays public).
+- Contract fixtures: `apps/api/contracts/*.json` (16 files) generated from real responses by `npm --workspace apps/api run civicfix:fixtures`.
+
+Coordinator review fixes applied on top of subagent output: CSRF token missing from session response after reload; bcrypt-format dummy hash (timing leak) → real scrypt dummy; throttle counted successful logins and was disabled in test mode; `Math.random` session/public IDs → crypto; unhandled DB errors in auth middleware; resolved reports wrongly hidden from public; reporter contact not passed to screening; lenient `parseFloat` coordinate parsing; Cloudinary URL config not parsed; resident timeline exposed assignee IDs; hollow/skipping tests rewritten.
+
+## Evidence log
+
+- 2026-12-02 Phase 1: `npm --workspace apps/api run civicfix:test` → **95 tests, 95 pass, 0 fail** (auth 28, media 26, screening 12, projection 16, resident reports 14 incl. concurrency/privacy). Legacy `npm --workspace apps/api test` → 6/6 pass.
+- Real-process smoke (`node src/civicfix/index.js` on disposable mongodb-memory-server, no vision service): `/api/health` 200 `{ok:true,db:ok,storage:ok}`; `/api/surveys` and `/api/dashboard/summary` → 404 JSON; register 201 with `HttpOnly; SameSite=Lax` cookie; provisioning CLI created then updated officer; officer login 200 role officer.
+- Not verified: real Cloudinary (no credentials), Atlas, hosted deployment, browser/frontend integration.
 
 Update only this progress file; never mark frontend complete on its behalf.

@@ -1,0 +1,48 @@
+{
+  "method": "POST",
+  "route": "/api/me/reports (multipart: category, description, landmark?, area?, lat?, lng?, requestKey?, photoPublishable?, photo?)",
+  "status": 201,
+  "body": {
+    "id": "6b0fe47c4e9ce2abd87edd67",
+    "publicId": "CF-HM0EZY23",
+    "category": "pothole",
+    "description": "Deep pothole near the school gate",
+    "status": "submitted",
+    "createdAt": "2026-12-02T09:27:24.898Z",
+    "updatedAt": "2026-12-02T09:27:24.898Z",
+    "version": 1,
+    "confirmationCount": 0,
+    "location": {
+      "landmark": "Opposite City Library",
+      "indicator": "approximate",
+      "point": {
+        "lat": 19.07601,
+        "lng": 72.87774
+      },
+      "label": "Opposite City Library"
+    },
+    "photos": {
+      "original": {
+        "url": "/api/me/reports/6b0fe47c4e9ce2abd87edd67/photos/original",
+        "publishable": true
+      },
+      "after": null
+    },
+    "publication": {
+      "eligible": true
+    },
+    "timeline": [
+      {
+        "eventId": "6b02a6e9-e5cb-463f-8636-88743d92f07e",
+        "kind": "submitted",
+        "status": "submitted",
+        "at": "2026-12-02T09:27:24.896Z"
+      }
+    ],
+    "allowedActions": [
+      "edit",
+      "withdraw"
+    ],
+    "resolution": null
+  }
+}

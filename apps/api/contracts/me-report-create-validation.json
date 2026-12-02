@@ -1,0 +1,16 @@
+{
+  "method": "POST",
+  "route": "/api/me/reports",
+  "status": 400,
+  "body": {
+    "error": {
+      "code": "VALIDATION_FAILED",
+      "message": "Check the highlighted fields.",
+      "fields": {
+        "category": "INVALID_CHOICE",
+        "description": "TOO_SHORT",
+        "lat": "OUT_OF_RANGE"
+      }
+    }
+  }
+}

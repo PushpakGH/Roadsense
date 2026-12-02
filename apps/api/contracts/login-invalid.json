@@ -1,0 +1,11 @@
+{
+  "method": "POST",
+  "route": "/api/auth/login",
+  "status": 401,
+  "body": {
+    "error": {
+      "code": "INVALID_CREDENTIALS",
+      "message": "Invalid email or password."
+    }
+  }
+}

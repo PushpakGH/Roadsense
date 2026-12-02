@@ -4,6 +4,8 @@ Branch: `feat/civicfix-frontend`.
 
 ## Globe framing and appearance controls
 
+Light appearance uses a sea-glass ocean, teal land dots, ochre India and deep teal report pins with pale outlines. React synchronizes the rendered materials and loading poster with the resolved appearance. Chrome checks covered explicit overrides, system theme changes, blocked WebGL module loading and retaining the same canvas on a theme switch.
+
 The landing page anchors the globe on the right of wide panels. Report cards fade as they approach the globe so that their text and the India markers have distinct reading areas. At panel widths of 450px or less, the globe moves to the centre above three compact scrolling rows. This breakpoint follows the panel width, including split-screen tablet layouts. Chrome checks at 320, 390, 768, 954 and 1440px covered horizontal overflow, narrow-panel separation, report pin tooltips and feed controls.
 
 The City Pulse globe opens from a world overview into a circular India detail view. Its camera centres on 21° N, 82.5° E and enlarges the terrain 2.55× relative to unit zoom. The highlighted geography includes the mainland, Northeast and island polygons from Natural Earth's public-domain 1:50m India geometry (ne_50m_admin_0_countries, ADM0_A3 IND). Keep report pins projected through the same camera. The static poster remains the fallback when WebGL is unavailable.

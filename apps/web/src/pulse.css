@@ -195,8 +195,8 @@ html[lang="hi"] .pulseIntro h1 {letter-spacing: -.055em; font-size: clamp(46px, 
   border-radius: 50%; background: transparent; border: none; z-index: 2;
 }
 .radar .reportPin[hidden] {display: none}
-.reportPin::after {content: ""; position: absolute; inset: 5px; border-radius: 50%; background: #fff1cd; border: 1px solid #593617; box-shadow: 0 0 0 2px #f1a95e}
-.reportPin.selected::after, .reportPin:hover::after, .reportPin:focus-visible::after {background: #fff; box-shadow: 0 0 0 2px #ed984d, 0 0 0 5px #f5a25566}
+.reportPin::after {content: ""; position: absolute; inset: 5px; border-radius: 50%; background: light-dark(#234848,#fff1cd); border: 1px solid light-dark(#fff,#593617); box-shadow: 0 0 0 2px light-dark(#325956,#f1a95e)}
+.reportPin.selected::after, .reportPin:hover::after, .reportPin:focus-visible::after {background: #fff; box-shadow: 0 0 0 2px light-dark(#285552,#ed984d), 0 0 0 5px light-dark(#28555245,#f5a25566)}
 .reportPin:focus-visible {z-index: 4}
 .globeTip, .leaflet-tooltip.mapTip {color: var(--ink); background: light-dark(#ffffff, #192224); border: 1px solid light-dark(#91a29c, #547071); border-radius: 7px; padding: 11px 14px; box-shadow: 0 4px 16px #06101166; font-size: 13px; white-space: normal}
 .globeTip {position: absolute; z-index: 6; width: min(238px, 95%); background: light-dark(#ffffff, #182023); border-color: light-dark(#879995, #475655); pointer-events: none}

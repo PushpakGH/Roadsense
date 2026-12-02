@@ -1,9 +1,25 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowUpRight, Pause, Play, LocateFixed, MapPin, UserRound } from "lucide-react";
 import { Button } from "./components/ui/button";
 import globeImage from "./assets/india-globe.webp";
+import lightGlobeImage from "./assets/india-light.webp";
 import { publicCaption, validPoint } from "./publicMap";
 import { Badge, label, t } from "./ui";
+
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+function darkTheme() {
+  const preference = document.documentElement.dataset.theme;
+  return preference ? preference === "dark" : systemDark.matches;
+}
+function subscribeTheme(update) {
+  const observer = new MutationObserver(update);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  systemDark.addEventListener("change", update);
+  return () => {
+    observer.disconnect();
+    systemDark.removeEventListener("change", update);
+  };
+}
 
 const radians = degrees => degrees * Math.PI / 180;
 // The fallback image was rendered with this orthographic centre and radius.
@@ -17,6 +33,7 @@ function project({ lat, lng }) {
 }
 
 export function ReportRadar({ rows }) {
+  const dark = useSyncExternalStore(subscribeTheme, darkTheme);
   const reports = useMemo(() => (rows || []).filter(r => r.publicId && validPoint(r.location?.point)), [rows]);
   const [selected, setSelected] = useState(null);
   const [paused, setPaused] = useState(false);
@@ -69,10 +86,11 @@ export function ReportRadar({ rows }) {
       if (!active) return;
       scene.current = mountGlobe(host.current, restore, transform => {
         for (const { node, point } of markers.current.values()) place(node, transform(point));
-      }, () => { if (active) setReady(true); });
+      }, () => { if (active) setReady(true); }, darkTheme());
     }).catch(restore);
     return () => { active = false; scene.current?.dispose(); scene.current = null; };
   }, [near]);
+  useEffect(() => { if (ready) scene.current?.applyPalette(dark); }, [ready, dark]);
   useEffect(() => { if (ready) scene.current?.redraw(); }, [ready, reports]);
   useEffect(() => { if (ready) scene.current?.setFocused(zoomed); }, [ready, zoomed]);
 
@@ -145,7 +163,7 @@ export function ReportRadar({ rows }) {
         })}
       </div>}
       <div className="sphere">
-        <img fetchpriority="high" onLoad={() => setPosterReady(true)} src={globeImage} width="600" height="600" alt={t("Globe centred on India", "भारत पर केंद्रित ग्लोब")}/>
+        <img fetchpriority="high" onLoad={() => setPosterReady(true)} src={dark ? globeImage : lightGlobeImage} width="600" height="600" alt={t("Globe centred on India", "भारत पर केंद्रित ग्लोब")}/>
         <div ref={host} className={"globeCanvas" + (ready ? " ready" : "")} tabIndex={ready ? 0 : -1}
           role="img" aria-label={t("Globe. Use arrow keys to rotate.", "ग्लोब। घुमाने के लिए तीर कुंजियाँ दबाएँ।")}
           onKeyDown={e => {

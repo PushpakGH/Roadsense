@@ -6,26 +6,20 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import indiaOutline from "./assets/india-outline.json";
 import countries from "./assets/countries.json";
 
-export function mountGlobe(host, onLoss, positionPins, onReady) {
+export function mountGlobe(host, onLoss, positionPins, onReady, initialDark) {
   const renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   const globe = new ThreeGlobe({ animateIn: false })
     .hexPolygonsData(countries.filter(country => !country.india))
     .polygonsData([{ geometry: indiaOutline }])
     .polygonAltitude(0.003)
-    .polygonCapColor(() => "#c58e53")
-    .polygonSideColor(() => "#c58e53")
-    .polygonStrokeColor(() => "#ffd49a")
     .polygonsTransitionDuration(0)
     .hexPolygonResolution(3)
     .hexPolygonsTransitionDuration(0)
     .hexPolygonUseDots(true)
     .hexPolygonMargin(0.34)
-    .hexPolygonColor(country => country.india ? "#ffc27c" : "#75949a")
     .showAtmosphere(true)
-    .atmosphereColor("#649895")
     .atmosphereAltitude(0.025);
-  globe.globeMaterial().color.set("#20343f");
   globe.globeMaterial().shininess = 5;
   const scene = new Scene();
   const light = new DirectionalLight("#e4fcff", 2);
@@ -77,8 +71,24 @@ export function mountGlobe(host, onLoss, positionPins, onReady) {
     });
   });
   globe.pauseAnimation();
-  const firstFrame = requestAnimationFrame(draw);
+  let currentDark;
+  let paletteFrame;
+  function applyPalette(dark) {
+    if (dark === currentDark) return;
+    currentDark = dark;
+    const india = dark ? "#c58e53" : "#c78348";
+    globe.globeMaterial().color.set(dark ? "#20343f" : "#b6d7d4");
+    globe.hexPolygonColor(() => dark ? "#75949a" : "#517f7c")
+      .polygonCapColor(() => india)
+      .polygonSideColor(() => india)
+      .polygonStrokeColor(() => dark ? "#ffd49a" : "#874a25")
+      .atmosphereColor(dark ? "#649895" : "#92b6af");
+    cancelAnimationFrame(paletteFrame);
+    paletteFrame = requestAnimationFrame(draw);
+  }
+  applyPalette(initialDark);
   return {
+    applyPalette,
     redraw: draw,
     setFocused(focused) {
       stopMotion();
@@ -114,7 +124,7 @@ export function mountGlobe(host, onLoss, positionPins, onReady) {
       disposed = true;
       stopMotion();
       cancelAnimationFrame(readyFrame);
-      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(paletteFrame);
       observer.disconnect();
       canvas.removeEventListener("webglcontextlost", onLoss);
       controls.dispose();

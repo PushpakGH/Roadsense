@@ -1,13 +1,11 @@
 import React, { useEffect, useState } from "react";
 import {
   ArrowUpRight,
-  MapPin,
-  CalendarDays,
-  CheckCheck,
-  Timer,
-  ClipboardList,
+  Plus,
 } from "lucide-react";
 import CityMap from "./CityMap";
+import { ReportRadar } from "./ReportRadar";
+import { Button } from "./components/ui/button";
 import { demo, categories, statuses } from "./data";
 import { useData, Notice, Rows, Heading, label, t } from "./ui";
 export function Pulse() {
@@ -24,49 +22,50 @@ export function Pulse() {
       window.removeEventListener("focus", tick);
     };
   }, []);
-  const pulse = useData("/city-pulse", rev),
-    recent = useData("/reports?pageSize=6", rev),
+  const pulse = useData("/city-pulse", rev, true),
+    recent = useData("/reports?pageSize=6", rev, true),
     p = pulse.data || {};
   return (
     <>
-      <div className="mast">
-        <div className="location">
-          <MapPin size={15} />
-          {demo
-            ? t("Indore, Madhya Pradesh", "इंदौर, मध्य प्रदेश")
-            : t("Neighbourhood overview", "स्थानीय अवलोकन")}
+      <div className="pulseHero">
+        <div className="pulseIntro">
+          <div className="regionLabel"><i aria-hidden="true"/>{demo ? t("Indore / India", "इंदौर / भारत") : t("India / Public reports", "भारत / सार्वजनिक रिपोर्ट")}</div>
+          <h1>{t("City Pulse", "शहर की नब्ज़")}<span aria-hidden="true">.</span></h1>
+          <p>{t("Report a problem on your street. Follow the work from the first complaint to the final repair.", "अपनी सड़क की समस्या दर्ज करें। पहली शिकायत से लेकर मरम्मत पूरी होने तक प्रगति देखें।")}</p>
+          <div className="heroActions">
+            <Button asChild><a href="/my-reports/new"><Plus size={17}/>{t("Report an issue", "समस्या दर्ज करें")}</a></Button>
+            <a href="/reports">{t("Explore reports", "रिपोर्ट देखें")} <ArrowUpRight size={16}/></a>
+          </div>
         </div>
-        <Heading title={t("City Pulse", "शहर की स्थिति")}>
-          <a className="primary" href="/my-reports/new">
-            ＋ {t("Report an issue", "समस्या दर्ज करें")}
-          </a>
-        </Heading>
+        <ReportRadar rows={p.pins} />
+      </div>
+      <section className="weekBand" aria-label={t("Weekly report statistics", "साप्ताहिक रिपोर्ट के आँकड़े")}>
+        <div className="weekLabel"><span>{t("This week", "इस सप्ताह")}</span><small>{t("Since Monday · UTC", "सोमवार से · UTC")}</small></div>
         <div className="metrics">
           {[
             [
-              ClipboardList,
               p.reportedThisWeek,
-              t("Reported this week", "इस सप्ताह दर्ज"),
+              t("Reports filed", "दर्ज रिपोर्ट"),
             ],
-            [CheckCheck, p.fixedThisWeek, t("Fixed this week", "इस सप्ताह हल")],
+            [p.fixedThisWeek, t("Issues resolved", "हल हुई समस्याएँ")],
             [
-              Timer,
               p.averageDaysToFix == null
                 ? "—"
+                : p.averageDaysToFix > 0 && p.averageDaysToFix < 0.1
+                ? "<0.1"
                 : Number(p.averageDaysToFix).toLocaleString(undefined, {
                     maximumFractionDigits: 1,
                   }),
               t("Average days to fix", "औसत समाधान दिवस"),
             ],
-          ].map(([Icon, value, name]) => (
+          ].map(([value, name]) => (
             <div key={name}>
-              <Icon size={19} />
               <b>{value ?? "—"}</b>
               <span>{name}</span>
             </div>
           ))}
         </div>
-      </div>
+      </section>
       <div className="columns">
         <section>
           <div className="sectionTitle">

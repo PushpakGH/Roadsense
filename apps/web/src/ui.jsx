@@ -40,7 +40,7 @@ export const date = (v) =>
 export function Badge({ value }) {
   return <span className={"badge " + value}>{label(value)}</span>;
 }
-export function useData(path, rev = 0) {
+export function useData(path, rev = 0, backgroundRefresh = false) {
   const [state, set] = useState({});
   useEffect(() => {
     let active = true;
@@ -48,15 +48,17 @@ export function useData(path, rev = 0) {
       set({});
       return;
     }
-    set({ loading: true });
+    set(previous => backgroundRefresh && previous.path === path && previous.data
+      ? previous
+      : { loading: true });
     api(path).then(
-      (data) => active && set({ data }),
+      (data) => active && set({ path, data }),
       (e) => active && set({ error: e.message }),
     );
     return () => {
       active = false;
     };
-  }, [path, rev]);
+  }, [path, rev, backgroundRefresh]);
   return state;
 }
 export function Notice({ state }) {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { ArrowUpRight, Menu, X, Leaf, LogOut, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Menu, X, Radar, LogOut, ShieldCheck } from "lucide-react";
 import { api, demo, choosePersona } from "./data";
 import { Pulse, Directory } from "./Pulse";
 import Detail from "./Detail";
@@ -100,7 +100,7 @@ export default function App() {
         <div className="headerInner">
           <a className="brand" href="/">
             <span>
-              <Leaf size={21} />
+              <Radar size={23} />
             </span>
             CivicFix<span className="brandPeriod">.</span>
           </a>
@@ -160,7 +160,7 @@ export default function App() {
           </div>
         </div>
       </header>
-      {demo && (
+      {demo && path !== "/" && (
         <div className="demoBanner">
           {t(
             "Interactive preview · Synthetic reports saved in this tab only.",
@@ -183,8 +183,8 @@ export default function App() {
         </a>
         <p>
           {t(
-            "A clearer picture of your neighbourhood.",
-            "अपने मोहल्ले की स्पष्ट तस्वीर।",
+            demo ? "Demo workspace · Sample reports saved in this tab" : "Public civic issue register",
+            demo ? "डेमो कार्यस्थल · नमूना रिपोर्ट इस टैब में सहेजी जाती हैं" : "सार्वजनिक नागरिक समस्या रजिस्टर",
           )}
         </p>
         <a href="/reports">

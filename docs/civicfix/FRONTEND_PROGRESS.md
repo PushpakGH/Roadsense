@@ -1,6 +1,22 @@
 # Frontend checkpoint — 2026-12-02
 
-Branch: feat/civicfix-frontend. First rebuilt frontend milestone implemented. Production build passes. Backend-owned files and root lockfile have no tracked changes.
+Branch: `feat/civicfix-frontend`.
+
+## Current milestone — India report radar
+
+City Pulse opens with a dark India-centred globe, a saffron report action and the weekly totals above the street map and recent reports. The same dark controls and locally served Chivo type carry through the resident and officer screens. Hindi uses the device's Devanagari font. Desktop has two hero columns. At 700px they stack, and the phone header keeps language, sign-in and navigation available.
+
+**Data and behaviour.** The radar reads only bounded, approximate public pins from `GET /api/city-pulse`. It cycles through mapped reports every 5.5 seconds and links to the selected public record. Pause, next, reduced motion and keyboard rotation are supported. Missing coordinates exclude a record from the globe only. Weekly totals come from the aggregate response. Public data refreshes every 30 seconds while visible and on window focus. The development preview starts with six synthetic Indore reports and accepts additional tab-local submissions.
+
+**Rendering.** A 91 kB locally rendered globe and projected report pins load first. “Rotate in 3D” loads the Three.js scene on demand (about 536 kB gzipped). The scene adapts the hexagon, atmosphere, point and ring layers from the [Aceternity Globe registry](https://ui.aceternity.com/registry/globe.json). Both views use the same [Natural Earth 1:110m map geometry](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_admin_0_countries.geojson). The street map retains Leaflet and external OpenStreetMap tiles. A WebGL failure keeps the default globe, report controls and links usable.
+
+**Design tools.** TasteSkill 2.5.1 was installed in `apps/web`. Its software type selection supplied Chivo and its brand tool was run with the CivicFix dark/saffron palette. The shared Button follows the shadcn/ui Radix Slot composition. UI SDK core handles accessible announcements. The installed skill revision is in `apps/web/skills-lock.json`; a teammate can run `npx skills add Leonxlnx/taste-skill --skill design-taste-frontend -a codex --copy -y` from that directory. The design kit is development tooling and is excluded from the site bundle.
+
+**Run independently.** From `apps/web`, run `npm install --workspaces=false --package-lock=false`, then `npm run dev -- --port 5181 --strictPort`. The integrator should regenerate the root workspace lockfile from the merged frontend manifest. The local web install and build passed; production backend integration is still outstanding.
+
+**Verified in the browser.** Checked widths of 320, 390, 768 and 1440px for overflow, inspected screenshots and corrected the 320px header. Tested radar pause/next, WebGL rotation with the keyboard, reset, forced WebGL failure, reduced motion, Hindi on a phone, mobile navigation/search and both demo role landing pages. Created a new synthetic pothole report with a map pin, opened it from the radar and verified its public detail showed Submitted. The production build passes with a size warning for the deferred globe bundle.
+
+## Previous milestone — initial frontend
 
 ## Implemented
 - New CivicFix public header, City Pulse, live weekly metric slots, Leaflet map and public report list/detail.

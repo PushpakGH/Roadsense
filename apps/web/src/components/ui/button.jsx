@@ -1,3 +1,6 @@
+import React from 'react';
+import { Slot } from '@radix-ui/react-slot';
+
 const variantClass = {
   default: 'button primary',
   outline: 'button secondary',
@@ -7,7 +10,8 @@ const variantClass = {
   ghost: 'button ghost',
 };
 
-/** RoadSense's CSS-backed Button uses the small variant API familiar from shadcn/ui. */
-export function Button({ variant = 'default', className = '', type = 'button', ...props }) {
-  return <button data-slot="button" type={type} className={`${variantClass[variant] || variantClass.default} ${className}`.trim()} {...props} />;
+/** shadcn/ui's button composition with CivicFix theme classes. */
+export function Button({ asChild = false, variant = 'default', className = '', type = 'button', ...props }) {
+  const Component = asChild ? Slot : 'button';
+  return <Component data-slot="button" type={asChild ? undefined : type} className={`${variantClass[variant] || variantClass.default} ${className}`.trim()} {...props} />;
 }

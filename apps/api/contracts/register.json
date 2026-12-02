@@ -5,13 +5,13 @@
   "note": "Sets HttpOnly civicfix.sid cookie. Send csrfToken as X-CSRF-Token on unsafe requests.",
   "body": {
     "user": {
-      "id": "6b0fedea4e52dc114125c806",
+      "id": "6b0ff246ce3c82aa54f3aeb3",
       "email": "asha@example.com",
       "displayName": "Asha Resident",
       "role": "resident",
       "phone": "+91 90000 00000"
     },
     "csrfToken": "<csrf-token>",
-    "expiresAt": "2026-12-02T22:07:38.388Z"
+    "expiresAt": "2026-12-02T22:26:14.545Z"
   }
 }

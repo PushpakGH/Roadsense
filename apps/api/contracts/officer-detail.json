@@ -3,13 +3,13 @@
   "route": "/api/officer/reports/:id",
   "status": 200,
   "body": {
-    "id": "6b0fedea4e52dc114125c844",
-    "publicId": "CF-052DM6EQ",
+    "id": "6b0ff246ce3c82aa54f3aef1",
+    "publicId": "CF-FX276004",
     "category": "water_leak",
     "description": "Water leaking from the main pipe, call 98765 43210",
     "status": "resolved",
-    "createdAt": "2026-12-02T10:07:38.713Z",
-    "updatedAt": "2026-12-02T10:07:38.737Z",
+    "createdAt": "2026-12-02T10:26:14.863Z",
+    "updatedAt": "2026-12-02T10:26:14.888Z",
     "version": 5,
     "location": {
       "area": "Ward 5 market",
@@ -26,17 +26,17 @@
       "phone": "+91 90000 00000"
     },
     "assignee": {
-      "id": "6b0fedea4e52dc114125c832",
+      "id": "6b0ff246ce3c82aa54f3aedf",
       "displayName": "Officer A"
     },
     "confirmationCount": 1,
     "photos": {
       "original": {
-        "url": "/api/officer/reports/6b0fedea4e52dc114125c844/photos/original",
+        "url": "/api/officer/reports/6b0ff246ce3c82aa54f3aef1/photos/original",
         "publishable": true
       },
       "after": {
-        "url": "/api/officer/reports/6b0fedea4e52dc114125c844/photos/after",
+        "url": "/api/officer/reports/6b0ff246ce3c82aa54f3aef1/photos/after",
         "publishable": true
       }
     },
@@ -46,75 +46,75 @@
     "resolution": {
       "note": "Pipe joint replaced and road surface restored.",
       "publicNote": "Pipe joint replaced and road surface restored.",
-      "resolvedAt": "2026-12-02T10:07:38.737Z",
+      "resolvedAt": "2026-12-02T10:26:14.888Z",
       "resolver": {
-        "id": "6b0fedea4e52dc114125c832",
+        "id": "6b0ff246ce3c82aa54f3aedf",
         "displayName": "Officer A"
       }
     },
     "timeline": [
       {
-        "eventId": "98b26b89-2659-4de4-b840-8c7925f3d5bd",
+        "eventId": "bbc082c7-c9fa-412f-8365-e31702ba7b1d",
         "kind": "submitted",
         "status": "submitted",
-        "at": "2026-12-02T10:07:38.713Z",
+        "at": "2026-12-02T10:26:14.863Z",
         "actor": {
-          "id": "6b0fedea4e52dc114125c806",
+          "id": "6b0ff246ce3c82aa54f3aeb3",
           "displayName": "Asha Resident",
           "role": "resident"
         }
       },
       {
-        "eventId": "a30677a6-79ee-4eef-a60f-326be1e7a69f",
+        "eventId": "c9993b18-8792-4dd6-83d7-459f12a798eb",
         "kind": "assigned",
         "status": "assigned",
         "fromStatus": "submitted",
-        "at": "2026-12-02T10:07:38.725Z",
+        "at": "2026-12-02T10:26:14.877Z",
         "actor": {
-          "id": "6b0fedea4e52dc114125c832",
+          "id": "6b0ff246ce3c82aa54f3aedf",
           "displayName": "Officer A",
           "role": "officer"
         }
       },
       {
-        "eventId": "442f3a4b-15d5-42bd-b77a-23e62835b5c7",
+        "eventId": "647442db-d2e5-4c28-b400-6a8480b3ef11",
         "kind": "in_progress",
         "status": "in_progress",
         "fromStatus": "assigned",
-        "at": "2026-12-02T10:07:38.729Z",
+        "at": "2026-12-02T10:26:14.880Z",
         "actor": {
-          "id": "6b0fedea4e52dc114125c832",
+          "id": "6b0ff246ce3c82aa54f3aedf",
           "displayName": "Officer A",
           "role": "officer"
         }
       },
       {
-        "eventId": "62136dc7-50cc-4712-bcb6-5f9f197e0747",
+        "eventId": "b787d2e7-4111-40c7-b45b-87b0725da331",
         "kind": "note",
-        "at": "2026-12-02T10:07:38.733Z",
+        "at": "2026-12-02T10:26:14.884Z",
         "note": "Crew dispatched. Resident can call 98765 43210 for access.",
-        "publicNote": "Crew dispatched. Resident can call[contact removed] for access.",
+        "publicNote": "Crew dispatched. Resident can call [contact removed] for access.",
         "actor": {
-          "id": "6b0fedea4e52dc114125c832",
+          "id": "6b0ff246ce3c82aa54f3aedf",
           "displayName": "Officer A",
           "role": "officer"
         }
       },
       {
-        "eventId": "489ec471-3535-4e3f-8321-97eef8115778",
+        "eventId": "3046875b-0ada-46c6-8d7a-a85e9ffba11d",
         "kind": "resolved",
         "status": "resolved",
         "fromStatus": "in_progress",
-        "at": "2026-12-02T10:07:38.737Z",
+        "at": "2026-12-02T10:26:14.888Z",
         "actor": {
-          "id": "6b0fedea4e52dc114125c832",
+          "id": "6b0ff246ce3c82aa54f3aedf",
           "displayName": "Officer A",
           "role": "officer"
         }
       }
     ],
     "triage": {
-      "dueAt": "2026-12-03T10:07:38.713Z",
+      "dueAt": "2026-12-03T10:26:14.863Z",
       "overdue": false,
       "priority": null,
       "severity": 4,

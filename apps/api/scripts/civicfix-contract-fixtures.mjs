@@ -53,7 +53,8 @@ try {
   save('officer-resolve', 'POST', '/api/officer/reports/:id/resolve (multipart: note, version, photoPublishable?, photo?)', await officerA.post(`/officer/reports/${live.id}/resolve`, { form: photoForm({ note: 'Pipe joint replaced and road surface restored.', version: '4', photoPublishable: 'true' }, await makeJpeg({ width: 40 })) }));
   save('officer-resolve-blank', 'POST', '/api/officer/reports/:id/resolve', await officerA.post(`/officer/reports/${live.id}/resolve`, { json: { note: '   ', version: 5 } }));
   save('officer-detail', 'GET', '/api/officer/reports/:id', await officerA.get(`/officer/reports/${live.id}`));
-  save('public-list', 'GET', '/api/reports?q=&category=&status=&page=1&pageSize=20', await anon.get('/reports'));
+  save('public-list', 'GET', '/api/reports', await anon.get('/reports'));
+  save('public-list-blank-filters', 'GET', '/api/reports?q=&category=&status=&page=1&pageSize=20', await anon.get('/reports?q=&category=&status=&page=1&pageSize=20'), 'Blank filter values mean All (same body as public-list).');
   save('public-detail', 'GET', '/api/reports/:publicId', await anon.get(`/reports/${live.publicId}`));
   save('public-search-contact', 'GET', '/api/reports?q=98765%2043210', await anon.get('/reports?q=98765%2043210'));
   save('public-withdrawn-404', 'GET', '/api/reports/:publicId (withdrawn)', await anon.get(`/reports/${created.body.publicId}`));

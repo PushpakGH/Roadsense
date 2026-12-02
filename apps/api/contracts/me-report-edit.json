@@ -3,13 +3,13 @@
   "route": "/api/me/reports/:id (JSON or multipart; version required)",
   "status": 200,
   "body": {
-    "id": "6b0fedea4e52dc114125c814",
-    "publicId": "CF-M9ZAV3GE",
+    "id": "6b0ff246ce3c82aa54f3aec1",
+    "publicId": "CF-1MANA2G1",
     "category": "pothole",
     "description": "Deep pothole near the school gate, getting wider",
     "status": "submitted",
-    "createdAt": "2026-12-02T10:07:38.451Z",
-    "updatedAt": "2026-12-02T10:07:38.463Z",
+    "createdAt": "2026-12-02T10:26:14.608Z",
+    "updatedAt": "2026-12-02T10:26:14.621Z",
     "version": 2,
     "confirmationCount": 0,
     "location": {
@@ -23,7 +23,7 @@
     },
     "photos": {
       "original": {
-        "url": "/api/me/reports/6b0fedea4e52dc114125c814/photos/original",
+        "url": "/api/me/reports/6b0ff246ce3c82aa54f3aec1/photos/original",
         "publishable": true
       },
       "after": null
@@ -33,15 +33,15 @@
     },
     "timeline": [
       {
-        "eventId": "725706c2-eb0c-440b-a215-4e7314e392d6",
+        "eventId": "89cf6d5a-b9de-4f07-8f85-ae7e4bbc978d",
         "kind": "submitted",
         "status": "submitted",
-        "at": "2026-12-02T10:07:38.450Z"
+        "at": "2026-12-02T10:26:14.608Z"
       },
       {
-        "eventId": "fd278ee9-b066-4c9c-9dd9-73dd29fd57b8",
+        "eventId": "39a0381b-d54d-4d14-8e67-bb0532c077a4",
         "kind": "edited",
-        "at": "2026-12-02T10:07:38.463Z"
+        "at": "2026-12-02T10:26:14.620Z"
       }
     ],
     "allowedActions": [

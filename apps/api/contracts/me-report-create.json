@@ -3,13 +3,13 @@
   "route": "/api/me/reports (multipart: category, description, landmark?, area?, lat?, lng?, requestKey?, photoPublishable?, photo?)",
   "status": 201,
   "body": {
-    "id": "6b0fedea4e52dc114125c814",
-    "publicId": "CF-M9ZAV3GE",
+    "id": "6b0ff246ce3c82aa54f3aec1",
+    "publicId": "CF-1MANA2G1",
     "category": "pothole",
     "description": "Deep pothole near the school gate",
     "status": "submitted",
-    "createdAt": "2026-12-02T10:07:38.451Z",
-    "updatedAt": "2026-12-02T10:07:38.451Z",
+    "createdAt": "2026-12-02T10:26:14.608Z",
+    "updatedAt": "2026-12-02T10:26:14.608Z",
     "version": 1,
     "confirmationCount": 0,
     "location": {
@@ -23,7 +23,7 @@
     },
     "photos": {
       "original": {
-        "url": "/api/me/reports/6b0fedea4e52dc114125c814/photos/original",
+        "url": "/api/me/reports/6b0ff246ce3c82aa54f3aec1/photos/original",
         "publishable": true
       },
       "after": null
@@ -33,10 +33,10 @@
     },
     "timeline": [
       {
-        "eventId": "725706c2-eb0c-440b-a215-4e7314e392d6",
+        "eventId": "89cf6d5a-b9de-4f07-8f85-ae7e4bbc978d",
         "kind": "submitted",
         "status": "submitted",
-        "at": "2026-12-02T10:07:38.450Z"
+        "at": "2026-12-02T10:26:14.608Z"
       }
     ],
     "allowedActions": [

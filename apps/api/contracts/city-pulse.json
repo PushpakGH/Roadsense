@@ -15,7 +15,7 @@
     },
     "pins": [
       {
-        "publicId": "CF-052DM6EQ",
+        "publicId": "CF-FX276004",
         "category": "water_leak",
         "status": "resolved",
         "point": {
@@ -27,15 +27,15 @@
     "pinsTotal": 1,
     "gallery": [
       {
-        "publicId": "CF-052DM6EQ",
+        "publicId": "CF-FX276004",
         "category": "water_leak",
-        "resolvedAt": "2026-12-02T10:07:38.737Z",
+        "resolvedAt": "2026-12-02T10:26:14.888Z",
         "photos": {
-          "original": "/api/reports/CF-052DM6EQ/photos/original",
-          "after": "/api/reports/CF-052DM6EQ/photos/after"
+          "original": "/api/reports/CF-FX276004/photos/original",
+          "after": "/api/reports/CF-FX276004/photos/after"
         }
       }
     ],
-    "generatedAt": "2026-12-02T10:07:38.743Z"
+    "generatedAt": "2026-12-02T10:26:14.895Z"
   }
 }

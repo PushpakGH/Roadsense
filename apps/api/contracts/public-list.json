@@ -1,13 +1,13 @@
 {
   "method": "GET",
-  "route": "/api/reports?q=&category=&status=&page=1&pageSize=20",
+  "route": "/api/reports",
   "status": 200,
   "body": {
     "items": [
       {
-        "publicId": "CF-052DM6EQ",
+        "publicId": "CF-FX276004",
         "category": "water_leak",
-        "description": "Water leaking from the main pipe, call[contact removed]",
+        "description": "Water leaking from the main pipe, call [contact removed]",
         "status": "resolved",
         "location": {
           "label": "Ward 5 market",
@@ -17,16 +17,16 @@
             "lng": 72.878
           }
         },
-        "createdAt": "2026-12-02T10:07:38.713Z",
-        "updatedAt": "2026-12-02T10:07:38.737Z",
+        "createdAt": "2026-12-02T10:26:14.863Z",
+        "updatedAt": "2026-12-02T10:26:14.888Z",
         "confirmationCount": 1,
         "photos": {
-          "original": "/api/reports/CF-052DM6EQ/photos/original",
-          "after": "/api/reports/CF-052DM6EQ/photos/after"
+          "original": "/api/reports/CF-FX276004/photos/original",
+          "after": "/api/reports/CF-FX276004/photos/after"
         }
       },
       {
-        "publicId": "CF-ERKQSF2Q",
+        "publicId": "CF-MPYEGK2G",
         "category": "garbage",
         "description": "Garbage pile not collected for a week",
         "status": "submitted",
@@ -34,8 +34,8 @@
           "label": "Unknown location",
           "indicator": "unknown"
         },
-        "createdAt": "2026-12-02T10:07:38.458Z",
-        "updatedAt": "2026-12-02T10:07:38.458Z",
+        "createdAt": "2026-12-02T10:26:14.615Z",
+        "updatedAt": "2026-12-02T10:26:14.615Z",
         "confirmationCount": 0,
         "photos": {}
       }

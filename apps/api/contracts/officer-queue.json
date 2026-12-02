@@ -5,8 +5,8 @@
   "body": {
     "items": [
       {
-        "id": "6b0fedea4e52dc114125c844",
-        "publicId": "CF-052DM6EQ",
+        "id": "6b0ff246ce3c82aa54f3aef1",
+        "publicId": "CF-FX276004",
         "category": "water_leak",
         "description": "Water leaking from the main pipe, call 98765 43210",
         "status": "submitted",
@@ -14,8 +14,8 @@
           "label": "Ward 5 market",
           "indicator": "approximate"
         },
-        "createdAt": "2026-12-02T10:07:38.713Z",
-        "updatedAt": "2026-12-02T10:07:38.713Z",
+        "createdAt": "2026-12-02T10:26:14.863Z",
+        "updatedAt": "2026-12-02T10:26:14.863Z",
         "version": 1,
         "assignee": null,
         "confirmationCount": 0,
@@ -24,7 +24,7 @@
           "after": false
         },
         "triage": {
-          "dueAt": "2026-12-03T10:07:38.713Z",
+          "dueAt": "2026-12-03T10:26:14.863Z",
           "overdue": false,
           "priority": 40,
           "severity": 4,
@@ -33,8 +33,8 @@
         }
       },
       {
-        "id": "6b0fedea4e52dc114125c81b",
-        "publicId": "CF-ERKQSF2Q",
+        "id": "6b0ff246ce3c82aa54f3aec8",
+        "publicId": "CF-MPYEGK2G",
         "category": "garbage",
         "description": "Garbage pile not collected for a week",
         "status": "submitted",
@@ -42,8 +42,8 @@
           "label": "Unknown location",
           "indicator": "unknown"
         },
-        "createdAt": "2026-12-02T10:07:38.458Z",
-        "updatedAt": "2026-12-02T10:07:38.458Z",
+        "createdAt": "2026-12-02T10:26:14.615Z",
+        "updatedAt": "2026-12-02T10:26:14.615Z",
         "version": 1,
         "assignee": null,
         "confirmationCount": 0,
@@ -52,7 +52,7 @@
           "after": false
         },
         "triage": {
-          "dueAt": "2026-12-04T10:07:38.458Z",
+          "dueAt": "2026-12-04T10:26:14.615Z",
           "overdue": false,
           "priority": 20,
           "severity": 2,

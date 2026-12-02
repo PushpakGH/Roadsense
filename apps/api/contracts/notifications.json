@@ -5,38 +5,38 @@
   "body": {
     "items": [
       {
-        "eventId": "489ec471-3535-4e3f-8321-97eef8115778",
+        "eventId": "3046875b-0ada-46c6-8d7a-a85e9ffba11d",
         "kind": "resolved",
         "status": "resolved",
-        "at": "2026-12-02T10:07:38.737Z",
+        "at": "2026-12-02T10:26:14.888Z",
         "read": false,
         "report": {
-          "id": "6b0fedea4e52dc114125c844",
-          "publicId": "CF-052DM6EQ",
+          "id": "6b0ff246ce3c82aa54f3aef1",
+          "publicId": "CF-FX276004",
           "category": "water_leak"
         }
       },
       {
-        "eventId": "442f3a4b-15d5-42bd-b77a-23e62835b5c7",
+        "eventId": "647442db-d2e5-4c28-b400-6a8480b3ef11",
         "kind": "in_progress",
         "status": "in_progress",
-        "at": "2026-12-02T10:07:38.729Z",
+        "at": "2026-12-02T10:26:14.880Z",
         "read": false,
         "report": {
-          "id": "6b0fedea4e52dc114125c844",
-          "publicId": "CF-052DM6EQ",
+          "id": "6b0ff246ce3c82aa54f3aef1",
+          "publicId": "CF-FX276004",
           "category": "water_leak"
         }
       },
       {
-        "eventId": "a30677a6-79ee-4eef-a60f-326be1e7a69f",
+        "eventId": "c9993b18-8792-4dd6-83d7-459f12a798eb",
         "kind": "assigned",
         "status": "assigned",
-        "at": "2026-12-02T10:07:38.725Z",
+        "at": "2026-12-02T10:26:14.877Z",
         "read": false,
         "report": {
-          "id": "6b0fedea4e52dc114125c844",
-          "publicId": "CF-052DM6EQ",
+          "id": "6b0ff246ce3c82aa54f3aef1",
+          "publicId": "CF-FX276004",
           "category": "water_leak"
         }
       }

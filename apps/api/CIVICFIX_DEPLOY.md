@@ -206,3 +206,12 @@ The submitted deployment's file IDs matched local SHA-1 values for App.jsx, Repo
 After explicit user approval, inserted 80 synthetic reports into the empty Atlas reports collection, plus four inactive synthetic actor records. Data was generated in an isolated local MongoDB instance first. Description fields and public descriptions start with [Demo report], resolution notes with [Demo resolution]. Photo references were removed because Cloudinary account settings still fail verification. The target was checked for zero reports immediately before insertion. Existing application users were preserved.
 
 The submitted preview URL remains https://civicfix-14ssiuwmu-binary-owl4.vercel.app. Chrome verified three scrolling lanes, 60 mapped public reports and a detail page containing the demo label. There are 64 publicly eligible non-withdrawn samples. The source-only version comparison was accurate, while the data mismatch caused the visual difference between localhost and the live site. City Pulse pin DTOs currently omit descriptions and labels, causing generic captions in the globe cards in both environments. Further caption enrichment remains open.
+
+
+## Submission recovery fix
+
+Reproduced HTTP 201 for text-only reports and the generic INTERNAL error when a photo was attached. Cloudinary ping with authorized development credentials still returned cloud_name mismatch. stagePhoto now maps storage write failures to HTTP 503 MEDIA_UNAVAILABLE with a safe actionable message. The form preserves its draft and offers an explicit Submit without photo action. That action excludes only the newly selected photo and retains the idempotency key.
+
+All 28 media tests passed, including a storage-failure regression, and the frontend build passed. Deployed dpl_3CTW7VREn5f3YhWCWf6LXJVhzaYW and assigned the stable public alias https://civicfix-binary-owl4.vercel.app. Vercel rejected assigning the original generated deployment URL to a newer deployment, so the earlier submitted URL still points to its original immutable build.
+
+Chrome verified registration, failed photo upload with the new message, retained description, explicit retry without photo, successful detail navigation and exactly one created report. Correct matching Cloudinary account credentials are still required to enable uploads.

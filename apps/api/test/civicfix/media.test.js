@@ -399,6 +399,19 @@ test('photoUpload middleware: JSON request passes through untouched', async () =
   }
 });
 
+test('stagePhoto: storage failure returns a safe recoverable error', async () => {
+  const ctx = {
+    config: { media: { prefix: 'civicfix' } },
+    media: { async put() { throw new Error('provider credentials rejected'); } },
+    now: () => new Date()
+  };
+  await assert.rejects(
+    stagePhoto(ctx, { buffer: await makeJpeg({ width: 50, height: 50 }) }, { kind: 'original', publishable: false }),
+    err => err.status === 503 && err.code === 'MEDIA_UNAVAILABLE' &&
+      !err.message.includes('credentials')
+  );
+});
+
 test('stagePhoto: processes and stores photo correctly', async () => {
   const tempDir = await mkdtemp(path.join(os.tmpdir(), 'civicfix-stage-test-'));
   try {

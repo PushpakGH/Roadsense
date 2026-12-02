@@ -11,6 +11,7 @@ export function ReportForm({ existing }) {
     [photo, setPhoto] = useState(null),
     [preview, setPreview] = useState(""),
     [error, setError] = useState(""),
+    [errorCode, setErrorCode] = useState(""),
     [busy, setBusy] = useState(false),
     [gps, setGps] = useState("");
   async function locate() {
@@ -64,7 +65,9 @@ export function ReportForm({ existing }) {
   }
   async function submit(e) {
     e.preventDefault();
+    const withoutPhoto = e.nativeEvent.submitter?.name === "withoutPhoto";
     setError("");
+    setErrorCode("");
     setBusy(true);
     const form = new FormData(e.currentTarget);
     form.set("category", category);
@@ -81,7 +84,7 @@ export function ReportForm({ existing }) {
     }
     // Removing a pin on edit: the server only clears the whole location.
     if (existing && !point && existing.location?.point) form.set("clearLocation", "true");
-    if (photo) form.set("photo", photo);
+    if (photo && !withoutPhoto) form.set("photo", photo);
     if (existing) form.set("version", existing.version);
     else
       form.set(
@@ -100,6 +103,7 @@ export function ReportForm({ existing }) {
       location.href = "/my-reports/" + data.id;
     } catch (e) {
       setError(errorText(e));
+      setErrorCode(e.code || "");
     } finally {
       setBusy(false);
     }
@@ -239,6 +243,11 @@ export function ReportForm({ existing }) {
             <p role="alert" className="error">
               {error}
             </p>
+          )}
+          {errorCode === "MEDIA_UNAVAILABLE" && photo && (
+            <button type="submit" name="withoutPhoto" disabled={busy}>
+              {t("Submit without photo", "फोटो के बिना रिपोर्ट भेजें")}
+            </button>
           )}
           <button className="primary" disabled={busy}>
             {busy ? t("Saving…", "सहेज रहे हैं…") : t("Submit report", "रिपोर्ट भेजें")}{" "}

@@ -1,6 +1,6 @@
 // Photo upload middleware and utilities.
 import multer from 'multer';
-import { notFound } from '../errors.js';
+import { ApiError, notFound } from '../errors.js';
 import { LIMITS, PHOTO_KINDS } from '../constants.js';
 import { processImage } from './image.js';
 import { newPhotoKey } from './index.js';
@@ -46,7 +46,15 @@ export async function stagePhoto(ctx, file, { kind, publishable }) {
 
   const processed = await processImage(file.buffer);
   const key = newPhotoKey(ctx.config, kind);
-  await ctx.media.put(key, processed.buffer, processed.contentType);
+  try {
+    await ctx.media.put(key, processed.buffer, processed.contentType);
+  } catch {
+    throw new ApiError(
+      503,
+      'MEDIA_UNAVAILABLE',
+      'Photo storage is temporarily unavailable. You can submit without the new photo or try again later.'
+    );
+  }
 
   return {
     key,

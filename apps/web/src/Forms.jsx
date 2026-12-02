@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Camera, LocateFixed, ArrowLeft } from "lucide-react";
 import { announce } from "@ui-sdk/core";
-import { api, categories } from "./data";
+import { api, categories, errorText } from "./data";
 import { Heading, label, t } from "./ui";
 import CityMap from "./CityMap";
 import { Nearby } from "./Extras";
@@ -68,15 +68,19 @@ export function ReportForm({ existing }) {
     setBusy(true);
     const form = new FormData(e.currentTarget);
     form.set("category", category);
-    form.set(
-      "location",
-      JSON.stringify({
-        label: form.get("landmark") || "",
-        indicator: point ? "approximate" : "unknown",
-        point,
-      }),
-    );
+    // The category radios are UI-only; the strict API rejects unknown keys.
+    form.delete("categoryChoice");
+    // The API takes flat location fields: landmark plus lat/lng as a pair.
+    const landmark = (form.get("landmark") || "").trim();
     form.delete("landmark");
+    // On edit an explicit blank clears the landmark; an absent field would keep it.
+    if (existing || landmark) form.set("landmark", landmark);
+    if (point) {
+      form.set("lat", point.lat);
+      form.set("lng", point.lng);
+    }
+    // Removing a pin on edit: the server only clears the whole location.
+    if (existing && !point && existing.location?.point) form.set("clearLocation", "true");
     if (photo) form.set("photo", photo);
     if (existing) form.set("version", existing.version);
     else
@@ -95,7 +99,7 @@ export function ReportForm({ existing }) {
       sessionStorage.removeItem("civicfix.draftKey");
       location.href = "/my-reports/" + data.id;
     } catch (e) {
-      setError(e.message);
+      setError(errorText(e));
     } finally {
       setBusy(false);
     }
@@ -226,7 +230,7 @@ export function ReportForm({ existing }) {
             <input
               name="landmark"
               maxLength={200}
-              defaultValue={existing?.location?.label}
+              defaultValue={existing?.location?.landmark}
             />
           </label>
         </section>

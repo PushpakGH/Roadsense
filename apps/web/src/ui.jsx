@@ -7,7 +7,7 @@ import {
   ChevronRight,
   MapPin,
 } from "lucide-react";
-import { api, categories, statuses } from "./data";
+import { api, categories, errorText, statuses } from "./data";
 export const icons = {
   water_leak: Droplets,
   streetlight: Lightbulb,
@@ -53,7 +53,7 @@ export function useData(path, rev = 0, backgroundRefresh = false) {
       : { loading: true });
     api(path).then(
       (data) => active && set({ path, data }),
-      (e) => active && set({ error: e.message }),
+      (e) => active && set({ error: errorText(e) }),
     );
     return () => {
       active = false;

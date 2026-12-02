@@ -1,0 +1,8 @@
+{
+  "method": "POST",
+  "route": "/api/me/notifications/read {eventIds?: string[], all?: true}",
+  "status": 200,
+  "body": {
+    "unreadCount": 2
+  }
+}

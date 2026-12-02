@@ -1,0 +1,15 @@
+{
+  "method": "POST",
+  "route": "/api/auth/register",
+  "status": 400,
+  "body": {
+    "error": {
+      "code": "VALIDATION_FAILED",
+      "message": "Check the highlighted fields.",
+      "fields": {
+        "displayName": "TOO_SHORT",
+        "role": "NOT_ALLOWED"
+      }
+    }
+  }
+}

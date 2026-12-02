@@ -1,0 +1,11 @@
+{
+  "method": "POST",
+  "route": "/api/me/reports/:id/withdraw",
+  "status": 409,
+  "body": {
+    "error": {
+      "code": "INVALID_TRANSITION",
+      "message": "This report can no longer be changed in its current status."
+    }
+  }
+}

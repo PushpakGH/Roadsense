@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { ArrowUpRight, Menu, X, Radar, LogOut, ShieldCheck } from "lucide-react";
-import { api, demo } from "./data";
+import { api, demo, errorText } from "./data";
 import { Pulse, Directory } from "./Pulse";
 import Detail from "./Detail";
 import { ReportForm } from "./Forms";
@@ -22,7 +22,7 @@ export default function App() {
     document.documentElement.lang = lang;
     api("/auth/session")
       .then((d) => setUser(d.user))
-      .catch((e) => setError(e.message))
+      .catch((e) => setError(errorText(e)))
       .finally(() => setLoading(false));
   }, []);
   async function logout() {
@@ -30,7 +30,7 @@ export default function App() {
       await api("/auth/logout", "POST", {});
       location.href = "/";
     } catch (e) {
-      setError(e.message);
+      setError(errorText(e));
     }
   }
   let page;
@@ -155,7 +155,7 @@ export default function App() {
             {user ? (
               <button aria-label="Sign out" title="Sign out" onClick={logout}>
                 <LogOut size={17} />
-                <span className="accountName">{user.name?.split(" ")[0]}</span>
+                <span className="accountName">{user.displayName?.split(" ")[0]}</span>
               </button>
             ) : (
               <a className="signIn" href="/login">

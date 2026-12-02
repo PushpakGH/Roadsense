@@ -55,5 +55,5 @@ export async function localAccount(register, body) {
       throw new Error("The email or password is incorrect.");
     }
   }
-  return { id: record.id, name: record.name, role: "resident", publicDisplayName: record.publicDisplayName };
+  return { id: record.id, name: record.name, displayName: record.name, role: "resident", publicDisplayName: record.publicDisplayName };
 }

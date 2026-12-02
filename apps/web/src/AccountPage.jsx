@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Eye, EyeOff, ArrowRight } from "lucide-react";
-import { api, demo, officers, choosePersona } from "./data";
+import { api, demo, errorText, officers, choosePersona } from "./data";
 import { t } from "./ui";
 
 export default function AccountPage({ register }) {
@@ -16,9 +16,11 @@ export default function AccountPage({ register }) {
     const form = new FormData(event.currentTarget);
     const body = { email: form.get("email").trim(), password: form.get("password") };
     if (register) {
-      body.name = form.get("name").trim();
-      if (body.name.length < 2) { setError(t("Enter your name.", "अपना नाम दर्ज करें।")); return; }
-      if (demo) body.publishName = form.has("publishName");
+      const name = form.get("name").trim();
+      if (name.length < 2) { setError(t("Enter your name.", "अपना नाम दर्ज करें।")); return; }
+      // The local preview adapter keeps its own field names; the API takes displayName.
+      if (demo) Object.assign(body, { name, publishName: form.has("publishName") });
+      else body.displayName = name;
     }
     setError("");
     setBusy(true);
@@ -27,7 +29,7 @@ export default function AccountPage({ register }) {
       if (!["resident", "officer"].includes(user?.role)) throw new Error(t("Your session could not be opened.", "सत्र शुरू नहीं हो सका।"));
       location.assign(user.role === "officer" ? "/officer" : reporting ? "/my-reports/new" : "/my-reports");
     } catch (e) {
-      setError(e.message);
+      setError(errorText(e));
       setBusy(false);
     }
   }

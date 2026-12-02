@@ -1,0 +1,22 @@
+{
+  "method": "GET",
+  "route": "/api/me/reports/nearby?category=water_leak&lat=19.0761&lng=72.8778",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "publicId": "CF-FX276004",
+        "category": "water_leak",
+        "description": "Water leaking from the main pipe, call [contact removed]",
+        "status": "submitted",
+        "location": {
+          "label": "Ward 5 market",
+          "indicator": "approximate"
+        },
+        "createdAt": "2026-12-02T10:26:14.863Z",
+        "confirmationCount": 0,
+        "confirmedByMe": false
+      }
+    ]
+  }
+}

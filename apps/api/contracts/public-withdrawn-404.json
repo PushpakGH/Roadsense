@@ -1,0 +1,11 @@
+{
+  "method": "GET",
+  "route": "/api/reports/:publicId (withdrawn)",
+  "status": 404,
+  "body": {
+    "error": {
+      "code": "NOT_FOUND",
+      "message": "Not found."
+    }
+  }
+}

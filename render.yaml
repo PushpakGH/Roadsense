@@ -61,6 +61,39 @@ services:
         sync: false
       - fromGroup: roadsense-internal
 
+  - type: web
+    name: civicfix-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm --workspace apps/api run civicfix:start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "1"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: MEDIA_PROVIDER
+        value: cloudinary
+      - key: CIVICFIX_MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+
 envVarGroups:
   - name: roadsense-internal
     envVars:

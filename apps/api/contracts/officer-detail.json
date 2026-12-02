@@ -1,0 +1,128 @@
+{
+  "method": "GET",
+  "route": "/api/officer/reports/:id",
+  "status": 200,
+  "body": {
+    "id": "6b0ff246ce3c82aa54f3aef1",
+    "publicId": "CF-FX276004",
+    "category": "water_leak",
+    "description": "Water leaking from the main pipe, call 98765 43210",
+    "status": "resolved",
+    "createdAt": "2026-12-02T10:26:14.863Z",
+    "updatedAt": "2026-12-02T10:26:14.888Z",
+    "version": 5,
+    "location": {
+      "area": "Ward 5 market",
+      "indicator": "approximate",
+      "point": {
+        "lat": 19.07601,
+        "lng": 72.87774
+      },
+      "label": "Ward 5 market"
+    },
+    "reporter": {
+      "displayName": "Asha Resident",
+      "email": "asha@example.com",
+      "phone": "+91 90000 00000"
+    },
+    "assignee": {
+      "id": "6b0ff246ce3c82aa54f3aedf",
+      "displayName": "Officer A"
+    },
+    "confirmationCount": 1,
+    "photos": {
+      "original": {
+        "url": "/api/officer/reports/6b0ff246ce3c82aa54f3aef1/photos/original",
+        "publishable": true
+      },
+      "after": {
+        "url": "/api/officer/reports/6b0ff246ce3c82aa54f3aef1/photos/after",
+        "publishable": true
+      }
+    },
+    "publication": {
+      "eligible": true
+    },
+    "resolution": {
+      "note": "Pipe joint replaced and road surface restored.",
+      "publicNote": "Pipe joint replaced and road surface restored.",
+      "resolvedAt": "2026-12-02T10:26:14.888Z",
+      "resolver": {
+        "id": "6b0ff246ce3c82aa54f3aedf",
+        "displayName": "Officer A"
+      }
+    },
+    "timeline": [
+      {
+        "eventId": "bbc082c7-c9fa-412f-8365-e31702ba7b1d",
+        "kind": "submitted",
+        "status": "submitted",
+        "at": "2026-12-02T10:26:14.863Z",
+        "actor": {
+          "id": "6b0ff246ce3c82aa54f3aeb3",
+          "displayName": "Asha Resident",
+          "role": "resident"
+        }
+      },
+      {
+        "eventId": "c9993b18-8792-4dd6-83d7-459f12a798eb",
+        "kind": "assigned",
+        "status": "assigned",
+        "fromStatus": "submitted",
+        "at": "2026-12-02T10:26:14.877Z",
+        "actor": {
+          "id": "6b0ff246ce3c82aa54f3aedf",
+          "displayName": "Officer A",
+          "role": "officer"
+        }
+      },
+      {
+        "eventId": "647442db-d2e5-4c28-b400-6a8480b3ef11",
+        "kind": "in_progress",
+        "status": "in_progress",
+        "fromStatus": "assigned",
+        "at": "2026-12-02T10:26:14.880Z",
+        "actor": {
+          "id": "6b0ff246ce3c82aa54f3aedf",
+          "displayName": "Officer A",
+          "role": "officer"
+        }
+      },
+      {
+        "eventId": "b787d2e7-4111-40c7-b45b-87b0725da331",
+        "kind": "note",
+        "at": "2026-12-02T10:26:14.884Z",
+        "note": "Crew dispatched. Resident can call 98765 43210 for access.",
+        "publicNote": "Crew dispatched. Resident can call [contact removed] for access.",
+        "actor": {
+          "id": "6b0ff246ce3c82aa54f3aedf",
+          "displayName": "Officer A",
+          "role": "officer"
+        }
+      },
+      {
+        "eventId": "3046875b-0ada-46c6-8d7a-a85e9ffba11d",
+        "kind": "resolved",
+        "status": "resolved",
+        "fromStatus": "in_progress",
+        "at": "2026-12-02T10:26:14.888Z",
+        "actor": {
+          "id": "6b0ff246ce3c82aa54f3aedf",
+          "displayName": "Officer A",
+          "role": "officer"
+        }
+      }
+    ],
+    "triage": {
+      "dueAt": "2026-12-03T10:26:14.863Z",
+      "overdue": false,
+      "priority": null,
+      "severity": 4,
+      "targetHours": 24,
+      "policy": "demo"
+    },
+    "allowedActions": [
+      "note"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "method": "GET",
+  "route": "/api/me/reports",
+  "status": 401,
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "message": "Sign in required."
+    }
+  }
+}

@@ -1,13 +1,68 @@
-# Frontend checkpoint
+# Frontend checkpoint — 2026-12-02
 
-Owner: frontend developer/agent. Status: not started; responsibility selection authorises local role implementation per START_HERE.md.
+Branch: `feat/civicfix-frontend`.
 
-- Phase 1: pending.
-- Phase 2: pending.
-- Phase 3: pending.
-- Current commit / exact checks / actual viewport evidence: none for CivicFix product implementation.
-- Dependency changes requested from backend integrator: none yet.
-- Contract questions / backend blockers: none recorded yet.
-- Next: inspect existing UI, define representative wireframes/tokens, start Frontend 1 against contract fixtures, integrate actual auth/report APIs before claiming completion.
+## Current milestone — interactive report locations and account forms
 
-Update only this progress file; never mark backend complete on its behalf.
+- The globe loads its 3D scene when near the viewport and smoothly zooms towards India on pointer entry, keyboard focus or scrolling through the section. Reduced motion disables the transition. The recenter control resets the view.
+- Globe pins and Leaflet markers expose public display name, screened public description and approximate location on hover/focus; touch supports pin selection and map popups. Six additional city fixtures make geographically separated reports visible. Original fixture IDs are retained for existing tab sessions.
+- Removed the Indore/India heading, demo radar label and manual 3D activation text. The footer still identifies the local sample workspace.
+- `/register` and `/login` now show actual forms. Local development uses browser IndexedDB account records with salted PBKDF2 verifiers, email uniqueness, sign-out/sign-in, optional public-name consent and return to the report form. Production continues through the shared API client. The local officer role preview remains under a disclosure on login.
+- Local accounts are a development adapter. MongoDB-backed CivicFix registration, authentication, consent persistence and the optional `publicDisplayName` public DTO need backend integration. Display only that explicit public field, with Anonymous resident as the fallback. Screening is conservative and does not guarantee automatic anonymisation.
+- Latest production build and `git diff --check` passed. The globe bundle still raises the documented deferred chunk-size warning. Browser checks passed for globe hover/scroll zoom, 12 public pins, hover details on both maps, popup report links, registration, return to the report form, a newly submitted report tooltip, wrong-password rejection, sign-out/sign-in, duplicate-email rejection and the officer preview. Rendered 1440/768/390/320px views had no horizontal overflow. Browser page-error collection was empty. Phone account and report screenshots were visually inspected.
+
+## Earlier milestone — India report radar
+
+City Pulse opens with a dark India-centred globe, a saffron report action and the weekly totals above the street map and recent reports. The same dark controls and locally served Chivo type carry through the resident and officer screens. Hindi uses the device's Devanagari font. Desktop has two hero columns. At 700px they stack, and the phone header keeps language, sign-in and navigation available.
+
+**Data and behaviour.** The radar reads only bounded, approximate public pins from `GET /api/city-pulse`. It cycles through mapped reports every 5.5 seconds and links to the selected public record. Pause, next, reduced motion and keyboard rotation are supported. Missing coordinates exclude a record from the globe only. Weekly totals come from the aggregate response. Public data refreshes every 30 seconds while visible and on window focus. The development preview starts with six synthetic Indore reports and accepts additional tab-local submissions.
+
+**Rendering.** A 91 kB locally rendered globe and projected report pins load first. “Rotate in 3D” loads the Three.js scene on demand (about 536 kB gzipped). The scene adapts the hexagon, atmosphere, point and ring layers from the [Aceternity Globe registry](https://ui.aceternity.com/registry/globe.json). Both views use the same [Natural Earth 1:110m map geometry](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_admin_0_countries.geojson). The street map retains Leaflet and external OpenStreetMap tiles. A WebGL failure keeps the default globe, report controls and links usable.
+
+**Design tools.** TasteSkill 2.5.1 was installed in `apps/web`. Its software type selection supplied Chivo and its brand tool was run with the CivicFix dark/saffron palette. The shared Button follows the shadcn/ui Radix Slot composition. UI SDK core handles accessible announcements. The installed skill revision is in `apps/web/skills-lock.json`; a teammate can run `npx skills add Leonxlnx/taste-skill --skill design-taste-frontend -a codex --copy -y` from that directory. The design kit is development tooling and is excluded from the site bundle.
+
+**Run independently.** From `apps/web`, run `npm install --workspaces=false --package-lock=false`, then `npm run dev -- --port 5181 --strictPort`. The integrator should regenerate the root workspace lockfile from the merged frontend manifest. The local web install and build passed; production backend integration is still outstanding.
+
+**Verified in the browser.** Checked widths of 320, 390, 768 and 1440px for overflow, inspected screenshots and corrected the 320px header. Tested radar pause/next, WebGL rotation with the keyboard, reset, forced WebGL failure, reduced motion, Hindi on a phone, mobile navigation/search and both demo role landing pages. Created a new synthetic pothole report with a map pin, opened it from the radar and verified its public detail showed Submitted. The production build passes with a size warning for the deferred globe bundle.
+
+## Previous milestone — initial frontend
+
+## Implemented
+- New CivicFix public header, City Pulse, live weekly metric slots, Leaflet map and public report list/detail.
+- Separate resident and officer routes, account forms and role guards, create/edit/withdraw form, optional photo and corrected approximate pin, manual text/no location fallback.
+- Officer assignment, start, public notes and resolve controls with optional after photo. Resident/public timelines and resolution content.
+- Nearby suggestion/confirmation UI, resident notification popover and read action, keyboard-native before/after range comparison.
+- English/Hindi primary UI copy and language persistence. Some demo errors and navigation accessibility labels still need translation.
+- New DM Sans/Noto Sans Devanagari reading system, warm canvas/green palette, responsive columns/mobile navigation and visible focus.
+- UI SDK core beta.23 announce is actually imported for saved-report screen-reader feedback. Its React adapter requires a broader compatibility decision, so only framework-independent core is used.
+- TasteSkill documentation reviewed and app-screen principles used. Vendor draw/inspect tools were not installed/run. No claimed TasteSkill audit score.
+
+## Runtime
+Preview at http://127.0.0.1:5181/ during this session.
+Development defaults to explicitly labelled synthetic demo with tab-scoped sessionStorage. Choose resident or either officer from /login to inspect workflow. Do not enter real personal information in this fixture preview.
+Production defaults to real /api calls. Set VITE_CIVICFIX_DEMO=false for live local integration. Vite proxy target is CIVICFIX_API_ORIGIN or http://127.0.0.1:3000.
+The current backend checkout is RoadSense. Real CivicFix auth, media and protected APIs remain unverified.
+
+## Verification
+- npm run build passed after all additions.
+- git diff --check passed.
+- Actual Playwright browser journey passed: synthetic resident login, no-photo/text-only submission, officer login, assign, start, resolve, signed-in public detail shows resolution.
+- Desktop and phone screenshots visually inspected, including 768px tablet. 390px public page measured scroll width equal to viewport width.
+- Captures taken at 320/768/1440 and Hindi switch reached the Hindi City Pulse heading. Full translated-page and all-route accessibility checks are still pending.
+- New nearby, notification and comparison code builds, but full interaction checks and photo upload/denied GPS tests remain pending.
+- Browser artifacts are local ignored apps/web/artifacts/. Favicon 404 found during initial audit was fixed with an inline favicon.
+
+## Dependency request for backend integrator
+apps/web/package.json adds @ui-sdk/core exactly 0.1.0-beta.23. Install was scoped to web with --package-lock=false. Integrator should merge that manifest and regenerate root package-lock once, per ownership protocol.
+No framework migration was required for the new visual system.
+
+## Remaining phase work
+- Phase 1 real API integration, secure session/CSRF expiry handling and draft preservation through re-authentication.
+- Phase 2 real API payload checks, direct backend permission evidence, photo replacement/removal and complete conflict refresh UX.
+- Phase 3 officer analytics/charts, SLA/priority sorting, hotspots, complete gallery fixtures, demo privacy proof, complete language/error coverage, and admin/other optional extension contracts. Notifications/nearby response shapes are provisional until backend fixture examples arrive.
+- Vercel API rewrite needs the actual backend origin. Configure only when supplied, then verify cookies/uploads/SPA routing on a real preview.
+- No deployment or remote frontend push performed in this milestone.
+
+## Design and handoff
+Keep the public map/list composition, compact reporting form and separate officer detail actions. Each route owns its state. All mutations use api() in src/data.js. Demo transport is explicitly gated by environment. Backend authorisation remains server responsibility.
+Next: integrate against backend's canonical response fixtures and complete remaining phase-3 experience. Avoid editing shared contract or backend files to hide integration differences.

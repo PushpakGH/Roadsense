@@ -1,6 +1,6 @@
 # CivicFix: researched conversion plan
 
-Status: proposed for team review, 2026-12-02. Planning only; implementation is not approved or started.
+Status: research/design baseline, 2026-12-02. Updated execution instructions are in START_HERE.md and THREE_PHASES.md: three phases per role, MERN/JWT/Leaflet/Cloudinary/Vercel, role selection starts authorised local work. This plan records earlier proposals; newer role/stack instructions take precedence. Product code has not started.
 Start with this file, then CONTRACT.md and TEAM_HANDOFF.md. The two SOURCE documents preserve supplied proposals; they are evidence, not automatically accepted instructions. No interviews or local field research have been conducted.
 
 ## Outcome and product direction
@@ -53,9 +53,9 @@ Inference from evidence: the valuable hackathon proof is continuity and accounta
 
 ## System proposal
 
-Browser → same-origin Express API → dedicated CivicFix MongoDB database.
+Browser → Vercel React frontend → same-origin /api rewrite → separately hosted Express API → dedicated CivicFix MongoDB database.
 API → photo storage adapter (Cloudinary for approved kit path; local for local development).
-Serve the production React build from Express; Vite proxies `/api` in development. One app service; no Redis, sockets, workers or Python prerequisite for this scope.
+Vercel serves the production React build; Vite proxies `/api` in development. Keep an optional same-origin Express static build fallback where useful. The hosted API origin, cookie/proxy behaviour and upload path require live verification. No Redis, workers or Python prerequisite for core reporting.
 
 Create a CivicFix entry point and modules under `apps/api/src/civicfix/`; route them independently from RoadSense. The current root is the workspace: translate every attachment `other/...` path to its root equivalent. Use `civicfix_demo_*` only for disposable tests/seed and a separate media prefix. Keep RoadSense accounts, media and database untouched. CivicFix returns controlled 404s for retired survey endpoints; legacy implementations remain recoverable from Git.
 
@@ -103,17 +103,7 @@ Use TasteSkill's app inventory and app-specific audit guidance. Do not import ge
 
 ## Phased execution and two-person ownership
 
-| Stage | Person A: API/data/security/integration | Person B: UI/maps/accessibility | Exit gate |
-| --- | --- | --- | --- |
-| 0: align, 10% of time | Freeze auth/media decision, DTOs/errors, new DB config | Wireframes/tokens, route/layout map, typed fixture shapes | Same contract; approved first slice |
-| 1: identity + create, 25% | Resident auth, officer provision, report schema/create/own detail, media | Auth screens, resident create/detail, API client and recovery | Real resident creates and retrieves own report |
-| 2: resolve + publish, 25% | Conditional assignment/start/resolve, projection/media/search, basic metrics | Officer queue/detail, public list/detail, timeline and map | Full challenge demo plus negative permission tests |
-| 3: expanded target, 20% | Confirmations, notifications, aggregates/priority/hotspots | City Pulse/gallery/slider, notifications, bilingual UI, insights | Full conversion PRD feature checklist |
-| 4: integration/release, 20% protected | Isolated tests, seed/reset, privacy proof API checks, deployment config | Mobile/keyboard/language/demo walkthrough, screenshot fixes | All P0 evidence recorded, clean build and handoff |
-
-Percentages are planning allocations, not a confirmed deadline estimate. The inherited three-hour plan is high risk for two people and this expanded P0. If only three hours remain, agree to a narrower release or expect incomplete additions; never cut privacy/permissions/verification to label it complete.
-
-Person A owns `apps/api/**`, scripts/runtime, deployment and lockfile dependency changes. Person B owns `apps/web/**` and design tokens. Freeze CONTRACT.md together before branching; Person A integrates cross-cutting changes. No concurrent wholesale edits to root package-lock, shared contract or App.jsx by both people. Use small PRs into a CivicFix integration branch, not direct changes to stable RoadSense main. Integrate a real vertical slice after each stage; fixtures are not completion evidence.
+The current breakdown is [THREE_PHASES.md](THREE_PHASES.md): Phase 1 identity/resident reporting, Phase 2 officer/public resolution, Phase 3 expanded experience/extensions/release, with matching backend and frontend deliverables. [START_HERE.md](START_HERE.md) defines file ownership, dependency coordination, fork commands and responsibility-triggered execution. It supersedes the former five-stage schedule and review-only checkpoint. Checkpoints A/B above describe feature priority, not additional implementation phases.
 
 ## Acceptance and release evidence
 
@@ -124,10 +114,10 @@ Person A owns `apps/api/**`, scripts/runtime, deployment and lockfile dependency
 - Full target: confirmations idempotent under concurrency; alerts only for owner and one per event; read receipts isolated; weekly counts and averages reconcile with >one page of data; no fake zero for missing averages; before/after slider keyboard operable; both languages cover validation and statuses.
 - Demo fixtures: 80 synthetic reports across eight weeks, two residents/two officers, all states, missing locations, protected/publishable media and overdue work. Reset only a guarded local `civicfix_demo_*` DB/prefix; never RoadSense, hosted or normal user data. Credentials supplied locally and never committed.
 - Build and adapted API tests run against disposable MongoDB/media. Browser-check actual phone/tablet/desktop views and the production build. Phone camera/GPS needs secure context; localhost on the laptop is not a phone preview. Use an approved HTTPS preview for phone testing. Never equate a successful build with full verification.
-- Deployment after verification: one same-origin app container, Atlas, Cloudinary if required. Retire vision dependency from CivicFix health/Blueprint only; retain historical RoadSense setup in Git. Free tier suitability/credentials are not confirmed. Preview publishing and any paid resources require their applicable authorisation.
+- Deployment after verification: Vercel frontend, separately hosted Express API, Atlas and Cloudinary, per THREE_PHASES.md. Retire vision dependency from CivicFix health/Blueprint only; retain historical RoadSense setup in Git. Free tier suitability/credentials are not confirmed. Preview publishing and any paid resources require their applicable authorisation.
 
 ## Review requested and next action
 
 Accept/revise: (1) two-person ownership and Checkpoints A/B, (2) JWT/Cloudinary rule interpretation, (3) immediate safe-text publication with consented demo photos and one citywide officer pool, (4) expanded PRD timing, (5) reuse eligibility. UTC Monday week boundaries and SLA formula from the supplied PRD remain explicit demo defaults pending review; do not imply municipal SLA compliance.
 
-Next approved scope should be **Slice 1: CivicFix identity, isolated storage/database, resident submission and owner detail** after contract/wireframe review. This plan does not authorise converting the runtime, buying kits, creating cloud accounts or pushing default-branch changes.
+Current next action: select frontend or backend responsibility and start Phase 1 from START_HERE.md. The user now requests role-directed execution within three documented phases. Buying kits, creating accounts, deployment and default-branch pushes retain their separate authorisation requirements.

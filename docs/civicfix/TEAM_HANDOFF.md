@@ -1,5 +1,7 @@
 # CivicFix two-person handoff
 
+**Current entry point:** [START_HERE.md](START_HERE.md) and [THREE_PHASES.md](THREE_PHASES.md). They supersede the earlier review gates, five-stage breakdown, deployment topology and file ownership in this historical handoff. Say “I own frontend” or “I own backend” to start your authorised local role phases.
+
 This is the portable starting point for Cursor, Antigravity or another coding agent. No installed BinaryOwl skill is required to understand the workflow below. It summarises project-relevant guidance; it does not claim to package BinaryOwl's entire reference library.
 
 ## Baseline and status

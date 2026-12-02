@@ -1,6 +1,6 @@
 # Portable context map
 
-Second hackathon: the proposed CivicFix conversion is documented in [civicfix/PLAN.md](civicfix/PLAN.md), with a shared [contract](civicfix/CONTRACT.md) and [two-person handoff](civicfix/TEAM_HANDOFF.md). It is planning-only pending review; the runtime below remains RoadSense. Supplied drafts are archived alongside the plan.
+Second hackathon: the proposed CivicFix conversion is documented in [civicfix/PLAN.md](civicfix/PLAN.md), with a shared [contract](civicfix/CONTRACT.md) and [two-person handoff](civicfix/TEAM_HANDOFF.md). For current three-phase execution and role ownership start at [civicfix/START_HERE.md](civicfix/START_HERE.md); the runtime below remains RoadSense until implemented. Supplied drafts are archived alongside the plan.
 
 Use this index to resume RoadSense work in Cursor, Antigravity, or another coding agent. Read only the focused context needed, then check the working tree and current app before editing.
 

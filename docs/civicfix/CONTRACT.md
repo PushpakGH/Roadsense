@@ -1,6 +1,6 @@
 # CivicFix shared contract proposal
 
-Read PLAN.md first. Freeze this contract together before implementation. All paths are under `/api`. This is a proposal, not implemented API documentation.
+Read START_HERE.md and THREE_PHASES.md first, then PLAN.md for rationale. Use this shared contract for role implementation; coordinate changes rather than editing it independently. All paths are under `/api`. This is a target contract, not implemented API documentation. Current stack is MERN/JWT/Leaflet/Cloudinary with Vercel frontend and a separately hosted Express API. Frontend uses relative /api through local proxy/preview rewrite. Phase-3 extensions require an agreed contract addition before implementation; preserve existing enum/API compatibility.
 
 ## Shared wire format
 

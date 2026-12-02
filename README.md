@@ -1,5 +1,11 @@
 # RoadSense
 
+## Second hackathon: CivicFix
+
+For the CivicFix conversion, **start at [the teammate/agent entry point](docs/civicfix/START_HERE.md)** and [three phases for backend and frontend](docs/civicfix/THREE_PHASES.md). Say “I own frontend” or “I own backend” to your coding agent. Each role has file ownership, checks and its own progress file. Stack: MERN, JWT/RBAC, Leaflet maps, Cloudinary photos and Vercel frontend (separate Express backend host). Product implementation has not started.
+
+These instructions are published on the `docs/civicfix-plan` branch; a fork copying only `main` will miss them. See the entry point for exact fork/fetch commands. The existing RoadSense runtime instructions follow.
+
 RoadSense is a local road-inspection workspace for municipal operations teams. It turns road imagery or a short drive recording into reviewable pothole candidates with frame evidence and optional GPS context.
 
 ## Start on Windows

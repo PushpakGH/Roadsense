@@ -410,6 +410,45 @@ async function fields(form) {
     result.photos = { original: await fileData(form.get("photo")) };
   return result;
 }
+const codeText = {
+  REQUIRED: "is required",
+  TOO_SHORT: "is too short",
+  TOO_LONG: "is too long",
+  INVALID: "is not valid",
+  INVALID_CHOICE: "is not an allowed choice",
+  INVALID_EMAIL: "must be a valid email address",
+  TAKEN: "is already in use",
+  NOT_ALLOWED: "is not allowed",
+  INVALID_PHOTO: "must be a JPEG or PNG photo",
+  PHOTO_TOO_LARGE: "is larger than 5 MB",
+  PHOTO_TOO_MANY_PIXELS: "has too many pixels",
+  OUT_OF_RANGE: "is out of range",
+};
+const fieldNames = {
+  displayName: "Name",
+  email: "Email",
+  password: "Password",
+  phone: "Phone",
+  description: "Description",
+  category: "Category",
+  landmark: "Landmark",
+  area: "Area",
+  lat: "Location",
+  lng: "Location",
+  note: "Note",
+  photo: "Photo",
+  assigneeId: "Officer",
+  version: "Version",
+};
+// Turns an ApiError into display text, appending any stable field codes.
+export function errorText(error) {
+  const fields = Object.entries(error?.fields || {}).map(
+    ([name, code]) => (fieldNames[name] || name) + " " + (codeText[code] || code.toLowerCase()) + ".",
+  );
+  return [error?.message || "Request failed. Please retry.", ...fields].join(" ");
+}
+// Public photos are URL strings; owner and officer DTOs wrap them as {url, publishable}.
+export const photoUrl = (photo) => (typeof photo === "string" ? photo : photo?.url) || null;
 export async function api(path, method = "GET", body) {
   if (demo) return preview(path, method, body);
   const multipart = body instanceof FormData;
@@ -418,16 +457,18 @@ export async function api(path, method = "GET", body) {
     credentials: "same-origin",
     headers: {
       ...(!multipart && body ? { "Content-Type": "application/json" } : {}),
-      ...(csrf ? { "X-CSRF-Token": csrf } : {}),
+      ...(method !== "GET" && csrf ? { "X-CSRF-Token": csrf } : {}),
     },
     body: body ? (multipart ? body : JSON.stringify(body)) : undefined,
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok)
-    throw new Error(
-      data.error?.message ||
-        "Request failed (" + response.status + "). Please retry.",
+  if (!response.ok) {
+    throw Object.assign(
+      new Error(data.error?.message || "Request failed (" + response.status + "). Please retry."),
+      { status: response.status, code: data.error?.code, fields: data.error?.fields },
     );
-  if (data.csrfToken) csrf = data.csrfToken;
+  }
+  if (path === "/auth/logout") csrf = "";
+  else if ("csrfToken" in data) csrf = data.csrfToken || "";
   return data;
 }

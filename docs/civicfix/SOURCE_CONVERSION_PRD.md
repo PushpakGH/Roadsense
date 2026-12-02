@@ -1,8 +1,8 @@
 # CivicFix conversion PRD
 
-**Status** · Implementation draft for team review  
-**Target** · Convert the RoadSense app in [`other/`](other/) into CivicFix  
-**Baseline** · RoadSense `main` at `c8c7f7f`  
+**Status** · Implementation draft for team review
+**Target** · Convert the RoadSense app in [`other/`](other/) into CivicFix
+**Baseline** · RoadSense `main` at `c8c7f7f`
 **Product requirements** · [CivicFix source PRD](docs/civicfix-prd.md)
 
 ## 1. Outcome and release scope
@@ -75,7 +75,7 @@ Use a dedicated CivicFix MongoDB database and media directory or prefix. The loc
 
 ## 4. Workflow and permissions
 
-`Submitted → Assigned → In Progress → Resolved`  
+`Submitted → Assigned → In Progress → Resolved`
 `Submitted → Withdrawn`
 
 | Action | Actor | Preconditions and outcome |
@@ -211,4 +211,3 @@ The source PRD calls for team review when a P0 item or business rule changes. Th
 | FR-37–42 · Scope changes for the MVP | Promote nearby suggestions, confirmations, City Pulse map and Hindi/English navigation. Deliver the resident portion of FR-41 through in-app status notifications. City Pulse counters refresh while visible. |
 | Priority and geography defaults | Review the proposed category severity and SLA targets, 150 m nearby radius and 250 m hotspot cells using demo fixtures before treating them as operational settings. |
 | Source §3.2 · Photo classification | Pending stretch review, the existing model can suggest Pothole. The resident confirms or chooses a category before submitting. |
-

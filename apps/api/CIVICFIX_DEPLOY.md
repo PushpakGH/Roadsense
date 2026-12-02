@@ -2,6 +2,18 @@
 
 ## Deploy on Vercel
 
+### Single-project services deployment
+
+The repository-root vercel.json defines a proposed web service at apps/web and api service at apps/api. Import the repository root as one Vercel project. Public /api and /api/* requests route to api, preserving the /api prefix. All other paths route to web, with an index.html fallback for React routes. The existing separate-project option follows below.
+
+The browser calls the public /api routes. CivicFix's API talks directly to Atlas and Cloudinary. There are currently no internal service-to-service callers requiring a binding. The legacy RoadSense vision service is pending the user's explicit inclusion decision. Confirm service names, public exposure and bindings before deployment.
+
+Use the API variables listed below on the shared project and set VITE_CIVICFIX_DEMO=false. Set ALLOWED_ORIGINS to each exact HTTPS preview or production origin being tested. Keep credentials in Vercel's environment settings. The repository-root services setup works without CIVICFIX_API_ORIGIN. A separately deployed frontend can supply that variable for external API rewrites.
+
+Local verification on 2026-12-02 fetched and merged origin/main ec0c116. The web production build passed. Vercel dev --local --listen 5190 --yes detected api as Express and web as Vite, then failed while creating builder-cache symlinks on Windows with EPERM. Runtime routing through Vercel remains unverified. Vercel CLI whoami reported logged out. This checkout's API configuration lacks Atlas, JWT and Cloudinary credentials. No remote deployment was created.
+
+### Separate-project deployment
+
 Import the same GitHub repository twice, with `main` as the production branch for both projects.
 
 1. Import the API with root directory `apps/api`. Vercel uses the Express preset in [vercel.json](./vercel.json) and loads [app.js](./app.js). Set the API environment variables below before deploying. Verify `/api/health` on the API's production domain.

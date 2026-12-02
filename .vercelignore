@@ -1,0 +1,13 @@
+.git/
+**/node_modules/
+**/.venv/
+**/__pycache__/
+**/artifacts/
+**/storage/
+storage/
+**/.env
+**/.env.local
+**/.env.civicfix
+**/*.pt
+**/*.onnx
+**/*.log

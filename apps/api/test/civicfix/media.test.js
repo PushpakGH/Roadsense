@@ -496,3 +496,14 @@ test('sendPhoto: throws notFound if photo missing', async () => {
     assert.strictEqual(err.code, 'NOT_FOUND');
   }
 });
+
+test('createMediaStore wires real config shape into the Cloudinary adapter (no network)', async () => {
+  const { loadConfig } = await import('../../src/civicfix/config.js');
+  const { createMediaStore: create } = await import('../../src/civicfix/media/index.js');
+  const config = loadConfig({ NODE_ENV: 'test', MEDIA_PROVIDER: 'cloudinary', CLOUDINARY_URL: 'cloudinary://key123:secret456@democloud' });
+  const store = create(config);
+  assert.equal(store.provider, 'cloudinary');
+  const config2 = loadConfig({ NODE_ENV: 'test', MEDIA_PROVIDER: 'cloudinary', CLOUDINARY_CLOUD_NAME: 'democloud', CLOUDINARY_API_KEY: 'k', CLOUDINARY_API_SECRET: 's' });
+  assert.equal(create(config2).provider, 'cloudinary');
+  assert.throws(() => loadConfig({ NODE_ENV: 'test', MEDIA_PROVIDER: 'cloudinary' }), /requires CLOUDINARY/);
+});

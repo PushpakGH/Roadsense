@@ -23,7 +23,7 @@ export function register(api, ctx) {
     res.status(replayed ? 200 : 201).json(dto(report));
   }));
 
-  // PHASE3: GET /me/reports/nearby must be registered here, before /me/reports/:id.
+  // GET /me/reports/nearby is registered by engagement/routes.js, which app.js loads BEFORE this module.
 
   api.get('/me/reports/:id', resident, asyncRoute(async (req, res) => {
     res.json(dto(await getOwnReport(ctx, req.auth.user, req.params.id)));

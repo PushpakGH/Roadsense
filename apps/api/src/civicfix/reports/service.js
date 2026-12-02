@@ -32,12 +32,12 @@ export function historyEvent(ctx, actor, kind, extra = {}) {
   return { eventId: randomUUID(), kind, actorId: toObjectId(actor.id), actorRole: actor.role, at: ctx.now(), ...extra };
 }
 
-async function reporterOf(ctx, reporterId) {
+export async function reporterOf(ctx, reporterId) {
   return ctx.models.User.findById(reporterId).select('email phone displayName').lean();
 }
 
 /** Explain why a conditional write matched nothing: 404 for missing/foreign, 409 otherwise. */
-async function explainMiss(ctx, filter, expected) {
+export async function explainMiss(ctx, filter, expected) {
   const current = await ctx.models.Report.findOne(filter).select('status version').lean();
   if (!current) throw notFound();
   if (expected.status && !expected.status.includes(current.status)) throw conflict('This report can no longer be changed in its current status.', 'INVALID_TRANSITION');

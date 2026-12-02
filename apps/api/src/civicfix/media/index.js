@@ -18,7 +18,7 @@ export function createMediaStore(config) {
     return createLocalStore(config.media.dir);
   }
   if (config.media.provider === 'cloudinary') {
-    return createCloudinaryStore(config);
+    return createCloudinaryStore(config.media);
   }
   throw new Error(`Unknown media provider: ${config.media.provider}`);
 }

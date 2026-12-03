@@ -13,7 +13,12 @@
     "build": "npm --workspace apps/web run build",
     "civicfix:api": "npm --workspace apps/api run civicfix:dev",
     "civicfix:test": "npm --workspace apps/api run civicfix:test",
-    "civicfix:preview": "node scripts/civicfix-preview.mjs"
+    "civicfix:preview": "node scripts/civicfix-preview.mjs",
+    "civicfix:backup": "node apps/api/scripts/civicfix-backup.mjs",
+    "civicfix:health": "node scripts/civicfix-health.mjs",
+    "civicfix:load-check": "node scripts/civicfix-load-check.mjs",
+    "civicfix:browser": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/open-civicfix-brave.ps1",
+    "civicfix:bundle-check": "node scripts/civicfix-bundle-budget.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

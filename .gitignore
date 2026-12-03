@@ -27,3 +27,7 @@ apps/api/.env.civicfix
 .vercel
 .env.local
 .playwright-cli/
+# Encrypted operator archives and recovered private media never enter Git.
+*.civicfix.enc
+storage/backups/
+storage/civicfix-recovery-media/

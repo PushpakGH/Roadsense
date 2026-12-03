@@ -6,6 +6,7 @@ import { z } from 'zod';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const LOOPBACK = ['127.0.0.1', 'localhost', '::1'];
 const bool = z.enum(['true', 'false']).transform(v => v === 'true');
+const optionalEnv = valueSchema => z.preprocess(value => value === '' ? undefined : value, valueSchema.optional());
 
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -32,9 +33,9 @@ const schema = z.object({
   CIVICFIX_REGISTER_LIMIT_PER_HOUR: z.coerce.number().int().min(1).default(10),
   SERVE_WEB_DIST: bool.default(false),
   MAIL_PROVIDER: z.enum(['disabled', 'resend']).default('disabled'),
-  RESEND_API_KEY: z.string().min(10).optional(),
-  MAIL_FROM: z.string().email().optional(),
-  APP_PUBLIC_URL: z.string().url().optional()
+  RESEND_API_KEY: optionalEnv(z.string().min(10)),
+  MAIL_FROM: optionalEnv(z.string().email()),
+  APP_PUBLIC_URL: optionalEnv(z.string().url())
 });
 
 // Build a validated, frozen config. Throws with a readable message (never echoes secret values).

@@ -27,3 +27,6 @@ jobs:
         run: npm --workspace apps/api run civicfix:test
       - name: Production frontend build
         run: npm run build
+
+      - name: Frontend download budgets
+        run: npm run civicfix:bundle-check

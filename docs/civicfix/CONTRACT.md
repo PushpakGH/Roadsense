@@ -80,3 +80,20 @@ Coordinated frontend/backend update under the user's full-project hardening requ
 - Authentication throttles use MongoDB `auth_rate_limits`, HMAC identifiers scoped per route/IP/email/window and a TTL index. They survive cold starts and multiple instances; expired windows stop counting immediately. Registration counts attempts; login counts failures. HTTP 429 includes `Retry-After`.
 - API responses include a server-generated `X-Request-ID`. Unexpected-error logs exclude exception messages/stacks/input; field-error codes remain stable after Zod 4 migration.
 - Supported deployment runtime: Node.js 24 LTS. Connection pools are bounded; startup adds declared indexes without dropping independently managed ones. No destructive migration or hosted data reset is required.
+
+
+## Account security extension
+
+`/account` is protected for resident and officer; `/forgot-password`, `/reset-password`, `/verify-email` are public recovery pages. Header account disclosure links to settings and sign-out; mobile notifications retain accessible names and counts.
+
+| API | Contract |
+| --- | --- |
+| GET `/auth/capabilities` | Public `{passwordRecovery:boolean,emailVerification:boolean}`; true only with configured mail transport. No provider secrets. |
+| POST `/auth/password` | Auth/CSRF; strict `{currentPassword,newPassword}` (new 8–128 chars). Wrong current password 403 CURRENT_PASSWORD_INCORRECT without signing out. Atomic credential replacement/increment; revoke older sessions/recovery links; issue fresh current session. |
+| POST `/auth/logout-all` | Auth/CSRF; increment credential version, revoke sessions/recovery, clear current cookie; 204. |
+| POST `/auth/password/forgot` | Normalised email, shared IP/email throttles; disabled mail 503 MAIL_UNAVAILABLE for all accounts. With mail: uniform 202 body/response floor for known/unknown/inactive/delivery failure; raw token only in delivery adapter. |
+| POST `/auth/password/reset` | Strict `{token,newPassword}`; random 32-byte token, SHA-256 stored, expires after 20 min. Same-document atomic token consumption and password replacement; one winner under concurrency. Revokes all sessions; 204, requires new sign-in. Expired/replayed/inactive/invalid token 400 LINK_INVALID. |
+| POST `/auth/email/request` | Auth/CSRF; bounded per-user requests; real mail adapter; 202 or explicit 503 on transport failure. |
+| POST `/auth/email/verify` | Token only, IP throttled, single use/24-hour expiry/active account; atomic mark verified, 204. |
+
+Session user adds `emailVerified:boolean`. JWT adds `sv` (credential version); absent `sv` remains compatible with existing version-0 accounts. Server compares it on every request, so an old-password login already in flight cannot create a surviving session after password replacement. Tokens are delivered in URL fragments, removed from browser address on entry and never persisted in Redux/query/localStorage or logged. Public users remain anonymous; email verification is optional in the multi-city pilot, not a claimed identity check. Resend is optional (`MAIL_PROVIDER`, `RESEND_API_KEY`, `MAIL_FROM`, trusted `APP_PUBLIC_URL`); no keys/sender have been invented and live delivery remains disabled until configured.

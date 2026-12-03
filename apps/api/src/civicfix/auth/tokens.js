@@ -24,6 +24,7 @@ export async function issueSession(ctx, user, res) {
   const claims = {
     sub: String(user._id),
     role: user.role,
+    sv: user.authVersion || 0,
     jti
   };
   const token = jwt.sign(claims, config.jwt.secret, {

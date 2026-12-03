@@ -5,6 +5,7 @@ import cors from 'cors';
 import express from 'express';
 import { ApiError, errorHandler } from './errors.js';
 import { connectModels } from './models.js';
+import { createMailer } from './auth/mail.js';
 
 /**
  * @param {object} config  from loadConfig()
@@ -15,7 +16,7 @@ export async function createApp(config, deps = {}) {
   const { createMediaStore } = await import('./media/index.js');
   const media = deps.media || createMediaStore(config);
   const now = deps.now || (() => new Date());
-  const ctx = { config, models, media, now };
+  const ctx = { config, models, media, now, mail: deps.mail || createMailer(config.mail), recoveryWait: deps.recoveryWait };
 
   const app = express();
   app.disable('x-powered-by');
@@ -49,6 +50,7 @@ export async function createApp(config, deps = {}) {
   // engagement (GET /me/reports/nearby) must precede reports/me-routes (GET /me/reports/:id).
   const modules = await Promise.all([
     import('./auth/routes.js'),
+    import('./auth/account-routes.js'),
     import('./engagement/routes.js'),
     import('./reports/me-routes.js'),
     import('./officer/routes.js'),

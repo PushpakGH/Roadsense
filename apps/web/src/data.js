@@ -11,6 +11,8 @@ export const demo =
 let csrf = "";
 const codeText = {
   REQUIRED: "is required",
+  INCORRECT: "is incorrect",
+  SAME_PASSWORD: "must differ from your current password",
   TOO_SHORT: "is too short",
   TOO_LONG: "is too long",
   INVALID: "is not valid",
@@ -117,7 +119,7 @@ export async function api(path, method = "GET", body, options = {}) {
       },
     );
   }
-  if (path === "/auth/logout") csrf = "";
+  if (["/auth/logout","/auth/logout-all","/auth/password/reset"].includes(path)) csrf = "";
   else if ("csrfToken" in data) csrf = data.csrfToken || "";
   if (method !== "GET" || path === "/auth/session")
     notify({ path, data, status: response.status });

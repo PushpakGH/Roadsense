@@ -45,14 +45,14 @@ subscribeApi(({ path, data, status }) => {
     void clearAccountCache();
     return;
   }
-  if (path === "/auth/logout") {
+  if (["/auth/logout","/auth/logout-all","/auth/password/reset"].includes(path)) {
     void queryClient.cancelQueries({ queryKey: sessionKey });
     identity = null;
     void clearAccountCache();
     queryClient.setQueryData(sessionKey, { user: null, csrfToken: null });
     return;
   }
-  if (["/auth/login", "/auth/register"].includes(path)) {
+  if (["/auth/login", "/auth/register", "/auth/password"].includes(path)) {
     void queryClient.cancelQueries({ queryKey: sessionKey });
     identity = data.user?.id || null;
     void clearAccountCache();
@@ -65,6 +65,7 @@ subscribeApi(({ path, data, status }) => {
     identity = next;
     return;
   }
+  if (path === "/auth/email/verify") void queryClient.invalidateQueries({queryKey:sessionKey});
   // Metadata changes also affect public projections, lists, counts and officer triage.
   // Only mounted queries refetch; inactive entries are marked stale until revisited.
   void queryClient.invalidateQueries(

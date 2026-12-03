@@ -28,7 +28,7 @@ export function authenticate(ctx) {
         const session = typeof claims.jti === 'string' ? await models.Session.findOne({ jti: claims.jti }).lean() : null;
         if (session && !session.revokedAt && session.expiresAt > now() && String(session.userId) === String(claims.sub)) {
           const user = await models.User.findById(session.userId).lean();
-          if (user && user.active) {
+          if (user && user.active && Number.isInteger(claims.sv ?? 0) && (claims.sv ?? 0) === (user.authVersion || 0)) {
             // Valid session: load role from DB, not token
             req.auth = {
               user: {

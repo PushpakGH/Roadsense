@@ -30,7 +30,11 @@ const schema = z.object({
   CIVICFIX_DEMO_MODE: bool.default(false),
   CIVICFIX_LOGIN_FAILURE_LIMIT: z.coerce.number().int().min(1).default(8),
   CIVICFIX_REGISTER_LIMIT_PER_HOUR: z.coerce.number().int().min(1).default(10),
-  SERVE_WEB_DIST: bool.default(false)
+  SERVE_WEB_DIST: bool.default(false),
+  MAIL_PROVIDER: z.enum(['disabled', 'resend']).default('disabled'),
+  RESEND_API_KEY: z.string().min(10).optional(),
+  MAIL_FROM: z.string().email().optional(),
+  APP_PUBLIC_URL: z.string().url().optional()
 });
 
 // Build a validated, frozen config. Throws with a readable message (never echoes secret values).
@@ -65,6 +69,12 @@ export function loadConfig(env = process.env) {
     throw new Error('MEDIA_PROVIDER=cloudinary requires CLOUDINARY_URL or CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET. Refusing to fall back to local storage silently.');
   }
 
+  if (c.MAIL_PROVIDER === 'resend') {
+    if (!c.RESEND_API_KEY || !c.MAIL_FROM || !c.APP_PUBLIC_URL) throw new Error('Email delivery requires RESEND_API_KEY, MAIL_FROM and APP_PUBLIC_URL.');
+    const publicUrl = new URL(c.APP_PUBLIC_URL);
+    if ((production && publicUrl.protocol !== 'https:') || publicUrl.username || publicUrl.password || publicUrl.search || publicUrl.hash || publicUrl.pathname !== '/' || !allowedOrigins.includes(publicUrl.origin)) throw new Error('APP_PUBLIC_URL must be an allowed app origin (HTTPS in production).');
+  }
+
   // Development without JWT_SECRET gets an ephemeral secret: sessions end on restart. Never used in production.
   const jwtSecret = c.JWT_SECRET || randomBytes(48).toString('base64url');
 
@@ -87,6 +97,7 @@ export function loadConfig(env = process.env) {
       cloudinary: Object.freeze(cloudinary)
     }),
     rateLimits: Object.freeze({ loginFailures: c.CIVICFIX_LOGIN_FAILURE_LIMIT, registerPerHour: c.CIVICFIX_REGISTER_LIMIT_PER_HOUR }),
+    mail: Object.freeze({ provider: c.MAIL_PROVIDER, apiKey: c.RESEND_API_KEY, from: c.MAIL_FROM, publicUrl: c.APP_PUBLIC_URL }),
     demoMode: c.CIVICFIX_DEMO_MODE,
     serveWebDist: c.SERVE_WEB_DIST
   });

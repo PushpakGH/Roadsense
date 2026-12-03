@@ -215,3 +215,16 @@ test("a session read started before login cannot overwrite the new account", asy
     globalThis.fetch = original;
   }
 });
+
+test('password renewal and all-device logout replace CSRF and purge private cached data', async()=>{
+ const original=globalThis.fetch;let sent;
+ try{
+  queryClient.setQueryData(dataKey('/me/reports','member'),{items:[{private:true}]});
+  globalThis.fetch=async(_url,options)=>{sent=options;return Response.json({user:{id:'member',role:'resident'},csrfToken:'renewed-fixture'});};
+  await api('/auth/password','POST',{currentPassword:'fixture-old',newPassword:'fixture-new'});
+  assert.equal(queryClient.getQueryData(dataKey('/me/reports','member')),undefined);assert.equal(queryClient.getQueryData(sessionKey).user.id,'member');
+  globalThis.fetch=async(_url,options)=>{sent=options;return new Response(null,{status:204});};
+  await api('/auth/logout-all','POST',{});assert.equal(sent.headers['X-CSRF-Token'],'renewed-fixture');assert.equal(queryClient.getQueryData(sessionKey).user,null);
+  await api('/auth/email/verify','POST',{token:'synthetic'});assert.equal(sent.headers['X-CSRF-Token'],undefined);
+ }finally{globalThis.fetch=original;queryClient.clear();}
+});

@@ -5,6 +5,24 @@ import { LIMITS } from '../constants.js';
 import { issueSession, clearSessionCookie, csrfFor, revokeSession } from './tokens.js';
 import { createRateLimiter } from './rate-limit.js';
 
+// Helper: build SessionResponse
+export function sessionResponse(user, csrfToken, expiresAt) {
+  const response = {
+    user: user ? {
+      id: String(user._id),
+      email: user.email,
+      displayName: user.displayName,
+      role: user.role,
+      phone: user.phone,
+      emailVerified: Boolean(user.emailVerifiedAt)
+    } : null
+  };
+  if (csrfToken !== undefined) response.csrfToken = csrfToken;
+  if (expiresAt !== undefined) response.expiresAt = expiresAt;
+  return response;
+}
+
+
 export async function register(api, ctx) {
   const { config, models, now } = ctx;
 
@@ -42,22 +60,6 @@ export async function register(api, ctx) {
       .transform(e => e.toLowerCase().trim()),
     password: z.string().min(1).max(LIMITS.passwordMax)
   });
-
-  // Helper: build SessionResponse
-  function sessionResponse(user, csrfToken, expiresAt) {
-    const response = {
-      user: user ? {
-        id: String(user._id),
-        email: user.email,
-        displayName: user.displayName,
-        role: user.role,
-        phone: user.phone
-      } : null
-    };
-    if (csrfToken !== undefined) response.csrfToken = csrfToken;
-    if (expiresAt !== undefined) response.expiresAt = expiresAt;
-    return response;
-  }
 
   // POST /auth/register
   api.post('/auth/register', asyncRoute(async (req, res) => {

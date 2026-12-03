@@ -101,9 +101,16 @@ const userSchema = new Schema({
   displayName: { type: String, required: true, trim: true },
   phone: { type: String, default: null },
   passwordHash: { type: String, required: true },
+  authVersion: { type: Number, default: 0 },
+  emailVerifiedAt: { type: Date, default: null },
+  recovery: { digest: String, expiresAt: Date, credentialVersion: Number },
+  verification: { digest: String, expiresAt: Date },
   role: { type: String, enum: ROLES, required: true },
   active: { type: Boolean, default: true }
 }, { timestamps: true });
+
+userSchema.index({ 'recovery.digest': 1 }, { sparse: true });
+userSchema.index({ 'verification.digest': 1 }, { sparse: true });
 
 const sessionSchema = new Schema({
   jti: { type: String, required: true, unique: true }, // JWT id; revocation is checked on every request

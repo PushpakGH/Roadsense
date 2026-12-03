@@ -61,6 +61,7 @@ export default function AccountPage({ register }) {
       {error && <p className="error" role="alert">{error}</p>}
       <button className="primary" disabled={busy}>{busy ? t("Please wait…", "प्रतीक्षा करें…") : title} <ArrowRight size={16}/></button>
     </form>
+    {!register && !demo && <p><Link href="/forgot-password">{t("Forgot password?","पासवर्ड भूल गए?")}</Link></p>}
     <p>{register ? t("Already have an account?", "पहले से खाता है?") : t("New to CivicFix?", "CivicFix पर नए हैं?")}{" "}
       <Link href={(register ? "/login" : "/register") + next}>{register ? t("Sign in", "प्रवेश करें") : t("Create an account", "खाता बनाएँ")}</Link></p>
     {!register && demo && <details><summary>{t("Officer workspace preview", "अधिकारी कार्यस्थल पूर्वावलोकन")}</summary>

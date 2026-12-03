@@ -20,6 +20,8 @@ const Detail = lazy(() => import("./Detail.jsx"));
 const ReportForm = lazy(() =>
   import("./Forms.jsx").then((m) => ({ default: m.ReportForm })),
 );
+const Settings = lazy(() => import("./SecuritySettings.jsx"));
+const Recovery = lazy(() => import("./RecoveryPages.jsx"));
 const Insights = lazy(() => import("./OfficerInsights.jsx"));
 function NotFound() {
   useLocale();
@@ -62,6 +64,10 @@ const routes = [
   route("/reports/$id", detail("public")),
   route("/login", () => <Account register={false} />),
   route("/register", () => <Account register />),
+  route("/account", () => <Settings />),
+  route("/forgot-password", () => <Recovery mode="forgot" />),
+  route("/reset-password", () => <Recovery mode="reset" />),
+  route("/verify-email", () => <Recovery mode="verify" />),
   route("/my-reports", () => <Directory scope="mine" />),
   route("/my-reports/new", () => <ReportForm />),
   route("/my-reports/$id", detail("mine")),

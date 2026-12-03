@@ -124,3 +124,8 @@ Fixed measured first-load composition jump, false empty reports, guest-control f
 ## Brave alignment checkpoint
 
 User requires Brave, a visible/maximized task window, and preservation of the normal window after responsive checks. This is recorded in AGENTS.md. Replaced inconsistent footer/header/main frames with one pageFrame and safe-area gutters; reserved scrollbar space prevents route-to-route horizontal shifts. Narrow header spacing and grid intrinsic widths were corrected. Real Brave executable verified (navigator.brave), native viewport 1313x657: audited 41 route/role/width combinations across public list/detail/auth, resident list/new/detail and officer queue/detail/insights. Header/main/footer left/right frames match within 1 px and no document overflow. Window returned to maximized. The native globe's desktop overview/focus/return was also inspected; phone/palette/failure checks follow final integration.
+
+
+## Account milestone — 2026-12-03
+
+Protected /account for both roles; forgot/reset/verify pages, compact native account disclosure and notification bell. Brave real API journey passed current-password rejection, password replacement, reload, all-device logout/new-password sign-in and disabled/missing-link states. Phone/tablet/native views 320/390/768/1313 pass without overflow; signed-in header stays one row. Frontend tests: 11 pass; production build pass.

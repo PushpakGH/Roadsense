@@ -100,3 +100,8 @@ Update only this progress file; never mark frontend complete on its behalf.
 ## Integrated hardening checkpoint — 2026-12-03
 
 Coordinator change authorised by the user's full-project audit request: patched dependencies, migrated stable field codes to Zod 4, bounded/trimmed auth input and handled concurrent registration conflicts; Mongo-backed HMAC/TTL rate limits replace per-process maps; database cold starts no longer sync/drop indexes, pools are bounded and failed connections close; safe logs and request IDs added. Photo ceiling now 4 MiB for Vercel. City Pulse pins expose only screened 240-character excerpts and labels. Node 24 LTS pinned. Hosted smoke testing caught Zod 4 defaults skipping boolean transforms; defaults now use boolean outputs and four production/default tests prevent a recurrence. Full API regression: 239 pass on Node 24; final lifecycle checks: 5 pass. See TESTING_REVIEW.md and CONTRACT.md for evidence and remaining operational gates. No hosted reset or credential rotation.
+
+
+## Account milestone — 2026-12-03
+
+Account security: credential-version revocation, current-password change, all-device logout, one-time expiring recovery/verification, optional real Resend transport and honest disabled capability. Nine new security tests plus full regression: 248 pass on Node 24. Public token delivery is never simulated as live mail.

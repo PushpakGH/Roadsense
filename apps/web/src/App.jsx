@@ -4,7 +4,6 @@ import {
   Menu,
   X,
   Radar,
-  LogOut,
   ShieldCheck,
 } from "lucide-react";
 import { Outlet, useRouterState } from "@tanstack/react-router";
@@ -16,6 +15,7 @@ import { setLanguage, setMenuOpen } from "./state/store.js";
 import { Link, navigate } from "./navigation.jsx";
 import { Notifications } from "./Extras.jsx";
 import ThemeSelect from "./ThemeSelect.jsx";
+import AccountMenu from "./AccountMenu.jsx";
 export default function App() {
   const session = useSession(),
     user = session.data?.user;
@@ -30,7 +30,7 @@ export default function App() {
   const parts = path.split("/").filter(Boolean),
     isOfficer = parts[0] === "officer",
     isMine = parts[0] === "my-reports",
-    protectedPage = isOfficer || isMine;
+    protectedPage = isOfficer || isMine || parts[0] === "account";
   useEffect(() => {
     dispatch(setMenuOpen(false));
   }, [path, dispatch]);
@@ -41,6 +41,10 @@ export default function App() {
     const title = isOfficer
       ? (path === "/officer/insights" ? t("Service overview", "सेवा की स्थिति") : t("Officer desk", "अधिकारी कक्ष"))
       : isMine ? t("My reports", "मेरी रिपोर्ट")
+      : path === "/account" ? t("Account settings", "खाते की सेटिंग")
+      : path === "/forgot-password" ? t("Recover account", "खाता पुनः प्राप्त करें")
+      : path === "/reset-password" ? t("Reset password", "पासवर्ड रीसेट करें")
+      : path === "/verify-email" ? t("Verify email", "ईमेल सत्यापित करें")
       : path === "/login" ? t("Sign in", "प्रवेश करें")
       : path === "/register" ? t("Create account", "खाता बनाएँ")
       : parts[0] === "reports" ? t("Public reports", "सार्वजनिक रिपोर्ट")
@@ -158,7 +162,7 @@ export default function App() {
             {session.isPending && <span className="sessionPlaceholder" aria-label="Checking session" role="status"/>}
             {user && (
               <Link
-                className={protectedPage ? "active" : ""}
+                className={(isOfficer||isMine) ? "active" : ""}
                 href={user.role === "officer" ? "/officer" : "/my-reports"}
               >
                 {user.role === "officer"
@@ -179,12 +183,7 @@ export default function App() {
               {lang === "en" ? "हिन्दी" : "English"}
             </button>
             {session.isPending ? <span className="sessionPlaceholder" aria-hidden="true"/> : user ? (
-              <button aria-label="Sign out" title="Sign out" onClick={logout}>
-                <LogOut size={17} />
-                <span className="accountName">
-                  {user.displayName?.split(" ")[0]}
-                </span>
-              </button>
+              <AccountMenu user={user} onLogout={logout} busy={logoutMutation.isPending}/>
             ) : (
               <Link className="signIn" href="/login">
                 {t("Sign in", "प्रवेश करें")} <ArrowUpRight size={15} />

@@ -11,7 +11,7 @@ import { hashPassword } from '../../src/auth.js';
 
 export const ORIGIN = 'http://127.0.0.1:5173';
 
-export async function startTestApi({ env = {}, now } = {}) {
+export async function startTestApi({ env = {}, now, mail, recoveryWait } = {}) {
   const mongo = await MongoMemoryServer.create();
   const mediaDir = await mkdtemp(path.join(os.tmpdir(), 'civicfix-media-'));
   const uri = mongo.getUri('civicfix_test');
@@ -28,7 +28,7 @@ export async function startTestApi({ env = {}, now } = {}) {
     ...env
   });
   const models = await connectModels(uri);
-  const app = await createApp(config, { models, ...(now ? { now } : {}) });
+  const app = await createApp(config, { models, ...(now ? { now } : {}), ...(mail ? { mail } : {}), ...(recoveryWait ? { recoveryWait } : {}) });
   const server = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   const baseUrl = `http://127.0.0.1:${server.address().port}/api`;
   return {

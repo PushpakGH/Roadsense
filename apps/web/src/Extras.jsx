@@ -1,6 +1,7 @@
+import {Bell} from "lucide-react";
 import {useApiMutation,useLocale} from "./state/hooks.js";
 import {Link,navigate} from "./navigation.jsx";
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef, useId } from "react";
 import { api, errorText } from "./data.js";
 import { useData, Notice, label, date, t } from "./ui.jsx";
 
@@ -58,6 +59,8 @@ export function Nearby({ category, point }) {
 export function Notifications({ officer = false }) {
   const mutation=useApiMutation();
   const [open, setOpen] = useState(false);
+  const anchor=useRef(null),panelId=useId();
+  useEffect(()=>{const close=e=>{if(!anchor.current?.contains(e.target))setOpen(false);};document.addEventListener('pointerdown',close);return()=>document.removeEventListener('pointerdown',close);},[]);
   const prefix = officer ? '/officer' : '/me';
   const state = useData(prefix + "/notifications",{refetchInterval:30000});
   async function read(item) {
@@ -69,12 +72,12 @@ export function Notifications({ officer = false }) {
     }
   }
   return (
-    <div>
-      <button aria-expanded={open} onClick={() => setOpen(!open)}>
-        {t("Updates", "अपडेट")} {state.data?.unreadCount || ""}
+    <div ref={anchor} onKeyDown={event=>{if(event.key==='Escape'){setOpen(false);anchor.current.querySelector('button').focus();}}}>
+      <button className="notificationToggle" aria-label={t("Updates","अपडेट")+" "+(state.data?.unreadCount||0)} title={t("Updates","अपडेट")} aria-controls={panelId} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Bell size={18} aria-hidden="true"/>{state.data?.unreadCount>0&&<span className="notificationCount" aria-hidden="true">{state.data.unreadCount>99?'99+':state.data.unreadCount}</span>}
       </button>
       {open && (
-        <section className="notificationPanel">
+        <section className="notificationPanel" id={panelId}>
           <h2>{t("Your updates", "आपके अपडेट")}</h2>
           <Notice state={state} />
           {state.data?.items?.length === 0 && (

@@ -7,7 +7,7 @@ export const ROLES = Object.freeze(['resident', 'officer']);
 export const PHOTO_KINDS = Object.freeze(['original', 'after']);
 
 // History event kinds. Status events carry fromStatus/toStatus; note/edit events do not change status.
-export const EVENT_KINDS = Object.freeze(['submitted', 'edited', 'assigned', 'in_progress', 'resolved', 'withdrawn', 'note', 'reopened']);
+export const EVENT_KINDS = Object.freeze(['submitted', 'edited', 'assigned', 'in_progress', 'resolved', 'withdrawn', 'note', 'reopened', 'publication']);
 // Events that are public in the safe timeline (edited is owner/officer only).
 export const PUBLIC_EVENT_KINDS = Object.freeze(['submitted', 'assigned', 'in_progress', 'resolved', 'note', 'reopened']);
 // Events that produce resident (owner) notifications.

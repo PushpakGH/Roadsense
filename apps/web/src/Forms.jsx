@@ -1,4 +1,5 @@
-import {useApiMutation,useLocale} from "./state/hooks.js";
+import {queryClient,acceptReportResponse} from "./state/queries.js";
+import {useApiMutation,useLocale,useSession} from "./state/hooks.js";
 import {Link,navigate} from "./navigation.jsx";
 import React, { useState,useEffect } from "react";
 import { Camera, LocateFixed, ArrowLeft } from "lucide-react";
@@ -7,9 +8,9 @@ import { api, categories, errorText, PHOTO_MAX_BYTES } from "./data.js";
 import { Heading, label, t } from "./ui.jsx";
 import CityMap from "./CityMap.jsx";
 import { Nearby } from "./Extras.jsx";
-export function ReportForm({ existing }) {
+export function ReportForm({ existing, onSaved }) {
   useLocale();
-  const mutation=useApiMutation();
+  const mutation=useApiMutation(),session=useSession();
   const [category, setCategory] = useState(existing?.category || "pothole"),
     [point, setPoint] = useState(existing?.location?.point || null),
     [photo, setPhoto] = useState(null),
@@ -71,6 +72,7 @@ export function ReportForm({ existing }) {
   async function submit(e) {
     e.preventDefault();
     if(busy)return;
+    const submittedUserId=session.data?.user?.id;
     const withoutPhoto = e.nativeEvent.submitter?.name === "withoutPhoto";
     setError("");
     setErrorCode("");
@@ -100,9 +102,11 @@ export function ReportForm({ existing }) {
     sessionStorage.setItem("civicfix.draftKey", form.get("requestKey") || "");
     try {
       const data = await mutation.mutateAsync({path:"/me/reports"+(existing?"/"+existing.id:""),method:existing?"PATCH":"POST",body:form});
+      if(!acceptReportResponse(queryClient,submittedUserId,data))return;
       announce(t("Report saved", "रिपोर्ट सहेजी गई"));
       sessionStorage.removeItem("civicfix.draftKey");
-      await navigate("/my-reports/" + data.id);
+      if(existing&&onSaved)onSaved();
+      else await navigate("/my-reports/" + data.id);
     } catch (e) {
       setError(errorText(e));
       setErrorCode(e.code || "");
@@ -150,9 +154,8 @@ export function ReportForm({ existing }) {
               ))}
             </div>
           </fieldset>
-          <label>
-            {t("Describe the issue", "समस्या का विवरण")}
-            <textarea
+          <label htmlFor="report-description">{t("Describe the issue", "समस्या का विवरण")}</label>
+            <textarea id="report-description"
               name="description"
               rows={4}
               defaultValue={existing?.description}
@@ -164,7 +167,6 @@ export function ReportForm({ existing }) {
                 "क्या हुआ? टीम को क्या देखना चाहिए?",
               )}
             />
-          </label>
           <p className="quiet">
             {t(
               "Descriptions may be public. Keep phone numbers and personal details out of your report.",

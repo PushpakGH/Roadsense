@@ -1,4 +1,4 @@
-# CivicFix shared contract proposal
+# CivicFix shared contract
 
 ## Integrated extension — 2026-12-03
 
@@ -10,7 +10,7 @@ The testing-recommendation review adds the following compatible behavior. The st
 - Officer `GET /officer/notifications` and `POST /officer/notifications/read` use the resident alert envelope and receipt rules, but only include `reopened` events addressed to that officer's ID in the committed event. Other officers cannot read/acknowledge those events. Resident alerts remain assigned/in-progress/resolved.
 - Owner report lists accept `q` and `category` as well as existing pagination/status, retaining ownership in every query. Ward and invalid-disposition changes remain deferred as described in TESTING_REVIEW.md.
 
-Read START_HERE.md and THREE_PHASES.md first, then PLAN.md for rationale. Use this shared contract for role implementation; coordinate changes rather than editing it independently. All paths are under `/api`. This is a target contract, not implemented API documentation. Current stack is MERN/JWT/Leaflet/Cloudinary with Vercel frontend and a separately hosted Express API. Frontend uses relative /api through local proxy/preview rewrite. Phase-3 extensions require an agreed contract addition before implementation; preserve existing enum/API compatibility.
+Read START_HERE.md and THREE_PHASES.md first, then PLAN.md for rationale. Use this shared contract for role implementation; coordinate changes rather than editing it independently. All paths are under `/api`. Current implementation details and evidence are in INTERFACES.md and TESTING_REVIEW.md; deferred extensions remain labelled. The stack is MERN/JWT/Leaflet/Cloudinary with Vite web and Express API services in one Vercel Preview project. Frontend uses relative /api through local proxy/preview rewrite. Phase-3 extensions require an agreed contract addition before implementation; preserve existing enum/API compatibility.
 
 ## Shared wire format
 
@@ -97,3 +97,12 @@ Coordinated frontend/backend update under the user's full-project hardening requ
 | POST `/auth/email/verify` | Token only, IP throttled, single use/24-hour expiry/active account; atomic mark verified, 204. |
 
 Session user adds `emailVerified:boolean`. JWT adds `sv` (credential version); absent `sv` remains compatible with existing version-0 accounts. Server compares it on every request, so an old-password login already in flight cannot create a surviving session after password replacement. Tokens are delivered in URL fragments, removed from browser address on entry and never persisted in Redux/query/localStorage or logged. Public users remain anonymous; email verification is optional in the multi-city pilot, not a claimed identity check. Resend is optional (`MAIL_PROVIDER`, `RESEND_API_KEY`, `MAIL_FROM`, trusted `APP_PUBLIC_URL`); no keys/sender have been invented and live delivery remains disabled until configured.
+
+
+## Publication-review extension
+
+`POST /officer/reports/:id/publication` accepts strict `{version,hidden:boolean,reason:string}` (trimmed 10–2000 chars), with auth/CSRF and the assignee/unassigned-Submitted note guard. It atomically commits moderation, screened projection, version and a private `publication` history event. Concurrent/stale 409 VERSION_CONFLICT; unauthorised officer/resident 403; missing/foreign ID 404. Owner edits preserve a hold. Withdrawn reports cannot be restored through moderation. Repair lifecycle/status remains unchanged.
+
+Officer detail adds `moderation:{hidden,reason,at}` and a `publication` allowed action; canonical review reason/audit never enters public or owner timelines. Owner publication adds withheldReason `officer_review` and a clear UI notice. Visibility filters and public photo checks use the same eligibility gate across list/detail/search/pins/gallery/metrics/nearby. Restoring recomputes screening; it is not a repair confirmation.
+
+The offline backup/restore CLI and health/load probes add no web endpoints or administrative role. See OPERATIONS.md for encrypted local archives, empty local recovery targets, limits, custody/quiescence and remaining operator responsibilities. User decision: remain a multi-city community pilot; do not invent municipality/ward routing.

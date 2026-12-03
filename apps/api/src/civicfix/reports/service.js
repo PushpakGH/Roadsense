@@ -135,7 +135,7 @@ export async function editOwnReport(ctx, user, id, data, file) {
   else if (data.removePhoto) original = undefined;
   else if (original && data.photoPublishable !== undefined) original = { ...original, publishable: data.photoPublishable };
 
-  const base = { category: data.category ?? current.category, description: data.description ?? current.description, location, status: 'submitted' };
+  const base = { category: data.category ?? current.category, description: data.description ?? current.description, location, status: 'submitted', moderation: current.moderation };
   const reporter = await reporterOf(ctx, current.reporterId);
   const set = {
     category: base.category,

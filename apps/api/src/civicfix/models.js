@@ -84,6 +84,7 @@ const reportSchema = new Schema({
     searchText: String,
     withheldReason: String
   },
+  moderation: { hidden: { type: Boolean, default: false }, reason: String, at: Date, actorId: ObjectId },
   demoFixture: { type: Boolean, default: false }
 }, { timestamps: true });
 

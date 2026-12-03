@@ -1,9 +1,11 @@
+import {z} from 'zod';
 // Officer report routes. Assigned work queue, notes, and resolution.
 import { requireRole } from '../auth/middleware.js';
 import { asyncRoute, notFound, parseOr400 } from '../errors.js';
 import { photoUpload, sendPhoto } from '../media/photos.js';
 import { PHOTO_KINDS } from '../constants.js';
 import {
+  moderatePublication,
   listActiveOfficers,
   listOfficerReports,
   getOfficerReport,
@@ -78,6 +80,12 @@ export async function register(api, ctx) {
     const report = await resolveReport(ctx, req.auth.user, req.params.id, data, req.file);
     const dto = await officerDetailDTO(ctx, report, req.auth.user);
     res.json(dto);
+  }));
+
+  api.post('/officer/reports/:id/publication', officer, asyncRoute(async(req,res) => {
+    const body = parseOr400(z.object({version:z.number().int().positive(),hidden:z.boolean(),reason:z.string().trim().min(10).max(2000)}).strict(),req.body || {});
+    const report = await moderatePublication(ctx,req.auth.user,req.params.id,body);
+    res.json(await officerDetailDTO(ctx,report,req.auth.user));
   }));
 
   // GET /officer/reports/:id/photos/:kind — serve photo (original or after)

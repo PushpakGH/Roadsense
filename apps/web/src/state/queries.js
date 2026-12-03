@@ -18,6 +18,12 @@ export const queryClient = new QueryClient({
     mutations: { retry: false, gcTime: 0 },
   },
 });
+// Never let a late mutation response repopulate another account's private cache.
+export function acceptReportResponse(client,userId,report){
+  if(!userId||client.getQueryData(sessionKey)?.user?.id!==userId||!report?.id)return false;
+  client.setQueryData(dataKey('/me/reports/'+report.id,userId),report);
+  return true;
+}
 export function requestOptions(path, userId) {
   return {
     queryKey: dataKey(path, userId),

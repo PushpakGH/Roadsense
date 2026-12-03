@@ -3,6 +3,7 @@
 import { badRequest, conflict, forbidden, notFound } from '../errors.js';
 import { discardPhoto, stagePhoto } from '../media/photos.js';
 import { screenText } from '../reports/screening.js';
+import { buildPublicProjection } from '../reports/projection.js';
 import { toObjectId, historyEvent, reporterOf } from '../reports/service.js';
 import { OPEN_STATUSES } from '../constants.js';
 import { triageFor, priorityExpression } from '../triage.js';
@@ -335,7 +336,7 @@ export async function officerDetailDTO(ctx, report, officer) {
   
   // Note rule: unassigned submitted (any officer), or assignee, and not withdrawn
   const canNote = (report.status === 'submitted' && !report.assigneeId) || (report.assigneeId?.equals(toObjectId(officer.id)) && report.status !== 'withdrawn');
-  if (canNote) allowedActions.push('note');
+  if (canNote) allowedActions.push('note', 'publication');
   
   if (report.status === 'in_progress' && report.assigneeId?.equals(toObjectId(officer.id))) allowedActions.push('resolve');
 
@@ -369,6 +370,7 @@ export async function officerDetailDTO(ctx, report, officer) {
       eligible: report.public?.eligible || false,
       ...(report.public?.withheldReason ? { withheldReason: report.public.withheldReason } : {})
     },
+    moderation: { hidden: Boolean(report.moderation?.hidden), reason: report.moderation?.reason || null, at: report.moderation?.at || null },
     resolution: report.resolution ? {
       note: report.resolution.note,
       publicNote: report.resolution.publicNote,
@@ -395,4 +397,18 @@ export async function officerDetailDTO(ctx, report, officer) {
   }
 
   return dto;
+}
+
+
+export async function moderatePublication(ctx, officer, id, {version,hidden,reason}) {
+  const current = await getOfficerReport(ctx,officer,id);
+  const mine = current.assigneeId && String(current.assigneeId) === officer.id;
+  if (current.status === 'withdrawn' || (!mine && !(current.status === 'submitted' && !current.assigneeId))) throw forbidden('Only the assigned officer can review this publication.');
+  if (current.version !== version) throw conflict(undefined,'VERSION_CONFLICT');
+  const moderation = {hidden,reason,at:ctx.now(),actorId:toObjectId(officer.id)};
+  const reporter = await reporterOf(ctx,current.reporterId);
+  const projection = buildPublicProjection({...current,moderation},reporter || {});
+  const updated = await ctx.models.Report.findOneAndUpdate({_id:current._id,version,status:current.status,assigneeId:current.assigneeId || null},{$set:{moderation,public:projection},$inc:{version:1},$push:{history:historyEvent(ctx,officer,'publication',{note:(hidden?'Withheld: ':'Review cleared: ')+reason})}},{new:true,lean:true});
+  if (!updated) throw conflict(undefined,'VERSION_CONFLICT');
+  return updated;
 }

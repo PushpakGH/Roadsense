@@ -22,6 +22,9 @@ export let lang = store.getState().preferences.language;
 store.subscribe(()=>{lang=store.getState().preferences.language;});
 export const t = (en, hi) => (lang === "hi" ? hi : en);
 const names = {
+  publication: "सार्वजनिक दृश्यता बदली",
+  edited: "रिपोर्ट बदली",
+  note: "अपडेट",
   submitted: "दर्ज",
   assigned: "आवंटित",
   in_progress: "कार्य जारी",
@@ -33,7 +36,7 @@ const names = {
   pothole: "गड्ढा",
 };
 export const label = (k) =>
-  lang === "hi" ? names[k] || k : categories[k] || statuses[k] || k;
+  lang === "hi" ? names[k] || k : categories[k] || statuses[k] || ({publication:"Publication changed",edited:"Report edited",note:"Update"})[k] || k;
 export const date = (v) =>
   v
     ? new Date(v).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", {

@@ -57,7 +57,7 @@ export default function Detail({ id, scope, user }) {
     }
   }
   if (!r) return <Notice state={state} />;
-  if (edit) return <ReportForm existing={r} />;
+  if (edit) return <ReportForm existing={r} onSaved={()=>setEdit(false)} />;
   return (
     <>
       <Link
@@ -79,6 +79,7 @@ export default function Detail({ id, scope, user }) {
       <p className="quiet">
         {r.publicId} · {date(r.createdAt)}
       </p>
+      {scope==='mine'&&r.publication?.withheldReason==='officer_review'&&<p className="publicationNotice" role="status">{t('This report is temporarily hidden from public view for officer review. Your report and progress remain available here.','यह रिपोर्ट अधिकारी की समीक्षा के लिए सार्वजनिक दृश्य से अस्थायी रूप से छिपी है। रिपोर्ट और प्रगति यहाँ उपलब्ध हैं।')}</p>}
       <div className="detailGrid">
         <section>
           <h2>{t("The report", "रिपोर्ट")}</h2>
@@ -179,6 +180,12 @@ export default function Detail({ id, scope, user }) {
           {scope === 'mine' && r.status === 'resolved' && <ReopenReport report={r} busy={busy} enabled={can('reopen')} onSubmit={reason=>act('reopen',{reason})}/>}
           {scope === "officer" && (
             <div className="actionStack">
+              {can('publication')&&<form className="publicationReview" onSubmit={e=>{e.preventDefault();act('publication',{hidden:!r.moderation?.hidden,reason:new FormData(e.currentTarget).get('reason')});}}>
+                <h3>{t('Public visibility','सार्वजनिक दृश्यता')}</h3><p className="quiet">{r.moderation?.hidden?t('Withheld for review. The repair workflow remains active.','समीक्षा के लिए छिपी है। कार्य प्रवाह सक्रिय है।'):t('Withhold sensitive or disputed content while you review it. This does not mark the issue resolved.','समीक्षा के दौरान संवेदनशील या विवादित सामग्री छिपाएँ। इससे समस्या हल चिह्नित नहीं होगी।')}</p>
+                {r.moderation?.reason&&<p className="quiet">{t('Previous officer-only reason: ','पूर्व केवल-अधिकारी कारण: ')}{r.moderation.reason}</p>}
+                <label>{t('Officer-only review reason','केवल अधिकारी के लिए समीक्षा कारण')}<textarea name="reason" minLength={10} maxLength={2000} required rows={3}/></label>
+                <button disabled={busy}>{r.moderation?.hidden?t('Restore screened publication','जाँची गई सार्वजनिक दृश्यता बहाल करें'):t('Withhold from public view','सार्वजनिक दृश्य से छिपाएँ')}</button>
+              </form>}
               {can("assign") && (
                 <form
                   onSubmit={(e) => {

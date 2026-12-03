@@ -11,6 +11,7 @@ import { normalizeSearch } from "../src/search.js";
 import { api } from "../src/data.js";
 import {
   requestOptions,
+  acceptReportResponse,
   dataKey,
   clearAccountCache,
   queryClient,
@@ -227,4 +228,15 @@ test('password renewal and all-device logout replace CSRF and purge private cach
   await api('/auth/logout-all','POST',{});assert.equal(sent.headers['X-CSRF-Token'],'renewed-fixture');assert.equal(queryClient.getQueryData(sessionKey).user,null);
   await api('/auth/email/verify','POST',{token:'synthetic'});assert.equal(sent.headers['X-CSRF-Token'],undefined);
  }finally{globalThis.fetch=original;queryClient.clear();}
+});
+
+
+test('late report save cannot leak into a new account and a current save updates its detail immediately',()=>{
+ const client=new QueryClient();
+ client.setQueryData(sessionKey,{user:{id:'new-user'}});
+ assert.equal(acceptReportResponse(client,'old-user',{id:'report',description:'private-old'}),false);
+ assert.equal(client.getQueryCache().findAll({queryKey:['data']}).length,0);
+ assert.equal(acceptReportResponse(client,'new-user',{id:'report',description:'saved'}),true);
+ assert.equal(client.getQueryData(dataKey('/me/reports/report','new-user')).description,'saved');
+ client.clear();
 });

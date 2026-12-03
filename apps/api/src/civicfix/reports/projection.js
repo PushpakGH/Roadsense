@@ -19,7 +19,8 @@ export function buildPublicProjection(reportLike, reporter = {}) {
   const { text: screenedDesc } = screenText(reportLike.description || '', { reporter });
   // Withdrawn reports are never public; resolved reports stay public (the public record of the fix).
   const withdrawn = reportLike.status === 'withdrawn';
-  const eligible = !withdrawn && Boolean(screenedDesc && screenedDesc.trim());
+  const held = Boolean(reportLike.moderation?.hidden);
+  const eligible = !withdrawn && !held && Boolean(screenedDesc && screenedDesc.trim());
   
   // Build location label
   const { landmark, area, point } = reportLike.location || {};
@@ -32,6 +33,7 @@ export function buildPublicProjection(reportLike, reporter = {}) {
   // Determine if we can publish description
   let withheldReason = null;
   if (withdrawn) withheldReason = 'withdrawn';
+  else if (held) withheldReason = 'officer_review';
   else if (!eligible) withheldReason = 'unsafe_text';
 
   // Approximate point (rounded for public safety)
@@ -231,7 +233,7 @@ export function toOwnerDTO(report, { now } = {}) {
   }
 
   // Timeline: all event kinds including 'edited' and 'withdrawn'
-  dto.timeline = (history || []).map(evt => ({
+  dto.timeline = (history || []).filter(evt => evt.kind !== 'publication').map(evt => ({
     eventId: evt.eventId,
     kind: evt.kind,
     ...(evt.toStatus ? { status: evt.toStatus } : {}),

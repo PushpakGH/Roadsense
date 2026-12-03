@@ -23,6 +23,8 @@ Thumbs.db
 
 # CivicFix local media and env
 storage/civicfix-media/
+# Test/demo media is generated; keep it on disk, outside version control.
+apps/storage/
 apps/api/.env.civicfix
 .vercel
 .env.local

@@ -7,3 +7,7 @@ For CivicFix requests or a teammate saying “I own frontend” / “I own backe
 Read `docs/START_HERE.md`, `docs/CONTEXT_INDEX.md`, `docs/ai/STATE.md`, `docs/ai/HANDOFF.md`, `docs/ai/TASKS.md`, and `docs/CONTRACTS.md` before substantial changes. Inspect current code and `git status`, preserve existing work, then continue the next useful task. Update the portable context files after meaningful changes. Never put secrets in documentation.
 
 RoadSense is an evidence-backed road inspection workspace. Keep claims honest: an observation is one frame detection; confidence is not severity; only call detections potholes when the selected model actually has that class; never imply model evaluation without labeled data. Keep unauthenticated demos bound to localhost. Do not commit `.env`, uploaded media, database files, model weights, or runtime outputs.
+
+## Browser verification preference
+
+Use the installed **Brave** browser for CivicFix visual/interaction checks. Do not use Chrome Guest or rely on a minimized browser window. Launch a separate Brave task profile, show/maximize it, first inspect its real viewport, then check representative phone/tablet/desktop widths and restore the normal window. Verify shared left/right content edges and overflow on every distinct route, including both roles and Hindi. This preference comes from the user's 2026-12-03 correction; preserve their existing browser windows/profile.

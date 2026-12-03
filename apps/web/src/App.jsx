@@ -122,7 +122,7 @@ export default function App() {
         Skip to content
       </Link>
       <header>
-        <div className="headerInner">
+        <div className="headerInner pageFrame">
           <Link className="brand" href="/">
             <span>
               <Radar size={23} />
@@ -193,7 +193,7 @@ export default function App() {
           </div>
         </div>
       </header>
-      <main id="main">
+      <main id="main" className="pageFrame">
         {error && (
           <p role="alert" className="error">
             {error}
@@ -207,7 +207,7 @@ export default function App() {
           {page}
         </Suspense>
       </main>
-      <footer>
+      <footer className="pageFrame">
         <Link className="brand small" href="/">
           CivicFix.
         </Link>

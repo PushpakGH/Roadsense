@@ -27,10 +27,10 @@ const schema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().optional(),
   CLOUDINARY_API_KEY: z.string().optional(),
   CLOUDINARY_API_SECRET: z.string().optional(),
-  CIVICFIX_DEMO_MODE: bool.default('false'),
+  CIVICFIX_DEMO_MODE: bool.default(false),
   CIVICFIX_LOGIN_FAILURE_LIMIT: z.coerce.number().int().min(1).default(8),
   CIVICFIX_REGISTER_LIMIT_PER_HOUR: z.coerce.number().int().min(1).default(10),
-  SERVE_WEB_DIST: bool.default('false')
+  SERVE_WEB_DIST: bool.default(false)
 });
 
 // Build a validated, frozen config. Throws with a readable message (never echoes secret values).

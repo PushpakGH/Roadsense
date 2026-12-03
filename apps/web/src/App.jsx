@@ -34,6 +34,11 @@ export default function App() {
   useEffect(() => {
     dispatch(setMenuOpen(false));
   }, [path, dispatch]);
+  useEffect(()=>{
+    if(!menu)return;
+    const close=event=>{if(event.key==='Escape'){dispatch(setMenuOpen(false));document.querySelector('.menuToggle')?.focus();}};
+    window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);
+  },[menu,dispatch]);
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);

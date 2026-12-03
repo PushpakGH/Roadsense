@@ -37,3 +37,6 @@ Reserve the globe's final layout before data/WebGL arrive; never select grid dim
 ## Native globe optimisation
 
 The general ThreeGlobe/D3 layer is replaced with a native Three.js textured sphere, using the same country/India geography and deterministic baked land dots. scripts/civicfix-globe-assets.py regenerates globe-land.json from the retained source. A CanvasTexture is redrawn only for palette changes; existing OrbitControls, smooth focus/return, frame-driven marker projection and WebGL failure fallback remain. GPU textures/geometries/materials/controls are disposed. Observed scene bundle: 615.60 kB raw / 162.83 kB gzip (previously 1,895.26 / 549.50). Production build has no large-chunk advisory. Desktop overview/focus and return were inspected in Chrome before accepting this change.
+
+
+The ambient hover light belongs to `.sphere::before`, not the report-stream panel. Its position follows the globe's responsive grid cell and its low-alpha gradient remains faint in both palettes. Do not reintroduce the old full-width panel glow when moving/resizing the globe.

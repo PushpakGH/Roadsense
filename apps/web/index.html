@@ -7,6 +7,7 @@
     <script>
       try {
         const theme = localStorage.getItem("civicfix.theme");
+        document.documentElement.lang = localStorage.getItem("civicfix.language") === "hi" ? "hi" : "en";
         if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
       } catch { /* System colours also work without storage. */ }
     </script>

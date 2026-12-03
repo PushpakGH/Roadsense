@@ -1,49 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import L from "leaflet";
-import { useData, Notice, Heading, label, date, t, lang } from "./ui";
+import 'leaflet/dist/leaflet.css';
+import { useData, Notice, Heading, label, date, t, lang } from "./ui.jsx";
 import "./officer.css";
-
-export function OfficerNav({ active = "queue" }) {
-  return (
-    <nav
-      className="officerTabs"
-      aria-label={t("Officer workspace", "अधिकारी कार्यस्थल")}
-    >
-      <a href="/officer" aria-current={active === "queue" ? "page" : undefined}>
-        {t("Work queue", "कार्य सूची")}
-      </a>
-      <a
-        href="/officer/insights"
-        aria-current={active === "insights" ? "page" : undefined}
-      >
-        {t("Trends & hotspots", "रुझान और समूह")}
-      </a>
-    </nav>
-  );
-}
-
-export function OfficerTotals({ totals }) {
-  return (
-    <dl className="officerTotals">
-      {[
-        ["open", t("Open", "खुले")],
-        ["submitted", t("Submitted", "दर्ज")],
-        ["assigned", t("Assigned", "आवंटित")],
-        ["inProgress", t("In progress", "कार्य जारी")],
-        ["resolved", t("Resolved", "हल हुए")],
-        ["overdue", t("Overdue", "समय सीमा पार")],
-      ].map(([key, text]) => (
-        <div
-          key={key}
-          className={key === "overdue" && totals[key] ? "needsAttention" : ""}
-        >
-          <dt>{text}</dt>
-          <dd>{totals[key] ?? 0}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
+import {OfficerNav,OfficerTotals} from "./OfficerShared.jsx";
 
 function Trend({ rows }) {
   const max = Math.max(1, ...rows.flatMap((r) => [r.created, r.resolved]));
@@ -211,16 +171,15 @@ function HotspotMap({ cells, focusCell, onFocusCell }) {
 }
 
 export default function OfficerInsights() {
-  const [revision, refresh] = useState(0);
   const [focusCell, setFocusCell] = useState(null);
-  const stats = useData("/officer/insights", revision),
-    hotspots = useData("/officer/hotspots", revision);
+  const stats = useData("/officer/insights"),
+    hotspots = useData("/officer/hotspots");
   const d = stats.data,
     h = hotspots.data;
   return (
     <>
       <Heading title={t("Service overview", "सेवा का विवरण")}>
-        <button onClick={() => refresh((v) => v + 1)}>
+        <button onClick={() => Promise.all([stats.refetch(),hotspots.refetch()])} disabled={stats.isFetching||hotspots.isFetching}>
           {t("Refresh data", "डेटा ताज़ा करें")}
         </button>
       </Heading>

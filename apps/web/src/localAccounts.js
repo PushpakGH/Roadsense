@@ -1,4 +1,4 @@
-import { screenedText } from "./publicText";
+import { screenedText } from "./publicText.js";
 // Development fixture accounts only. Production authentication uses the API.
 // IndexedDB's unique email key keeps simultaneous registrations atomic.
 async function openAccounts() {

@@ -1,6 +1,9 @@
+import {useDispatch,useSelector} from "react-redux";
+import {setTheme,setLanguage,readPreferences} from "./state/store.js";
+import {useLocale} from "./state/hooks.js";
 import React, { useEffect, useRef, useState } from "react";
 import { Check, Monitor, Moon, Sun } from "lucide-react";
-import { t } from "./ui";
+import { t } from "./ui.jsx";
 
 const options = [
   { value: "light", Icon: Sun, en: "Light", hi: "लाइट" },
@@ -9,21 +12,15 @@ const options = [
 ];
 
 export default function ThemeSelect() {
-  const [choice, setChoice] = useState(() => document.documentElement.dataset.theme || "system");
+  useLocale();
+  const dispatch=useDispatch(),choice=useSelector(s=>s.preferences.theme);
   const menu = useRef(null);
   const CurrentIcon = options.find(option => option.value === choice).Icon;
 
-  function apply(value) {
-    const root = document.documentElement;
-    if (value === "light" || value === "dark") root.dataset.theme = value;
-    else delete root.dataset.theme;
-    setChoice(root.dataset.theme || "system");
-  }
-
   useEffect(() => {
     function sync(event) {
-      if (event.storageArea === localStorage && (event.key === "civicfix.theme" || event.key === null)) {
-        apply(event.newValue);
+      if(event.key==='civicfix.theme'||event.key==='civicfix.language'||event.key===null){
+        const next=readPreferences(localStorage);dispatch(setTheme(next.theme));dispatch(setLanguage(next.language));
       }
     }
     function dismiss(event) {
@@ -50,11 +47,7 @@ export default function ThemeSelect() {
       <legend>{t("Appearance", "दिखावट")}</legend>
       {options.map(({ value, Icon, en, hi }) => <label className="themeOption" key={value}>
         <input type="radio" name="colour-theme" value={value} checked={choice === value} onChange={() => {
-          apply(value);
-          try {
-            if (value === "system") localStorage.removeItem("civicfix.theme");
-            else localStorage.setItem("civicfix.theme", value);
-          } catch { /* The choice still applies when storage is unavailable. */ }
+          dispatch(setTheme(value));
         }} />
         <Icon size={17} aria-hidden="true" />
         <span>{t(en, hi)}</span>

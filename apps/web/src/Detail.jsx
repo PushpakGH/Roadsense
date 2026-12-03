@@ -1,10 +1,12 @@
-import React, { useState } from "react";
+import {useApiMutation,useLocale} from "./state/hooks.js";
+import {Link,navigate} from "./navigation.jsx";
+import React, { useState,lazy } from "react";
 import { ArrowLeft, MapPin, Clock, CheckCircle2 } from "lucide-react";
-import { api, errorText, photoUrl } from "./data";
-import { Heading, Badge, Notice, useData, label, date, t } from "./ui";
-import { ReportForm } from "./Forms";
-import CityMap from "./CityMap";
-import { Comparison } from "./Extras";
+import { api, errorText, photoUrl } from "./data.js";
+import { Heading, Badge, Notice, useData, label, date, t } from "./ui.jsx";
+const ReportForm=lazy(()=>import('./Forms.jsx').then(m=>({default:m.ReportForm})));
+import CityMap from "./CityMap.jsx";
+import { Comparison } from "./Extras.jsx";
 function ReopenReport({ report, busy, enabled, onSubmit }) {
   const [open, show] = useState(false), [reason, setReason] = useState('');
   return <div className="reopenForm">
@@ -20,8 +22,8 @@ function ReopenReport({ report, busy, enabled, onSubmit }) {
   </div>;
 }
 export default function Detail({ id, scope, user }) {
-  const [rev, refresh] = useState(0),
-    [edit, setEdit] = useState(false),
+  const mutation=useApiMutation();
+  const [edit, setEdit] = useState(false),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const path =
@@ -31,7 +33,7 @@ export default function Detail({ id, scope, user }) {
         ? "/officer/reports/"
         : "/reports/";
   // Background refresh keeps the loaded report (and any unsaved note) mounted.
-  const state = useData(path + id, rev, true),
+  const state = useData(path + id,{refetchInterval:30000}),
     officers = useData(scope === "officer" ? "/officer/officers" : null),
     r = state.data,
     can = (action) => r?.allowedActions?.includes(action),
@@ -44,12 +46,12 @@ export default function Detail({ id, scope, user }) {
       let body = extra;
       if (body instanceof FormData) body.set("version", r.version);
       else body = { ...body, version: r.version };
-      await api(path + id + "/" + action, "POST", body);
-      refresh(rev + 1);
+      await mutation.mutateAsync({path:path+id+"/"+action,body});
+      // The shared mutation lifecycle invalidates report/list/insight queries.
     } catch (e) {
       setError(errorText(e));
       // Stale version or status: reload the report so the controls match the server.
-      if (e.status === 409) refresh(rev + 1);
+      if (e.status === 409) await state.refetch({cancelRefetch:false});
     } finally {
       setBusy(false);
     }
@@ -58,7 +60,7 @@ export default function Detail({ id, scope, user }) {
   if (edit) return <ReportForm existing={r} />;
   return (
     <>
-      <a
+      <Link
         className="back"
         href={
           scope === "mine"
@@ -70,7 +72,7 @@ export default function Detail({ id, scope, user }) {
       >
         <ArrowLeft size={16} />
         {t("Back to reports", "रिपोर्ट पर वापस")}
-      </a>
+      </Link>
       <Heading title={label(r.category)}>
         <Badge value={r.status} />
       </Heading>
@@ -94,6 +96,7 @@ export default function Detail({ id, scope, user }) {
             <figure>
               <img
                 className="evidence"
+                decoding="async"
                 src={original}
                 alt={t("Original issue", "समस्या की फोटो")}
               />
@@ -112,6 +115,7 @@ export default function Detail({ id, scope, user }) {
                 <figure>
                   <img
                     className="evidence"
+                decoding="async"
                     src={after}
                     alt={t("After resolution", "समाधान के बाद")}
                   />

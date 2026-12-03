@@ -1,4 +1,4 @@
-import { t } from "./ui";
+import { t } from "./ui.jsx";
 export function validPoint(point) {
   return Number.isFinite(point?.lat) && Math.abs(point.lat) <= 90 &&
     Number.isFinite(point?.lng) && Math.abs(point.lng) <= 180;

@@ -1,10 +1,12 @@
+import {useLocale} from "./state/hooks.js";
+import {Link,navigate} from "./navigation.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowUpRight, Pause, Play, LocateFixed, MapPin, UserRound } from "lucide-react";
-import { Button } from "./components/ui/button";
+import { Button } from "./components/ui/button.jsx";
 import globeImage from "./assets/india-globe.webp";
 import lightGlobeImage from "./assets/india-light.webp";
-import { publicCaption, validPoint } from "./publicMap";
-import { Badge, label, t } from "./ui";
+import { publicCaption, validPoint } from "./publicMap.js";
+import { Badge, label, t } from "./ui.jsx";
 
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
 function darkTheme() {
@@ -33,6 +35,7 @@ function project({ lat, lng }) {
 }
 
 export function ReportRadar({ rows }) {
+  useLocale();
   const dark = useSyncExternalStore(subscribeTheme, darkTheme);
   const reports = useMemo(() => (rows || []).filter(r => r.publicId && validPoint(r.location?.point)), [rows]);
   const [selected, setSelected] = useState(null);
@@ -82,7 +85,7 @@ export function ReportRadar({ rows }) {
       node.style.top = position.top + "%";
       node.hidden = !position.visible;
     }
-    import("./globeScene").then(({ mountGlobe }) => {
+    import("./globeScene.js").then(({ mountGlobe }) => {
       if (!active) return;
       scene.current = mountGlobe(host.current, restore, transform => {
         for (const { node, point } of markers.current.values()) place(node, transform(point));
@@ -191,9 +194,9 @@ export function ReportRadar({ rows }) {
         <small><UserRound size={13}/> {caption.name}</small>
       </div>}
     <div className="radarFeed">
-      {report ? <a className="signalLink" href={"/reports/" + encodeURIComponent(report.publicId)}>
+      {report ? <Link className="signalLink" href={"/reports/" + encodeURIComponent(report.publicId)}>
         <span className="signalNumber">{report.publicId}</span><strong>{label(report.category)} <span>· {publicCaption(report).location}</span></strong><ArrowUpRight size={15}/>
-      </a> : <span>{t("No mapped reports", "मानचित्र पर कोई रिपोर्ट नहीं")}</span>}
+      </Link> : <span>{t("No mapped reports", "मानचित्र पर कोई रिपोर्ट नहीं")}</span>}
 
     </div>
   </section>;

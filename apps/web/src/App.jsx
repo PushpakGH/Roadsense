@@ -1,46 +1,64 @@
-import React, { useState, useEffect } from "react";
-import { ArrowUpRight, Menu, X, Radar, LogOut, ShieldCheck } from "lucide-react";
-import { api, demo, errorText } from "./data";
-import { Pulse, Directory } from "./Pulse";
-import Detail from "./Detail";
-import { ReportForm } from "./Forms";
-import AccountPage from "./AccountPage";
-import { t, lang } from "./ui";
-import { Notifications } from "./Extras";
-import ThemeSelect from "./ThemeSelect";
-import OfficerInsights from './OfficerInsights';
+import React, { useState, useEffect, Suspense } from "react";
+import {
+  ArrowUpRight,
+  Menu,
+  X,
+  Radar,
+  LogOut,
+  ShieldCheck,
+} from "lucide-react";
+import { Outlet, useRouterState } from "@tanstack/react-router";
+import { useSelector, useDispatch } from "react-redux";
+import { demo, errorText } from "./data.js";
+import { t, lang } from "./ui.jsx";
+import { useSession, useApiMutation } from "./state/hooks.js";
+import { setLanguage, setMenuOpen } from "./state/store.js";
+import { Link, navigate } from "./navigation.jsx";
+import { Notifications } from "./Extras.jsx";
+import ThemeSelect from "./ThemeSelect.jsx";
 export default function App() {
-  const [user, setUser] = useState(null),
-    [loading, setLoading] = useState(true),
-    [error, setError] = useState(""),
-    [menu, setMenu] = useState(false);
-  const path = decodeURI(location.pathname),
-    parts = path.split("/").filter(Boolean),
+  const session = useSession(),
+    user = session.data?.user;
+  const dispatch = useDispatch();
+  const { language, menuOpen: menu } = useSelector(
+    (state) => state.preferences,
+  );
+  const setMenu = (value) => dispatch(setMenuOpen(value));
+  const [error, setError] = useState("");
+  const logoutMutation = useApiMutation();
+  const path = useRouterState({ select: (state) => state.location.pathname });
+  const parts = path.split("/").filter(Boolean),
     isOfficer = parts[0] === "officer",
     isMine = parts[0] === "my-reports",
     protectedPage = isOfficer || isMine;
   useEffect(() => {
-    document.documentElement.lang = lang;
-    api("/auth/session")
-      .then((d) => setUser(d.user))
-      .catch((e) => setError(errorText(e)))
-      .finally(() => setLoading(false));
-  }, []);
+    dispatch(setMenuOpen(false));
+  }, [path, dispatch]);
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
   async function logout() {
     try {
-      await api("/auth/logout", "POST", {});
-      location.href = "/";
+      await logoutMutation.mutateAsync({ path: "/auth/logout", body: {} });
+      await navigate("/");
     } catch (e) {
       setError(errorText(e));
     }
   }
-  let page;
-  if (["login", "register"].includes(parts[0]))
-    page = <AccountPage register={parts[0] === "register"} />;
-  else if (protectedPage && loading)
+  let page = <Outlet />;
+  if (protectedPage && session.isPending)
     page = (
       <p role="status">
         {t("Loading your workspace…", "कार्यस्थल लोड हो रहा है…")}
+      </p>
+    );
+  else if (protectedPage && session.error)
+    page = (
+      <p role="alert">
+        {t("Your session could not be checked.", "सत्र की जाँच नहीं हो सकी।")}{" "}
+        <button onClick={() => session.refetch()}>
+          {t("Retry", "फिर प्रयास करें")}
+        </button>
       </p>
     );
   else if (protectedPage && !user)
@@ -54,10 +72,21 @@ export default function App() {
             "आपकी रिपोर्ट और अपडेट आपके खाते में मिलेंगे।",
           )}
         </p>
-        <a className="primary" href={path === "/my-reports/new" ? "/login?next=report" : "/login"}>
+        <Link
+          className="primary"
+          href={path === "/my-reports/new" ? "/login?next=report" : "/login"}
+        >
           {t("Sign in", "प्रवेश करें")} →
-        </a>
-        <p><a href={path === "/my-reports/new" ? "/register?next=report" : "/register"}>{t("Create an account", "खाता बनाएँ")}</a></p>
+        </Link>
+        <p>
+          <Link
+            href={
+              path === "/my-reports/new" ? "/register?next=report" : "/register"
+            }
+          >
+            {t("Create an account", "खाता बनाएँ")}
+          </Link>
+        </p>
       </div>
     );
   else if (
@@ -72,43 +101,24 @@ export default function App() {
             "इस क्षेत्र के लिए अलग भूमिका चाहिए",
           )}
         </h1>
-        <a href={user?.role === "officer" ? "/officer" : "/my-reports"}>
+        <Link href={user?.role === "officer" ? "/officer" : "/my-reports"}>
           {t("Go to my workspace", "मेरे कार्यस्थल पर जाएँ")}
-        </a>
-      </div>
-    );
-  else if (path === "/") page = <Pulse />;
-  else if (parts[0] === "reports" && parts[1])
-    page = <Detail id={parts[1]} scope="public" />;
-  else if (parts[0] === "reports") page = <Directory />;
-  else if (isMine && parts[1] === "new") page = <ReportForm />;
-  else if (isMine && parts[1])
-    page = <Detail id={parts[1]} scope="mine" user={user} />;
-  else if (isMine) page = <Directory scope="mine" />;
-  else if (isOfficer && parts[1] === 'insights') page = <OfficerInsights />;
-  else if (isOfficer && parts[1] === "reports" && parts[2])
-    page = <Detail id={parts[2]} scope="officer" user={user} />;
-  else if (isOfficer) page = <Directory scope="officer" />;
-  else
-    page = (
-      <div className="empty">
-        <h1>{t("Page not found", "पृष्ठ नहीं मिला")}</h1>
-        <a href="/">{t("Back to City Pulse", "शहर की स्थिति पर वापस")}</a>
+        </Link>
       </div>
     );
   return (
     <>
-      <a className="skip" href="#main">
+      <Link className="skip" href="#main">
         Skip to content
-      </a>
+      </Link>
       <header>
         <div className="headerInner">
-          <a className="brand" href="/">
+          <Link className="brand" href="/">
             <span>
               <Radar size={23} />
             </span>
             CivicFix<span className="brandPeriod">.</span>
-          </a>
+          </Link>
           <button
             className="menuToggle"
             aria-label="Toggle navigation"
@@ -118,38 +128,41 @@ export default function App() {
             {menu ? <X /> : <Menu />}
           </button>
           <nav className={menu ? "expanded" : ""} aria-label="Main navigation">
-            <a className={path === "/" ? "active" : ""} href="/">
+            <Link className={path === "/" ? "active" : ""} href="/">
               {t("City Pulse", "शहर की स्थिति")}
-            </a>
-            <a
+            </Link>
+            <Link
               className={parts[0] === "reports" ? "active" : ""}
               href="/reports"
             >
               {t("Explore reports", "रिपोर्ट देखें")}
-            </a>
-            {!user && <a href="/register" className={path === "/register" ? "active" : ""}>{t("Create account", "खाता बनाएँ")}</a>}
+            </Link>
+            {!user && (
+              <Link
+                href="/register"
+                className={path === "/register" ? "active" : ""}
+              >
+                {t("Create account", "खाता बनाएँ")}
+              </Link>
+            )}
             {user && (
-              <a
+              <Link
                 className={protectedPage ? "active" : ""}
                 href={user.role === "officer" ? "/officer" : "/my-reports"}
               >
                 {user.role === "officer"
                   ? t("Officer desk", "अधिकारी कक्ष")
                   : t("My reports", "मेरी रिपोर्ट")}
-              </a>
+              </Link>
             )}
           </nav>
           <div className="headerActions">
             <ThemeSelect />
-            {user && <Notifications officer={user.role === 'officer'} />}
+            {user && <Notifications officer={user.role === "officer"} />}
             <button
               className="language"
               onClick={() => {
-                localStorage.setItem(
-                  "civicfix.language",
-                  lang === "en" ? "hi" : "en",
-                );
-                location.reload();
+                dispatch(setLanguage(language === "en" ? "hi" : "en"));
               }}
             >
               {lang === "en" ? "हिन्दी" : "English"}
@@ -157,12 +170,14 @@ export default function App() {
             {user ? (
               <button aria-label="Sign out" title="Sign out" onClick={logout}>
                 <LogOut size={17} />
-                <span className="accountName">{user.displayName?.split(" ")[0]}</span>
+                <span className="accountName">
+                  {user.displayName?.split(" ")[0]}
+                </span>
               </button>
             ) : (
-              <a className="signIn" href="/login">
+              <Link className="signIn" href="/login">
                 {t("Sign in", "प्रवेश करें")} <ArrowUpRight size={15} />
-              </a>
+              </Link>
             )}
           </div>
         </div>
@@ -173,21 +188,31 @@ export default function App() {
             {error}
           </p>
         )}
-        {page}
+        <Suspense
+          fallback={
+            <p role="status">{t("Loading page…", "पृष्ठ लोड हो रहा है…")}</p>
+          }
+        >
+          {page}
+        </Suspense>
       </main>
       <footer>
-        <a className="brand small" href="/">
+        <Link className="brand small" href="/">
           CivicFix.
-        </a>
+        </Link>
         <p>
           {t(
-            demo ? "Local workspace · Includes sample reports" : "Public civic issue register",
-            demo ? "स्थानीय कार्यस्थल · नमूना रिपोर्ट सहित" : "सार्वजनिक नागरिक समस्या रजिस्टर",
+            demo
+              ? "Local workspace · Includes sample reports"
+              : "Public civic issue register",
+            demo
+              ? "स्थानीय कार्यस्थल · नमूना रिपोर्ट सहित"
+              : "सार्वजनिक नागरिक समस्या रजिस्टर",
           )}
         </p>
-        <a href="/reports">
+        <Link href="/reports">
           {t("View public reports", "सार्वजनिक रिपोर्ट देखें")} ↗
-        </a>
+        </Link>
       </footer>
     </>
   );

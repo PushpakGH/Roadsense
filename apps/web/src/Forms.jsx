@@ -1,11 +1,15 @@
-import React, { useState } from "react";
+import {useApiMutation,useLocale} from "./state/hooks.js";
+import {Link,navigate} from "./navigation.jsx";
+import React, { useState,useEffect } from "react";
 import { Camera, LocateFixed, ArrowLeft } from "lucide-react";
 import { announce } from "@ui-sdk/core";
-import { api, categories, errorText } from "./data";
-import { Heading, label, t } from "./ui";
-import CityMap from "./CityMap";
-import { Nearby } from "./Extras";
+import { api, categories, errorText } from "./data.js";
+import { Heading, label, t } from "./ui.jsx";
+import CityMap from "./CityMap.jsx";
+import { Nearby } from "./Extras.jsx";
 export function ReportForm({ existing }) {
+  useLocale();
+  const mutation=useApiMutation();
   const [category, setCategory] = useState(existing?.category || "pothole"),
     [point, setPoint] = useState(existing?.location?.point || null),
     [photo, setPhoto] = useState(null),
@@ -14,6 +18,7 @@ export function ReportForm({ existing }) {
     [errorCode, setErrorCode] = useState(""),
     [busy, setBusy] = useState(false),
     [gps, setGps] = useState("");
+  useEffect(()=>()=>{if(preview)URL.revokeObjectURL(preview);},[preview]);
   async function locate() {
     setGps(t("Finding your location…", "स्थान खोज रहे हैं…"));
     if (!navigator.geolocation) {
@@ -65,6 +70,7 @@ export function ReportForm({ existing }) {
   }
   async function submit(e) {
     e.preventDefault();
+    if(busy)return;
     const withoutPhoto = e.nativeEvent.submitter?.name === "withoutPhoto";
     setError("");
     setErrorCode("");
@@ -93,14 +99,10 @@ export function ReportForm({ existing }) {
       );
     sessionStorage.setItem("civicfix.draftKey", form.get("requestKey") || "");
     try {
-      const data = await api(
-        "/me/reports" + (existing ? "/" + existing.id : ""),
-        existing ? "PATCH" : "POST",
-        form,
-      );
+      const data = await mutation.mutateAsync({path:"/me/reports"+(existing?"/"+existing.id:""),method:existing?"PATCH":"POST",body:form});
       announce(t("Report saved", "रिपोर्ट सहेजी गई"));
       sessionStorage.removeItem("civicfix.draftKey");
-      location.href = "/my-reports/" + data.id;
+      await navigate("/my-reports/" + data.id);
     } catch (e) {
       setError(errorText(e));
       setErrorCode(e.code || "");
@@ -110,10 +112,10 @@ export function ReportForm({ existing }) {
   }
   return (
     <>
-      <a className="back" href="/my-reports">
+      <Link className="back" href="/my-reports">
         <ArrowLeft size={16} />
         {t("My reports", "मेरी रिपोर्ट")}
-      </a>
+      </Link>
       <Heading
         title={
           existing
@@ -253,7 +255,7 @@ export function ReportForm({ existing }) {
             {busy ? t("Saving…", "सहेज रहे हैं…") : t("Submit report", "रिपोर्ट भेजें")}{" "}
             →
           </button>
-          <a href="/my-reports">{t("Cancel", "रद्द करें")}</a>
+          <Link href="/my-reports">{t("Cancel", "रद्द करें")}</Link>
         </div>
       </form>
     </>

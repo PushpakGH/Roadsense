@@ -60,6 +60,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .badge.withdrawn {color: light-dark(#424448, #c7c8cb); background: light-dark(#e8eaeb, #323236)}
 .error {color: light-dark(#8a3929, #ffb9a5); background: light-dark(#f9e6de, #3d2925)}
 .map {background: light-dark(#e4eae5, #222d30)}
+.map.leaflet-container {background: light-dark(#e4eae5, #222d30)}
 .leaflet-tile-pane {filter: none}
 :root[data-theme="dark"] .leaflet-tile-pane {filter: var(--dark-map-filter)}
 @media (prefers-color-scheme: dark) {

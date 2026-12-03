@@ -1,7 +1,12 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App.jsx';
+import {Provider} from 'react-redux';
+import {QueryClientProvider} from '@tanstack/react-query';
+import {RouterProvider} from '@tanstack/react-router';
+import {store} from './state/store.js';
+import {queryClient} from './state/queries.js';
+import {router} from './router.jsx';
 import './styles.css';
 import '@fontsource-variable/chivo/wght.css';
 import './pulse.css';
-createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);
+createRoot(document.getElementById('root')).render(<React.StrictMode><Provider store={store}><QueryClientProvider client={queryClient}><RouterProvider router={router}/></QueryClientProvider></Provider></React.StrictMode>);

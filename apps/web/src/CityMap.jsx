@@ -1,9 +1,11 @@
+import {navigate} from "./navigation.jsx";
 import React, { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { label } from "./ui";
-import { publicCaption, validPoint } from "./publicMap";
-export default function CityMap({ rows = [], point, onPick }) {
+import { label } from "./ui.jsx";
+import { publicCaption, validPoint } from "./publicMap.js";
+const emptyRows=Object.freeze([]);
+export default function CityMap({ rows = emptyRows, point, onPick }) {
   const container = useRef(),
     map = useRef(),
     layer = useRef(),
@@ -50,7 +52,7 @@ export default function CityMap({ rows = [], point, onPick }) {
       const icon = L.divIcon({ className: "cityReportPin " + r.status, iconSize: [28, 28], iconAnchor: [14, 14] });
       L.marker(p, { icon, keyboard: true, title: label(r.category) + " · " + caption.location })
         .bindTooltip(contents(), { direction: "auto", className: "mapTip", opacity: 1 })
-        .on("click", () => window.location.assign("/reports/" + encodeURIComponent(r.publicId)))
+        .on("click", () => navigate("/reports/" + encodeURIComponent(r.publicId)))
         .addTo(layer.current);
       bounds.push(p);
     }

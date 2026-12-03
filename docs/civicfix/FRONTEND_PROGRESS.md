@@ -2,6 +2,12 @@
 
 Branch: `feat/civicfix-frontend`.
 
+## Redux / TanStack frontend optimization — 2026-12-03
+
+Replaced manual route switching/full reloads with TanStack Router 1.170.46 and lazy page modules. Redux Toolkit 2.16.0 / React Redux 9.3.1 own appearance/language/navigation preferences. TanStack Query 5.108.4 owns server/session state, aborts, deduplication, identity-isolated private cache, expiry/logout clearing and mutation invalidation. Filters/page/sort are validated in the URL with debounced search and Back/Forward support. Local fixture code is a separate lazy module. Theme/language changes preserve form text, and temporary image URLs are cleaned up. Vite is patched to 6.4.6; React 18 remains the compatible baseline.
+
+Checks: 9 frontend tests and production build passed; frontend-scoped audit zero advisories. Real API browser photo→resolution→reopen, privacy/account-switch/401 guards, fixture mode, filter/history/cache reuse and 390/768/1440 views passed. Production login/list do not load map/globe/fixture chunks; list→detail→Back made one list read and one session read with the document retained. Entry JS about 321 kB vs 370.05 kB; initial CSS about 29.68 kB vs 49.94 kB. Full architecture, cache policy, package/lock integration decision, precise limits and evidence are in [apps/web/FRONTEND_ARCHITECTURE.md](../../apps/web/FRONTEND_ARCHITECTURE.md). Existing large lazy globe warning and backend audit advisories are separate remaining work. Deployment checkpoint pending below.
+
 ## Testing recommendation integration — 2026-12-03
 
 Published feature commit `c30c655` to the existing submitted Vercel hostname via ready Preview `dpl_3gPmt1vyM2jLt2yfLEMfeKp9dNMh`. Hosted role journey and 390px officer page passed; deployment guide contains the exact evidence and rollback target. Temporary release-check accounts were deactivated after verification.

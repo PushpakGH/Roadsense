@@ -1,4 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
+import {useSelector} from "react-redux";
+import {store} from "./state/store.js";
+import {Link} from "./navigation.jsx";
+export {useData} from "./state/hooks.js";
 import {
   Droplets,
   Lightbulb,
@@ -7,15 +11,15 @@ import {
   ChevronRight,
   MapPin,
 } from "lucide-react";
-import { api, categories, errorText, statuses } from "./data";
+import { api, categories, errorText, statuses } from "./data.js";
 export const icons = {
   water_leak: Droplets,
   streetlight: Lightbulb,
   garbage: Trash2,
   pothole: Construction,
 };
-export const lang =
-  localStorage.getItem("civicfix.language") === "hi" ? "hi" : "en";
+export let lang = store.getState().preferences.language;
+store.subscribe(()=>{lang=store.getState().preferences.language;});
 export const t = (en, hi) => (lang === "hi" ? hi : en);
 const names = {
   submitted: "दर्ज",
@@ -40,32 +44,12 @@ export const date = (v) =>
 export function Badge({ value }) {
   return <span className={"badge " + value}>{label(value)}</span>;
 }
-export function useData(path, rev = 0, backgroundRefresh = false) {
-  const [state, set] = useState({});
-  useEffect(() => {
-    let active = true;
-    if (!path) {
-      set({});
-      return;
-    }
-    set(previous => backgroundRefresh && previous.path === path && previous.data
-      ? previous
-      : { loading: true });
-    api(path).then(
-      (data) => active && set({ path, data }),
-      (e) => active && set({ error: errorText(e) }),
-    );
-    return () => {
-      active = false;
-    };
-  }, [path, rev, backgroundRefresh]);
-  return state;
-}
 export function Notice({ state }) {
   return state.error ? (
     <p role="alert" className="error">
       {state.error}{" "}
-      <button onClick={() => location.reload()}>
+      {state.data && <span>{t('Showing previously loaded data.','पहले लोड किया गया डेटा दिख रहा है।')} </span>}
+      <button onClick={() => state.refetch?.()}>
         {t("Retry", "फिर प्रयास करें")}
       </button>
     </p>
@@ -74,6 +58,7 @@ export function Notice({ state }) {
   ) : null;
 }
 export function Rows({ rows = [], base = "/reports", triage = false }) {
+  useSelector(state=>state.preferences.language);
   if (!rows.length)
     return <p>{t("No matching reports.", "कोई रिपोर्ट नहीं मिली।")}</p>;
   return (
@@ -81,7 +66,7 @@ export function Rows({ rows = [], base = "/reports", triage = false }) {
       {rows.map((r) => {
         const Icon = icons[r.category] || Construction;
         return (
-          <a
+          <Link
             className={"row" + (triage ? ' queueRow' : '')}
             key={r.publicId}
             href={
@@ -103,7 +88,7 @@ export function Rows({ rows = [], base = "/reports", triage = false }) {
             </span>
             <Badge value={r.status} />
             <ChevronRight size={16} />
-          </a>
+          </Link>
         );
       })}
     </div>

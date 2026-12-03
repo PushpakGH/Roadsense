@@ -1,13 +1,19 @@
+import {queryClient,sessionKey} from "./state/queries.js";
+import {useRouterState} from "@tanstack/react-router";
+import {useApiMutation,useLocale} from "./state/hooks.js";
+import {Link,navigate} from "./navigation.jsx";
 import React, { useState } from "react";
 import { Eye, EyeOff, ArrowRight } from "lucide-react";
-import { api, demo, errorText, officers, choosePersona } from "./data";
-import { t } from "./ui";
+import { api, demo, errorText, officers, choosePersona } from "./data.js";
+import { t } from "./ui.jsx";
 
 export default function AccountPage({ register }) {
+  useLocale();
+  const mutation=useApiMutation();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [visible, setVisible] = useState(false);
-  const reporting = new URLSearchParams(location.search).get("next") === "report";
+  const reporting = useRouterState({select:s=>s.location.search.next === "report"});
   const next = reporting ? "?next=report" : "";
   const title = register ? t("Create an account", "खाता बनाएँ") : t("Sign in", "प्रवेश करें");
   async function submit(event) {
@@ -25,16 +31,16 @@ export default function AccountPage({ register }) {
     setError("");
     setBusy(true);
     try {
-      const { user } = await api(register ? "/auth/register" : "/auth/login", "POST", body);
+      const { user } = await mutation.mutateAsync({path:register ? "/auth/register" : "/auth/login",body});
       if (!["resident", "officer"].includes(user?.role)) throw new Error(t("Your session could not be opened.", "सत्र शुरू नहीं हो सका।"));
-      location.assign(user.role === "officer" ? "/officer" : reporting ? "/my-reports/new" : "/my-reports");
+      navigate(user.role === "officer" ? "/officer" : reporting ? "/my-reports/new" : "/my-reports");
     } catch (e) {
       setError(errorText(e));
       setBusy(false);
     }
   }
   return <section className="accountPage">
-    <a href="/" className="back">← {t("City Pulse", "शहर की नब्ज़")}</a>
+    <Link href="/" className="back">← {t("City Pulse", "शहर की नब्ज़")}</Link>
     <h1>{title}</h1>
     <p className="quiet">{register ? t("Report local issues and follow their progress.", "स्थानीय समस्याएँ दर्ज करें और उनकी प्रगति देखें।")
       : t("Open your reporting workspace.", "अपना रिपोर्ट कार्यस्थल खोलें।")}</p>
@@ -56,8 +62,8 @@ export default function AccountPage({ register }) {
       <button className="primary" disabled={busy}>{busy ? t("Please wait…", "प्रतीक्षा करें…") : title} <ArrowRight size={16}/></button>
     </form>
     <p>{register ? t("Already have an account?", "पहले से खाता है?") : t("New to CivicFix?", "CivicFix पर नए हैं?")}{" "}
-      <a href={(register ? "/login" : "/register") + next}>{register ? t("Sign in", "प्रवेश करें") : t("Create an account", "खाता बनाएँ")}</a></p>
+      <Link href={(register ? "/login" : "/register") + next}>{register ? t("Sign in", "प्रवेश करें") : t("Create an account", "खाता बनाएँ")}</Link></p>
     {!register && demo && <details><summary>{t("Officer workspace preview", "अधिकारी कार्यस्थल पूर्वावलोकन")}</summary>
-      {officers.map(person => <button key={person.id} onClick={() => {choosePersona(person); location.assign("/officer");}}>{person.name}<ArrowRight size={14}/></button>)}</details>}
+      {officers.map(person => <button key={person.id} onClick={async () => {await choosePersona(person); const session=await mutation.mutateAsync({path:"/auth/session",method:"GET"}); queryClient.setQueryData(sessionKey,session); await navigate("/officer");}}>{person.name}<ArrowRight size={14}/></button>)}</details>}
   </section>;
 }

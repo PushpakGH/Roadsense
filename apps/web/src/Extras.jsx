@@ -1,22 +1,23 @@
+import {useApiMutation,useLocale} from "./state/hooks.js";
+import {Link,navigate} from "./navigation.jsx";
 import React, { useState } from "react";
-import { api, errorText } from "./data";
-import { useData, Notice, label, date, t } from "./ui";
+import { api, errorText } from "./data.js";
+import { useData, Notice, label, date, t } from "./ui.jsx";
 
 export function Nearby({ category, point }) {
-  const [revision, setRevision] = useState(0);
+  const mutation=useApiMutation();
   const [error, setError] = useState("");
   const state = useData(
     point
       ? "/me/reports/nearby?" +
           new URLSearchParams({ category, lat: point.lat, lng: point.lng })
       : null,
-    revision,
   );
   if (!point) return null;
   async function confirm(publicId) {
     try {
-      await api("/me/confirmations/" + publicId, "PUT");
-      setRevision(revision + 1);
+      await mutation.mutateAsync({path:"/me/confirmations/"+publicId,method:"PUT"});
+      // Shared invalidation refreshes nearby suggestions and confirmation counts.
     } catch (e) {
       setError(errorText(e));
     }
@@ -36,9 +37,9 @@ export function Nearby({ category, point }) {
       )}
       {state.data?.items?.map((r) => (
         <div key={r.publicId}>
-          <a target="_blank" rel="noreferrer" href={"/reports/" + r.publicId}>
+          <Link target="_blank" rel="noreferrer" href={"/reports/" + r.publicId}>
             {r.publicId} · {label(r.category)} ↗
-          </a>
+          </Link>
           <button
             type="button"
             disabled={r.confirmedByMe}
@@ -55,16 +56,16 @@ export function Nearby({ category, point }) {
 }
 
 export function Notifications({ officer = false }) {
-  const [open, setOpen] = useState(false),
-    [revision, setRevision] = useState(0);
+  const mutation=useApiMutation();
+  const [open, setOpen] = useState(false);
   const prefix = officer ? '/officer' : '/me';
-  const state = useData(prefix + "/notifications", revision);
+  const state = useData(prefix + "/notifications",{refetchInterval:30000});
   async function read(item) {
     try {
-      await api(prefix + "/notifications/read", "POST", { eventIds: [item.eventId] });
-      location.href = (officer ? '/officer/reports/' : '/my-reports/') + item.report.id;
+      await mutation.mutateAsync({path:prefix+"/notifications/read",body:{eventIds:[item.eventId]}});
+      setOpen(false); await navigate((officer ? "/officer/reports/" : "/my-reports/")+item.report.id);
     } catch {
-      setRevision(revision + 1);
+      void state.refetch();
     }
   }
   return (

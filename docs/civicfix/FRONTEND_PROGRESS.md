@@ -114,3 +114,8 @@ No framework migration was required for the new visual system.
 ## Design and handoff
 Keep the public map/list composition, compact reporting form and separate officer detail actions. Each route owns its state. All mutations use api() in src/data.js. Demo transport is explicitly gated by environment. Backend authorisation remains server responsibility.
 Next: integrate against backend's canonical response fixtures and complete remaining phase-3 experience. Avoid editing shared contract or backend files to hide integration differences.
+
+
+## Integrated loading/responsive checkpoint — 2026-12-03
+
+Fixed measured first-load composition jump, false empty reports, guest-control flash during session check and Insights tab scrollbar. Stable skeleton/WebGL/failure transitions; ten-second fallback and retry; real screened report captions; 4 MiB upload validation for both forms; route titles/chunk-reload recovery; deployment CSP/security headers. Ten frontend tests and production build pass. Chrome delayed-load geometry, light/dark responsive views at 390/820/1440 px, fallback/empty/error/retry and real photo-to-resolution/reopen journey pass. See TESTING_REVIEW.md; hosted verification follows release. Previous phase notes above are historical, not current blockers already completed by integration.

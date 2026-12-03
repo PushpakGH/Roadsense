@@ -63,3 +63,33 @@ Use clearly synthetic reports across pothole, garbage, streetlight and water lea
 | Hosted release | PASS: `c30c655` deployed as ready Preview `dpl_3gPmt1vyM2jLt2yfLEMfeKp9dNMh` through the original submitted hostname. Cloudinary photo→assign/start/resolve→public evidence label→resident reopen→officer alert/read passed. One reopen increased age-adjusted priority 32→42. Eight-week officer UI rendered at 390px without overflow | One labelled release-check report retained; two temporary test accounts deactivated and sessions revoked. Existing Atlas records were not reset. |
 
 Browser artifacts and logs remain in ignored `apps/web/artifacts/`. One early browser attempt checked queue metadata before the fetch completed; the completed journey explicitly waited for the rendered queue. Local API and UI verification are distinct from a hosted release; see the deployment guide for the published checkpoint.
+
+
+## Loading, responsive layout and production audit — 2026-12-03
+
+The observed "old UI" was a real composition change: before data, the globe was ~160 px left of its final position and its container was 75 px taller. Styles depended on the presence of report cards, and a static poster preceded WebGL with different framing. The layout now reserves the final composition, uses quiet skeletons until the first rendered frame, and shows the poster only on failure. Loading, empty and failed API states are distinct. Slow scene loading falls back after ten seconds and can retry. Officer tabs now wrap and suppress the inherited navigation underline overflow; the 61 px content/47 px box no longer creates a vertical scrollbar. Route/session placeholders also avoid false guest controls and collapsing content.
+
+| Gate | Result | Evidence / limit |
+| --- | --- | --- |
+| Full CivicFix API | PASS | 235 tests on Node 24.23.0; disposable MongoDB/local media. Includes cross-instance throttling, concurrent counters, TTL-window expiry, input validation, custom-index preservation, screened pin excerpts and all existing owner/role/privacy/concurrency tests. Final pool/connection changes rechecked by the five hardening tests. |
+| Frontend | PASS | 10 Node tests, production build. CSP test pins the exact early theme script hash. Existing state/cache/auth race/fixture checks retained. |
+| Dependencies | PASS | Full `npm audit --json`: 0 advisories after patching Express/body-parser, Mongoose, Multer, websocket dependencies, Sharp and Zod. This is a dated advisory check, not a security guarantee. |
+| Loading regression | PASS | Chrome delayed both City Pulse and scene imports. Globe coordinates and dimensions were identical before/after at 390, 820 and 1440 px. No false empty message. |
+| Responsive inspection | PASS | Actually rendered and inspected phone/dark, tablet/light and desktop. No document horizontal overflow. Tabs' scrollHeight equals clientHeight with visible overflow. |
+| Failure recovery | PASS | Browser module abort -> static fallback -> interactive retry; empty response -> true empty message without stale skeleton cards; API 503 -> retry -> reports. No false empty result on failure. |
+| Full browser workflow | PASS | Real disposable API, 390 px: photo submission with landmark/no pin -> officer assign/start/note-only resolve -> public timeline -> resident reopen. Zero page errors on that journey. |
+| Legacy RoadSense | PARTIAL | Six helper tests pass; separate legacy auth integration skips because local MongoDB :27017 is unavailable. It is outside the deployed CivicFix service. |
+| CI automation | CONFIGURED / NOT RUN remotely | GitHub Actions uses Node 24, npm ci, frontend/helper/API tests and build; no credentials or hosted database. A successful local run does not claim a passing remote workflow. |
+| Hosted release | PENDING | Local checks do not establish hosted CSP, provider health or routing; append observed deployment evidence after release. |
+
+### Production decision and remaining gates
+
+Suitable for a controlled pilot after the hosted smoke check. Do not present this as a fully operated municipal production service. The following require operational/product decisions and evidence, not another visual refactor:
+- Define the service area, officer ownership/ward routing and moderation/appeal policy before promising municipal response or accepting unmonitored real complaints.
+- Choose an account recovery channel and identity verification policy. Current email/password registration, sessions and offline officer provisioning work; self-service password recovery and verified email are not implemented. Do not add a token-returning fake recovery endpoint.
+- Configure retention/deletion procedures, lawful publication guidance, Atlas/Cloudinary backup/export and a tested restore. Never reset hosted data to simulate this gate.
+- Assign an operator for error/uptime alerts and abuse response. Request IDs and safe logs are available; external alerting and incident response are not configured.
+- Run an agreed concurrency/load test within free-tier quotas, plus physical phone camera/GPS checks and a full keyboard/screen-reader audit. Current browser checks are not these tests.
+- The lazy WebGL scene remains ~1.90 MB raw / 550 kB gzip. It is outside the entry route bundle and now has stable loading/fallback UI; a smaller renderer is a future measured optimisation, not a reason to remove the globe without approval.
+
+Art-direction refinement follows the applicable BinaryOwl and TasteSkill maintenance guidance: preserve the product's readable Chivo typography, saffron/green status vocabulary and data-first layout; avoid introducing a second visual design during loading. No vendor Taste inspector result is claimed. Artifacts/logs stay ignored under `apps/web/artifacts/`.

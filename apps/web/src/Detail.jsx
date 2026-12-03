@@ -2,7 +2,7 @@ import {useApiMutation,useLocale} from "./state/hooks.js";
 import {Link,navigate} from "./navigation.jsx";
 import React, { useState,lazy } from "react";
 import { ArrowLeft, MapPin, Clock, CheckCircle2 } from "lucide-react";
-import { api, errorText, photoUrl } from "./data.js";
+import { PHOTO_MAX_BYTES, api, errorText, photoUrl } from "./data.js";
 import { Heading, Badge, Notice, useData, label, date, t } from "./ui.jsx";
 const ReportForm=lazy(()=>import('./Forms.jsx').then(m=>({default:m.ReportForm})));
 import CityMap from "./CityMap.jsx";
@@ -222,6 +222,11 @@ export default function Detail({ id, scope, user }) {
                     const form = new FormData(e.currentTarget);
                     // An untouched file input still posts an empty part; drop it.
                     if (!form.get("photo")?.size) form.delete("photo");
+                    const photo = form.get("photo");
+                    if (photo && (photo.size > PHOTO_MAX_BYTES || !["image/jpeg","image/png"].includes(photo.type))) {
+                      setError(t("Choose a JPEG or PNG under 4 MB.", "4 MB से छोटी JPEG या PNG चुनें।"));
+                      return;
+                    }
                     act("resolve", form);
                   }}
                 >
@@ -230,7 +235,7 @@ export default function Detail({ id, scope, user }) {
                     <textarea name="note" required maxLength={2000} />
                   </label>
                   <label>
-                    {t("After photo (optional)", "बाद की फोटो (वैकल्पिक)")}
+                    {t("After photo (optional, up to 4 MB)", "बाद की फोटो (वैकल्पिक, अधिकतम 4 MB)")}
                     <input
                       name="photo"
                       type="file"

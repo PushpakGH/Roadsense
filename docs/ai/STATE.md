@@ -1,5 +1,9 @@
 # Current state — 2026-12-03
 
+## CivicFix current hardening — 2026-12-03
+
+Implemented stable first-load globe layout, accurate loading/empty/error states, Insights scrollbar fix and screened report captions. Added shared Mongo auth rate limits, safe index/connection lifecycle, patched dependencies, Node 24 LTS, safe error logs/request IDs and security headers. Local evidence: 235 API tests, 10 frontend tests, build, phone/tablet/desktop inspection, delayed-load/failure recovery and photo-to-resolution/reopen browser journey. See docs/civicfix/TESTING_REVIEW.md for the audit and real-production operational gates. Hosted release evidence is recorded in apps/api/CIVICFIX_DEPLOY.md after verification. Older checkpoints below remain historical.
+
 ## CivicFix deployment
 
 Testing recommendations integrated and deployed on 2026-12-03: officer Trends/hotspots, queue priority/due/overdue, owner seven-day Not fixed/reopen flow, officer reopen alerts, photo-evidence labels/counts and corrected seeded clusters. Local verification: 230 API tests, 3 preview-metric tests, build, real photo→resolution→reopen journey and responsive/Hindi/dark/failure states passed. The hosted photo→assignment→resolution→reopen→officer-alert journey also passed on the submitted URL; temporary test accounts were then deactivated. Use `npm run civicfix:preview` for an isolated real-API demo; see [TESTING_REVIEW.md](../civicfix/TESTING_REVIEW.md).

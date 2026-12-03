@@ -13,14 +13,14 @@ export function Pulse() {
   const [view,setView]=useState('map');
   const pulse = useData("/city-pulse",{refetchInterval:30000}),
     recent = useData("/reports?pageSize=6",{refetchInterval:30000}),
-    // The API returns metrics nested and bounded pins without a location label.
+    // Bounded pins carry screened text and approximate points only.
     p = useMemo(()=>pulse.data
       ? {
           ...pulse.data.metrics,
           gallery: pulse.data.gallery,
           pins: (pulse.data.pins || []).map((pin) => ({
             ...pin,
-            location: { indicator: "approximate", label: t("Approximate location", "अनुमानित स्थान"), point: pin.point },
+            location: { indicator: "approximate", label: pin.locationLabel || t("Approximate location", "अनुमानित स्थान"), point: pin.point },
           })),
         }
       : {},[pulse.data,lang]);
@@ -35,7 +35,7 @@ export function Pulse() {
             <Link href="/reports">{t("Explore reports", "रिपोर्ट देखें")} <ArrowUpRight size={16}/></Link>
           </div>
         </div>
-        <ReportRadar rows={p.pins} />
+        <ReportRadar rows={p.pins} loading={pulse.isPending} error={!pulse.data && pulse.error} onRetry={()=>pulse.refetch()} />
       </div>
       <section className="weekBand" aria-label={t("Weekly report statistics", "साप्ताहिक रिपोर्ट के आँकड़े")}>
         <div className="weekLabel"><span>{t("This week", "इस सप्ताह")}</span><small>{t("Since Monday · UTC", "सोमवार से · UTC")}</small></div>

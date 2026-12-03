@@ -1,0 +1,29 @@
+name: CivicFix quality
+on:
+  pull_request:
+  push:
+    branches: [main, feat/civicfix-frontend, 'codex/**']
+permissions:
+  contents: read
+concurrency:
+  group: civicfix-quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Frontend state and deployment checks
+        run: npm --workspace apps/web test
+      - name: Legacy authentication helpers
+        run: npm --workspace apps/api test
+      - name: CivicFix integration with disposable MongoDB
+        run: npm --workspace apps/api run civicfix:test
+      - name: Production frontend build
+        run: npm run build

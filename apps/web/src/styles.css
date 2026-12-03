@@ -14,6 +14,7 @@
 }
 body {
   margin: 0;
+  --page-gutter: clamp(20px, 4vw, 48px);
 }
 a {
   color: inherit;
@@ -96,6 +97,19 @@ header {
   gap: 60px;
   padding: 22px 36px;
   min-height: 88px;
+}
+/* Keep the page frame within the viewport, including browser zoom and safe areas.
+   The shared gutter aligns the officer header actions with the content below. */
+body .headerInner,
+body main {
+  inline-size: 100%;
+  max-inline-size: 1272px;
+  min-inline-size: 0;
+  padding-inline-start: max(var(--page-gutter), env(safe-area-inset-left));
+  padding-inline-end: max(var(--page-gutter), env(safe-area-inset-right));
+}
+body .headerInner {
+  gap: clamp(8px, 2vw, 32px);
 }
 .brand {
   font-size: 27px;

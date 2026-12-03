@@ -186,12 +186,11 @@ html[lang="hi"] .pulseIntro h1 {letter-spacing: -.055em; font-size: clamp(46px, 
 .orbitField {overflow: hidden; isolation: isolate}
 .orbitField::before {content: ""; position: absolute; inset: 7%; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, light-dark(#9bbdb645, #608c8530), transparent 68%); opacity: .35; transform: scale(.7); transition: opacity 1100ms ease, transform 1100ms cubic-bezier(.4,0,.2,1)}
 .zoomed .orbitField::before {opacity: 1; transform: scale(1.3)}
-.sphere {--magnification: .7; transform: scale(var(--magnification)); transition: transform 950ms cubic-bezier(.4,0,.2,1)}
-.zoomed .sphere, .hasScene .sphere {--magnification: 1}
-.hasScene .sphere {transform: none; transition: none}
+.sphere {transform:none}
+.staticGlobe {transform:scale(.7)}
 .radar .reportPin {
   position: absolute; width: 18px; height: 18px; min-height: 0; padding: 0;
-  transform: translate(-50%, -50%) scale(calc(1 / var(--magnification)));
+  transform: translate(-50%, -50%) scale(1);
   transition: transform 850ms cubic-bezier(.22,.68,.21,1);
   border-radius: 50%; background: transparent; border: none; z-index: 2;
 }
@@ -250,13 +249,13 @@ html[lang="hi"] .pulseIntro h1 {letter-spacing: -.055em; font-size: clamp(46px, 
 /* Scrolling public dispatches sit behind the circular India detail view. */
 .radarActions {display:flex; align-items:center}
 .radarActions button {width:40px}
-.orbitField:has(.reportStreams) {
+.orbitField {
   min-height: clamp(300px, 28vw, 365px);
   justify-items: end;
   padding: 14px 3%;
   border-block: 1px solid var(--border);
 }
-.orbitField:has(.reportStreams) .sphere {width:min(50%,320px)}
+.orbitField .sphere {width:min(50%,320px)}
 .globeCanvas {border-radius:50%; overflow:hidden}
 .globeCanvas:focus-visible {outline-offset:-3px}
 .reportStreams {position:absolute; inset:12px 0; display:grid; align-content:space-around; overflow:hidden; pointer-events:none; mask-image:linear-gradient(to right,transparent,#000 3%,#000 41%,transparent 72%)}
@@ -276,22 +275,37 @@ html[lang="hi"] .pulseIntro h1 {letter-spacing: -.055em; font-size: clamp(46px, 
 /* Give each story room to breathe on narrow panels, including tablet split views. */
 .radar {container-type:inline-size}
 @container (max-width:450px) {
-  .orbitField:has(.reportStreams) {
+  .orbitField {
     min-height: 0;
     grid-template-rows: auto auto;
     justify-items: center;
     row-gap: 8px;
     padding: 10px 0 14px;
   }
-  .orbitField:has(.reportStreams) .sphere {grid-row:1; width:min(62%,208px)}
+  .orbitField .sphere {grid-row:1; width:min(62%,208px)}
   .reportStreams {
     position:relative; inset:auto; grid-row:2; width:100%; gap:5px;
     mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent);
   }
   .streamGroup {gap:7px; padding-right:7px}
-  .streamCard {width:auto; max-width:290px; padding:5px 9px; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:7px}
+  .streamCard {height:28px;width:auto; max-width:290px; padding:5px 9px; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:7px}
   .streamCard small {max-width:115px}
   .streamCard strong {display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .streamCard span {display:none}
   .orbitField::before {inset:0 0 30%}
 }
+
+/* Reserve the final composition before report data or WebGL arrive. */
+.radarFeed {min-height:51px}
+.globeSkeleton {position:absolute;inset:18%;border:1px solid var(--border);border-radius:50%;background:radial-gradient(circle at 35% 30%,light-dark(#d0e2dd,#203238),light-dark(#e7eeea,#152024));display:grid;place-items:center;color:var(--muted);font-size:12px;text-align:center;padding:18px}
+.streamPlaceholders {opacity:.38;min-height:94px}
+.streamPlaceholder {height:88px;width:202px;display:grid;align-content:center;gap:8px;border:1px solid var(--border);border-radius:7px;padding:12px;background:var(--surface)}
+.streamPlaceholder i {height:6px;border-radius:2px;background:var(--border);width:85%}.streamPlaceholder i:first-child {width:55%}.streamPlaceholder i:last-child {width:65%}
+.globeCanvas.ready {animation:map-reveal 160ms ease-out both}
+@keyframes map-reveal {from{opacity:0}to{opacity:1}}
+@container (max-width:450px){.streamPlaceholder{height:28px;width:290px;display:flex;align-items:center;padding:5px 9px;gap:9px}.streamPlaceholder i{width:50%}.streamPlaceholder i:first-child{width:35%}.streamPlaceholder i:last-child{display:none}}
+@media(prefers-reduced-motion:reduce){.globeCanvas.ready{animation:none}}
+
+.routeLoading{min-height:55vh;display:grid;place-content:center;gap:18px;color:var(--muted)}
+.routeLoading:before{content:"";display:block;width:200px;height:6px;border-radius:3px;background:var(--border)}
+.sessionPlaceholder{display:inline-block;width:96px;height:20px;border-radius:4px;background:var(--border);opacity:.45}

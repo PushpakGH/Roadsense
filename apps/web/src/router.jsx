@@ -30,12 +30,15 @@ function NotFound() {
     </div>
   );
 }
-function RouteError({ reset }) {
+function RouteError({ error, reset }) {
   useLocale();
   return (
     <div role="alert">
       <h1>{t("This page could not load", "यह पृष्ठ लोड नहीं हो सका")}</h1>
-      <button onClick={reset}>{t("Try again", "फिर प्रयास करें")}</button>
+      <button onClick={() => {
+        if (/dynamically imported module|Loading chunk|Failed to fetch.*module|Importing a module script/i.test(error?.message || "")) window.location.reload();
+        else reset();
+      }}>{t("Try again", "फिर प्रयास करें")}</button>
     </div>
   );
 }

@@ -37,6 +37,16 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
+  useEffect(() => {
+    const title = isOfficer
+      ? (path === "/officer/insights" ? t("Service overview", "सेवा की स्थिति") : t("Officer desk", "अधिकारी कक्ष"))
+      : isMine ? t("My reports", "मेरी रिपोर्ट")
+      : path === "/login" ? t("Sign in", "प्रवेश करें")
+      : path === "/register" ? t("Create account", "खाता बनाएँ")
+      : parts[0] === "reports" ? t("Public reports", "सार्वजनिक रिपोर्ट")
+      : t("City Pulse", "शहर की नब्ज़");
+    document.title = title + " · CivicFix";
+  }, [path, language]);
   async function logout() {
     try {
       await logoutMutation.mutateAsync({ path: "/auth/logout", body: {} });
@@ -137,7 +147,7 @@ export default function App() {
             >
               {t("Explore reports", "रिपोर्ट देखें")}
             </Link>
-            {!user && (
+            {!session.isPending && !user && (
               <Link
                 href="/register"
                 className={path === "/register" ? "active" : ""}
@@ -145,6 +155,7 @@ export default function App() {
                 {t("Create account", "खाता बनाएँ")}
               </Link>
             )}
+            {session.isPending && <span className="sessionPlaceholder" aria-label="Checking session" role="status"/>}
             {user && (
               <Link
                 className={protectedPage ? "active" : ""}
@@ -167,7 +178,7 @@ export default function App() {
             >
               {lang === "en" ? "हिन्दी" : "English"}
             </button>
-            {user ? (
+            {session.isPending ? <span className="sessionPlaceholder" aria-hidden="true"/> : user ? (
               <button aria-label="Sign out" title="Sign out" onClick={logout}>
                 <LogOut size={17} />
                 <span className="accountName">
@@ -190,7 +201,7 @@ export default function App() {
         )}
         <Suspense
           fallback={
-            <p role="status">{t("Loading page…", "पृष्ठ लोड हो रहा है…")}</p>
+            <div className="routeLoading" role="status">{t("Loading page…", "पृष्ठ लोड हो रहा है…")}</div>
           }
         >
           {page}

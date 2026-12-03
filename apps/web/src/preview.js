@@ -194,6 +194,8 @@ export async function preview(path, method, body) {
           category: r.category,
           status: r.status,
           point: r.location.point,
+          description: r.description?.slice(0,240) || "",
+          locationLabel: r.location.label,
         })),
       gallery: [],
       metrics: {

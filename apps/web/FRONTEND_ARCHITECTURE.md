@@ -27,3 +27,8 @@ The transport forwards Query's AbortSignal, requests no-store JSON, keeps CSRF i
 ## Hosted checkpoint
 
 Feature commit `6625f43` is deployed as ready Preview `dpl_EPZMgXYRw8rcqGzzEdXv8FSVCVCD` at the existing submitted https://civicfix-14ssiuwmu-binary-owl4.vercel.app through the stable-alias rewrite. Anonymous health returned DB/storage healthy. Live Chrome repeated the production navigation measurement: only entry + account JavaScript on login, no Leaflet/globe/fixture downloads on login/list, one list read and one session read for list→detail→Back, pagination/history preserved, zero page errors and no document reload. No hosted fixture reseed or account/provider changes were made. The complete protected workflow and simulated expiry were exercised against the disposable local API, not against hosted accounts in this frontend milestone.
+
+
+## Loading and release invariants
+
+Reserve the globe's final layout before data/WebGL arrive; never select grid dimensions from the presence of fetched cards. Keep the poster for failure, and keep loading/empty/error distinct. Don't show guest navigation while session identity is pending. Scope header link decoration to avoid overflow in secondary navigation. Original and after-photo inputs share PHOTO_MAX_BYTES (4 MiB). Vercel CSP permits only self-hosted active content and hashes the early theme script; update/test that hash if the inline bootstrap changes. Screened pin excerpts/labels come from the public projection; no name/contact may be reconstructed from private data. Read docs/civicfix/TESTING_REVIEW.md for the current release audit.

@@ -2,7 +2,11 @@
 
 Use `docs/CONTEXT_INDEX.md` and `docs/START_HERE.md`; context is intentionally split by concern. Do not repeat completed browser checks unless code changes affect them.
 
-## Current workflow
+## Current CivicFix handoff — 2026-12-03
+
+Active product is CivicFix. Read docs/civicfix/START_HERE.md, CONTRACT.md and TESTING_REVIEW.md before the historical RoadSense workflow below. Loading/Insights fixes and integrated API hardening are implemented and locally verified (235 API tests on Node 24, 10 frontend tests, build, responsive/failure/real photo workflow). Runtime is Node 24 LTS. Use CIVICFIX_DEMO_PASSWORD with npm run civicfix:preview for disposable real API data. Keep the exact submitted hostname civicfix-14ssiuwmu-binary-owl4.vercel.app through its existing stable-alias rewrite. No hosted database reset, credentials in docs or unreviewed default-branch push. Production operational gaps are explicit in TESTING_REVIEW.md; verify current deployment notes before claiming hosted status.
+
+## Historical RoadSense workflow
 
 For Windows local development, use `npm run dev:local`; it starts or reuses local MongoDB and then starts web/API. First-run setup creates the admin; normal sign-in uses the email and password stored in MongoDB. See `docs/LOCAL_FIELD_TEST.md` for setup and local data paths.
 

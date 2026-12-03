@@ -3,7 +3,7 @@ import {Link,navigate} from "./navigation.jsx";
 import React, { useState,useEffect } from "react";
 import { Camera, LocateFixed, ArrowLeft } from "lucide-react";
 import { announce } from "@ui-sdk/core";
-import { api, categories, errorText } from "./data.js";
+import { api, categories, errorText, PHOTO_MAX_BYTES } from "./data.js";
 import { Heading, label, t } from "./ui.jsx";
 import CityMap from "./CityMap.jsx";
 import { Nearby } from "./Extras.jsx";
@@ -56,10 +56,10 @@ export function ReportForm({ existing }) {
     if (!file) return;
     if (
       !["image/jpeg", "image/png"].includes(file.type) ||
-      file.size > 5 * 1024 * 1024
+      file.size > PHOTO_MAX_BYTES
     ) {
       setError(
-        t("Choose a JPEG or PNG under 5 MB.", "5 MB से छोटी JPEG या PNG चुनें।"),
+        t("Choose a JPEG or PNG under 4 MB.", "4 MB से छोटी JPEG या PNG चुनें।"),
       );
       e.target.value = "";
       return;
@@ -180,6 +180,7 @@ export function ReportForm({ existing }) {
               onChange={selectPhoto}
             />
           </label>
+          <p className="quiet">{t("JPEG or PNG · Up to 4 MB", "JPEG या PNG · अधिकतम 4 MB")}</p>
           {preview && (
             <div>
               <img

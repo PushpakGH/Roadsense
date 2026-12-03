@@ -29,12 +29,12 @@ function project({ lat, lng }) {
   const a = radians(lat), b = radians(lng - 70), c = radians(20);
   return {
     visible: Math.sin(a) * Math.sin(c) + Math.cos(a) * Math.cos(b) * Math.cos(c) > 0,
-    left: 50 + 45.625 * Math.cos(a) * Math.sin(b),
-    top: 50 - 45.625 * (Math.sin(a) * Math.cos(c) - Math.cos(a) * Math.cos(b) * Math.sin(c)),
+    left: 50 + 31.9375 * Math.cos(a) * Math.sin(b),
+    top: 50 - 31.9375 * (Math.sin(a) * Math.cos(c) - Math.cos(a) * Math.cos(b) * Math.sin(c)),
   };
 }
 
-export function ReportRadar({ rows }) {
+export function ReportRadar({ rows, loading = false, error = null, onRetry }) {
   useLocale();
   const dark = useSyncExternalStore(subscribeTheme, darkTheme);
   const reports = useMemo(() => (rows || []).filter(r => r.publicId && validPoint(r.location?.point)), [rows]);
@@ -44,6 +44,8 @@ export function ReportRadar({ rows }) {
   const [zoomed, setZoomed] = useState(false);
   const [near, setNear] = useState(false);
   const [ready, setReady] = useState(false);
+  const [unavailable,setUnavailable]=useState(false);
+  const [attempt,retryScene]=useState(0);
   const [inspected, inspect] = useState(null);
   const section = useRef(null), host = useRef(null), scene = useRef(null);
   const markers = useRef(new Map());
@@ -74,10 +76,15 @@ export function ReportRadar({ rows }) {
   }, []);
   useEffect(() => {
     if (!near) return;
-    let active = true;
+    let active = true, failed = false;
+    setUnavailable(false);
+    setPosterReady(false);
     const restore = () => {
-      if (!active) return;
+      if (!active || failed) return;
+      failed = true;
+      clearTimeout(timeout);
       setReady(false);
+      setUnavailable(true);
       for (const { node, point } of markers.current.values()) place(node, project(point));
     };
     function place(node, position) {
@@ -85,14 +92,15 @@ export function ReportRadar({ rows }) {
       node.style.top = position.top + "%";
       node.hidden = !position.visible;
     }
+    const timeout = setTimeout(restore, 10000);
     import("./globeScene.js").then(({ mountGlobe }) => {
-      if (!active) return;
+      if (!active || failed) return;
       scene.current = mountGlobe(host.current, restore, transform => {
         for (const { node, point } of markers.current.values()) place(node, transform(point));
-      }, () => { if (active) setReady(true); }, darkTheme());
+      }, () => { clearTimeout(timeout); if (active && !failed) setReady(true); }, darkTheme());
     }).catch(restore);
-    return () => { active = false; scene.current?.dispose(); scene.current = null; };
-  }, [near]);
+    return () => { active = false; clearTimeout(timeout); scene.current?.dispose(); scene.current = null; };
+  }, [near,attempt]);
   useEffect(() => { if (ready) scene.current?.applyPalette(dark); }, [ready, dark]);
   useEffect(() => { if (ready) scene.current?.redraw(); }, [ready, reports]);
   useEffect(() => { if (ready) scene.current?.setFocused(zoomed); }, [ready, zoomed]);
@@ -138,8 +146,9 @@ export function ReportRadar({ rows }) {
           aria-label={paused ? t("Resume report feed", "रिपोर्ट फ़ीड चलाएँ") : t("Pause report feed", "रिपोर्ट फ़ीड रोकें")}>
           {paused ? <Play size={15}/> : <Pause size={15}/>}
         </button>}
-      <Button variant="ghost" aria-label={t("Recenter map", "मानचित्र फिर से केंद्रित करें")} onClick={() => {
+      <Button variant="ghost" aria-label={unavailable ? t("Retry interactive map","इंटरैक्टिव नक्शा फिर लोड करें") : t("Recenter map", "मानचित्र फिर से केंद्रित करें")} onClick={() => {
         resetView(); scene.current?.setFocused(false);
+        if(unavailable)retryScene(value=>value+1);
       }}><LocateFixed size={17}/></Button>
       </div>
     </div>
@@ -156,7 +165,7 @@ export function ReportRadar({ rows }) {
               {cards.map((r, i) => {
                 const caption = publicCaption(r);
                 return <div className="streamCard" key={i}>
-                  <small>{caption.name} · {label(r.category)}</small>
+                  <small>{r.publicId} · {label(r.category)}</small>
                   <strong>{caption.description}</strong>
                   <span><MapPin size={11}/>{caption.location}</span>
                 </div>;
@@ -165,8 +174,10 @@ export function ReportRadar({ rows }) {
           </div>;
         })}
       </div>}
-      <div className="sphere">
-        <img fetchpriority="high" onLoad={() => setPosterReady(true)} src={dark ? globeImage : lightGlobeImage} width="600" height="600" alt={t("Globe centred on India", "भारत पर केंद्रित ग्लोब")}/>
+      {!reports.length && <div className="reportStreams streamPlaceholders" aria-hidden="true">{loading&&[0,1,2].map(lane=><div className="streamPlaceholder" key={lane}><i/><i/><i/></div>)}</div>}
+      <div className="sphere" aria-busy={!ready&&!unavailable}>
+        {!ready&&!unavailable && <div className="globeSkeleton"><span>{t("Preparing map…","नक्शा तैयार हो रहा है…")}</span></div>}
+        {unavailable && <img className="staticGlobe" onLoad={() => setPosterReady(true)} src={dark ? globeImage : lightGlobeImage} width="600" height="600" alt={t("Static globe centred on India", "भारत पर केंद्रित स्थिर ग्लोब")}/>}
         <div ref={host} className={"globeCanvas" + (ready ? " ready" : "")} tabIndex={ready ? 0 : -1}
           role="img" aria-label={t("Globe. Use arrow keys to rotate.", "ग्लोब। घुमाने के लिए तीर कुंजियाँ दबाएँ।")}
           onKeyDown={e => {
@@ -174,7 +185,7 @@ export function ReportRadar({ rows }) {
               e.preventDefault(); scene.current?.turn(e.key === "ArrowLeft" ? -1 : 1);
             }
           }}/>
-        {(ready || posterReady) && reports.map(r => {
+        {(ready || (unavailable && posterReady)) && reports.map(r => {
           const position = project(r.location.point);
           return <button key={r.publicId} type="button" className={"reportPin" + (report === r ? " selected" : "")}
             ref={node => { if (node) markers.current.set(r.publicId, { node, point: r.location.point }); else markers.current.delete(r.publicId); }}
@@ -196,7 +207,7 @@ export function ReportRadar({ rows }) {
     <div className="radarFeed">
       {report ? <Link className="signalLink" href={"/reports/" + encodeURIComponent(report.publicId)}>
         <span className="signalNumber">{report.publicId}</span><strong>{label(report.category)} <span>· {publicCaption(report).location}</span></strong><ArrowUpRight size={15}/>
-      </Link> : <span>{t("No mapped reports", "मानचित्र पर कोई रिपोर्ट नहीं")}</span>}
+      </Link> : loading ? <span role="status">{t("Loading reports…","रिपोर्ट लोड हो रही हैं…")}</span> : error ? <span role="status">{t("Reports unavailable.","रिपोर्ट उपलब्ध नहीं हैं।")} <button onClick={onRetry}>{t("Retry","फिर प्रयास करें")}</button></span> : <span>{t("No mapped reports", "मानचित्र पर कोई रिपोर्ट नहीं")}</span>}
 
     </div>
   </section>;

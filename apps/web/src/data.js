@@ -1,3 +1,4 @@
+export const PHOTO_MAX_BYTES = 4 * 1024 * 1024;
 import { categories, statuses, officers } from "./constants.js";
 export { categories, statuses, officers };
 export async function choosePersona(user) {
@@ -18,7 +19,7 @@ const codeText = {
   TAKEN: "is already in use",
   NOT_ALLOWED: "is not allowed",
   INVALID_PHOTO: "must be a JPEG or PNG photo",
-  PHOTO_TOO_LARGE: "is larger than 5 MB",
+  PHOTO_TOO_LARGE: "is larger than 4 MB",
   PHOTO_TOO_MANY_PIXELS: "has too many pixels",
   OUT_OF_RANGE: "is out of range",
 };

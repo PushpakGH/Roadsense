@@ -74,7 +74,7 @@ test('processImage: GIF -> INVALID_PHOTO', async () => {
   }
 });
 
-test('processImage: too-large bytes (> 5MB) -> PHOTO_TOO_LARGE without decode', async () => {
+test('processImage: too-large bytes (> 4MB) -> PHOTO_TOO_LARGE without decode', async () => {
   // Create a 6MB buffer (all zeros).
   const largeBuffer = Buffer.alloc(6 * 1024 * 1024);
   try {

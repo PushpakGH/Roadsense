@@ -1,32 +1,30 @@
-// In-memory fixed-window limiter with a key cap. Per-process only: a multi-instance host needs a shared store.
-export function createRateLimiter({ limit, windowMs, maxKeys = 10000 }) {
-  const store = new Map(); // key -> {count, resetAt}
+import { createHmac } from 'node:crypto';
 
-  function entry(key, nowMs) {
-    const current = store.get(key);
-    if (current && current.resetAt > nowMs) return current;
-    store.delete(key);
-    return null;
-  }
-
-  function prune(nowMs) {
-    for (const [key, value] of store) if (value.resetAt <= nowMs) store.delete(key);
-    while (store.size > maxKeys) store.delete(store.keys().next().value);
-  }
-
+// Shared fixed windows survive cold starts. TTL is cleanup; bucket keys enforce
+// expiry immediately even before Mongo's TTL sweeper runs. Store no raw IP/email.
+export function createRateLimiter({ model, scope, secret, limit, windowMs }) {
+  const bucket = nowMs => Math.floor(nowMs / windowMs);
+  const keyFor = (key, nowMs) => createHmac('sha256', secret)
+    .update(JSON.stringify([scope, key, bucket(nowMs)])).digest('hex');
+  const resetAt = nowMs => new Date((bucket(nowMs) + 1) * windowMs);
   return {
-    /** True when the key has reached the limit in the current window. */
-    blocked(key, nowMs) {
-      const current = entry(key, nowMs);
-      return Boolean(current && current.count >= limit);
+    async blocked(key, nowMs) {
+      const row = await model.findById(keyFor(key, nowMs)).select('count').lean();
+      return Boolean(row && row.count >= limit);
     },
-    /** Record one attempt for the key. */
-    hit(key, nowMs) {
-      const current = entry(key, nowMs) || { count: 0, resetAt: nowMs + windowMs };
-      current.count += 1;
-      store.set(key, current);
-      if (store.size > maxKeys) prune(nowMs);
+    async consume(key, nowMs) {
+      const _id = keyFor(key, nowMs);
+      const update = { $inc: { count: 1 }, $setOnInsert: { resetAt: resetAt(nowMs) } };
+      let row;
+      try {
+        row = await model.findOneAndUpdate({ _id }, update, { upsert: true, new: true });
+      } catch (error) {
+        if (error?.code !== 11000) throw error;
+        // Concurrent first attempts from separate instances can race on upsert.
+        row = await model.findOneAndUpdate({ _id }, { $inc: { count: 1 } }, { new: true });
+      }
+      return row.count <= limit;
     },
-    reset(key) { store.delete(key); }
+    retryAfter(nowMs) { return Math.max(1, Math.ceil((resetAt(nowMs).getTime() - nowMs) / 1000)); }
   };
 }

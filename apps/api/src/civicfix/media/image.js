@@ -9,12 +9,12 @@ import { LIMITS } from '../constants.js';
  *
  * @param {Buffer} buffer - raw image bytes
  * @returns {Promise<{buffer: Buffer, contentType: 'image/jpeg'|'image/png', width: number, height: number, bytes: number}>}
- * @throws {ApiError} 413 PHOTO_TOO_LARGE (> 5MB bytes), 400 INVALID_PHOTO, or 400 PHOTO_TOO_MANY_PIXELS
+ * @throws {ApiError} 413 PHOTO_TOO_LARGE (> 4MB bytes), 400 INVALID_PHOTO, or 400 PHOTO_TOO_MANY_PIXELS
  */
 export async function processImage(buffer) {
   // Check raw buffer size first (before decoding).
   if (buffer.length > LIMITS.photoBytes) {
-    throw new ApiError(413, 'PAYLOAD_TOO_LARGE', 'Photo must be 5 MB or smaller.', { photo: 'PHOTO_TOO_LARGE' });
+    throw new ApiError(413, 'PAYLOAD_TOO_LARGE', 'Photo must be 4 MB or smaller.', { photo: 'PHOTO_TOO_LARGE' });
   }
 
   let image;

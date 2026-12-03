@@ -69,7 +69,7 @@ export async function getCityPulse(ctx) {
   // Get pins: visible reports with point, newest first, limit 500
   const pinFilter = { 'public.eligible': true, status: { $ne: 'withdrawn' }, 'public.point': { $exists: true } };
   const [pinsRaw, pinsTotal] = await Promise.all([
-    Report.find(pinFilter).select('publicId category status public.point').sort({ createdAt: -1, _id: -1 }).limit(500).lean(),
+    Report.find(pinFilter).select('publicId category status public.point public.description public.locationLabel').sort({ createdAt: -1, _id: -1 }).limit(500).lean(),
     Report.countDocuments(pinFilter) // true total, independent of the 500-pin bound
   ]);
 
@@ -77,6 +77,9 @@ export async function getCityPulse(ctx) {
     publicId: report.publicId,
     category: report.category,
     status: report.status,
+    // Only the screened projection, never canonical text or reporter identity.
+    description: (report.public.description || '').slice(0, 240),
+    locationLabel: report.public.locationLabel || '',
     point: {
       lat: report.public.point.coordinates[1],
       lng: report.public.point.coordinates[0]

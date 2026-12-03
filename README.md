@@ -10,7 +10,7 @@ For team development, **start at [the teammate/agent entry point](docs/civicfix/
 
 ## Run CivicFix locally
 
-Requires Node.js 20+ and `npm install`. For a disposable seeded demo using the real Express/MongoDB API, with no cloud credentials or existing MongoDB instance needed, run in PowerShell:
+Requires Node.js 24 LTS and `npm install`. For a disposable seeded demo using the real Express/MongoDB API, with no cloud credentials or existing MongoDB instance needed, run in PowerShell:
 
 ```powershell
 $env:CIVICFIX_DEMO_PASSWORD = Read-Host 'Choose a local demo password (8+ characters)'
@@ -33,7 +33,7 @@ RoadSense is a local road-inspection workspace for municipal operations teams. I
 
 For a complete no-cloud setup and phone-video workflow, see [Local field test](docs/LOCAL_FIELD_TEST.md). Local media storage is the default; no cloud account is required.
 
-Requirements: Node.js 20+, Python 3.10+, MongoDB Community Server. Model setup details and checksum are in [the model card](docs/MODEL_CARD.md). The local ONNX file is intentionally ignored by Git.
+Requirements: Node.js 24 LTS, Python 3.10+, MongoDB Community Server. Model setup details and checksum are in [the model card](docs/MODEL_CARD.md). The local ONNX file is intentionally ignored by Git.
 
 After installing dependencies and creating `apps/api/.env`, the easiest local start is `npm run dev:local`. It starts MongoDB on loopback using `storage/mongodb` (unless MongoDB is already listening), then starts the API and web app. The first browser visit opens one-time admin setup; create your own admin password there. Sign in with that email and password on later visits. Admins create Reporter and Inspector accounts through one-time invitation links in Workspace access. MongoDB logs are written under `storage/runtime`.
 

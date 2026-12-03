@@ -119,7 +119,7 @@ Visibility rule (ONE function, used everywhere): `public.eligible === true && st
 - `GET /reports/:publicId` → full `toPublicDTO(report,{detail:true})`; not visible/unknown → 404.
 - `GET /reports/:publicId/photos/:kind`: visible report AND ref exists AND `ref.publishable` AND (kind original, or kind after with status resolved) → sendPhoto; else 404.
   Rechecked on every read (no caching).
-- `GET /city-pulse` → `{timezone:'UTC', week:{start,end}, metrics:{reportedThisWeek, fixedThisWeek, averageDaysToFix: number|null}, pins:[{publicId, category, status, point:{lat,lng}}],
+- `GET /city-pulse` → `{timezone:'UTC', week:{start,end}, metrics:{reportedThisWeek, fixedThisWeek, averageDaysToFix: number|null}, pins:[{publicId, category, status, description, locationLabel, point:{lat,lng}}],
   pinsTotal, gallery:[{publicId, category, resolvedAt, photos:{original?, after}}], generatedAt}`.
   Metrics over ALL visible reports via countDocuments/aggregation (independent of pin/gallery limits): reported = createdAt in week; fixed = resolvedAt in week;
   average = mean(resolvedAt − createdAt in days) over reports resolved this week, `null` if none (never 0 for missing), round to 1 decimal.
@@ -176,3 +176,5 @@ Visibility rule (ONE function, used everywhere): `public.eligible === true && st
   Note: production config listens on `config.port` — Render injects PORT; verify index.js honours it.
 - `apps/api/CIVICFIX_DEPLOY.md`: hosted topology (Vercel frontend rewrite `/api/:path*` → API origin, before SPA fallback; Render/Node API; Atlas; Cloudinary), required env,
   cookie/CSRF notes (same-origin through rewrite ⇒ SameSite=Lax works), smoke checklist. No secrets.
+
+Pin descriptions are screened public excerpts capped at 240 characters. No reporter identity/contact/canonical text is added. Photos are limited to 4 MiB (20 MP decoded); multipart overhead must fit the Vercel function body limit.

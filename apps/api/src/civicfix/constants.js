@@ -30,7 +30,7 @@ export const LIMITS = Object.freeze({
   phoneMax: 32,
   requestKeyMax: 100,
   searchMax: 100,
-  photoBytes: 5 * 1024 * 1024,
+  photoBytes: 4 * 1024 * 1024,
   photoPixels: 20_000_000
 });
 

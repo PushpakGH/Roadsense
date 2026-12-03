@@ -121,11 +121,19 @@ const receiptSchema = new Schema({
 });
 receiptSchema.index({ userId: 1, eventId: 1 }, { unique: true });
 
+const rateLimitSchema = new Schema({
+  _id: String,
+  count: { type: Number, required: true },
+  resetAt: { type: Date, required: true }
+}, { versionKey: false });
+rateLimitSchema.index({ resetAt: 1 }, { expireAfterSeconds: 0 });
+
 // Create (or reuse) a dedicated connection and its models.
 export function createModels(connection) {
   const m = (name, schema, collection) => connection.models[name] || connection.model(name, schema, collection);
   return {
     connection,
+    RateLimit: m('RateLimit', rateLimitSchema, 'auth_rate_limits'),
     User: m('User', userSchema, 'users'),
     Session: m('Session', sessionSchema, 'sessions'),
     Report: m('Report', reportSchema, 'reports'),
@@ -138,11 +146,20 @@ const cache = new Map();
 export async function connectModels(uri) {
   if (cache.has(uri)) return cache.get(uri);
   const promise = (async () => {
-    const connection = mongoose.createConnection(uri, { serverSelectionTimeoutMS: 5000 });
-    await connection.asPromise();
-    const models = createModels(connection);
-    await Promise.all(Object.values(models).filter(x => x?.syncIndexes).map(model => model.syncIndexes()));
-    return models;
+    const connection = mongoose.createConnection(uri, {
+      serverSelectionTimeoutMS: 5000, autoIndex: false,
+      maxPoolSize: 10, minPoolSize: 0, maxIdleTimeMS: 60000
+    });
+    try {
+      await connection.asPromise();
+      const models = createModels(connection);
+      // Add required indexes; never delete independently managed indexes on a cold start.
+      await Promise.all(Object.values(models).filter(x => x?.createIndexes).map(model => model.createIndexes()));
+      return models;
+    } catch (error) {
+      await connection.close().catch(() => {});
+      throw error;
+    }
   })();
   cache.set(uri, promise);
   promise.catch(() => cache.delete(uri));
@@ -153,5 +170,5 @@ export async function disconnectModels(uri) {
   const p = cache.get(uri);
   if (!p) return;
   cache.delete(uri);
-  try { (await p).connection.close(); } catch {}
+  try { await (await p).connection.close(); } catch {}
 }

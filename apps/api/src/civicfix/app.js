@@ -1,5 +1,6 @@
 // CivicFix Express app factory. Independent of the legacy RoadSense server.js.
 // Usable by a long-running Node host (index.js) or a serverless adapter (export createApp).
+import { randomUUID } from 'node:crypto';
 import cors from 'cors';
 import express from 'express';
 import { ApiError, errorHandler } from './errors.js';
@@ -21,6 +22,8 @@ export async function createApp(config, deps = {}) {
   if (config.trustProxy) app.set('trust proxy', config.trustProxy);
   app.use(cors({ origin: (origin, cb) => cb(null, !origin || config.allowedOrigins.includes(origin)), credentials: true }));
   app.use((req, res, next) => {
+    req.requestId = randomUUID();
+    res.setHeader('X-Request-ID', req.requestId);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'same-origin');

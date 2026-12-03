@@ -69,4 +69,14 @@ Demo SLA category targets: water leak 24h/severity 4, pothole 48h/3, garbage 48h
 
 Proposed nearby: same category, published/open, 150m from approximate point; permit independent reports. Hotspots: eight-week protected points, approximately 250m cells, minimum two reports. Label cells as counts of reports, not verified incidents or precise density measurements. Define geographic cell math and boundary tests before implementation.
 
-Text limits and decoded-image pixel limits must be frozen with fixtures before slice 1. Recommend description 10–2000 chars, public note 1–2000, landmark 200, display name 2–80, password 8–128, photos 5MB/20MP; API and UI share the accepted constants. Preserve user text with safe escaping; no arbitrary remote file URL input.
+Text limits and decoded-image pixel limits must be frozen with fixtures before slice 1. Recommend description 10–2000 chars, public note 1–2000, landmark 200, display name 2–80, password 8–128, photos 4MB/20MP; API and UI share the accepted constants. Preserve user text with safe escaping; no arbitrary remote file URL input.
+
+
+## Integrated release hardening — 2026-12-03
+
+Coordinated frontend/backend update under the user's full-project hardening request:
+- Photos: maximum **4 MiB / 20 MP** for original and after-photo, so multipart requests remain below the free Vercel function body ceiling. Both UI forms validate before submission. Existing stored photos remain readable.
+- City Pulse pins add `description` (screened public excerpt, at most 240 characters) and `locationLabel` (screened label). Existing `publicId`, category, status and approximate point remain. Never add reporter name, email, phone or canonical text to pins.
+- Authentication throttles use MongoDB `auth_rate_limits`, HMAC identifiers scoped per route/IP/email/window and a TTL index. They survive cold starts and multiple instances; expired windows stop counting immediately. Registration counts attempts; login counts failures. HTTP 429 includes `Retry-After`.
+- API responses include a server-generated `X-Request-ID`. Unexpected-error logs exclude exception messages/stacks/input; field-error codes remain stable after Zod 4 migration.
+- Supported deployment runtime: Node.js 24 LTS. Connection pools are bounded; startup adds declared indexes without dropping independently managed ones. No destructive migration or hosted data reset is required.

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { hashPassword, verifyPassword } from '../../auth.js';
-import { badRequest, parseOr400, throttled, unauthenticated, asyncRoute, ApiError } from '../errors.js';
+import { parseOr400, throttled, asyncRoute, ApiError } from '../errors.js';
 import { LIMITS } from '../constants.js';
 import { issueSession, clearSessionCookie, csrfFor, revokeSession } from './tokens.js';
 import { createRateLimiter } from './rate-limit.js';
@@ -8,20 +8,19 @@ import { createRateLimiter } from './rate-limit.js';
 export async function register(api, ctx) {
   const { config, models, now } = ctx;
 
-  // Rate limiters are isolated per app instance. Limits come from config (same code path in every env).
-  const registerLimiter = createRateLimiter({ limit: config.rateLimits.registerPerHour, windowMs: 3600 * 1000 });
-  const loginIpLimiter = createRateLimiter({ limit: config.rateLimits.loginFailures, windowMs: 15 * 60 * 1000 });
-  const loginEmailLimiter = createRateLimiter({ limit: config.rateLimits.loginFailures, windowMs: 15 * 60 * 1000 });
+  // Shared Mongo counters survive serverless cold starts; scopes cannot collide.
+  const registerLimiter = createRateLimiter({ model: models.RateLimit, secret: config.jwt.secret, scope: 'register-ip', limit: config.rateLimits.registerPerHour, windowMs: 3600 * 1000 });
+  const loginIpLimiter = createRateLimiter({ model: models.RateLimit, secret: config.jwt.secret, scope: 'login-ip', limit: config.rateLimits.loginFailures, windowMs: 15 * 60 * 1000 });
+  const loginEmailLimiter = createRateLimiter({ model: models.RateLimit, secret: config.jwt.secret, scope: 'login-email', limit: config.rateLimits.loginFailures, windowMs: 15 * 60 * 1000 });
   // Real scrypt hash so unknown-email logins cost the same as wrong-password logins.
   const dummyHash = await hashPassword(`dummy-${Math.random()}`);
 
   // Registration schema: strict, no extra keys
   const registerSchema = z.object({
-    displayName: z.string()
+    displayName: z.string().trim()
       .min(LIMITS.displayNameMin, 'Display name is too short.')
-      .max(LIMITS.displayNameMax)
-      .trim(),
-    email: z.string()
+      .max(LIMITS.displayNameMax),
+    email: z.string().trim()
       .max(LIMITS.emailMax)
       .email('Invalid email.')
       .transform(e => e.toLowerCase().trim()),
@@ -37,11 +36,11 @@ export async function register(api, ctx) {
 
   // Login schema
   const loginSchema = z.object({
-    email: z.string()
+    email: z.string().trim()
       .max(LIMITS.emailMax)
       .email()
       .transform(e => e.toLowerCase().trim()),
-    password: z.string().min(1)
+    password: z.string().min(1).max(LIMITS.passwordMax)
   });
 
   // Helper: build SessionResponse
@@ -65,39 +64,12 @@ export async function register(api, ctx) {
     const clientIp = getClientIp(req, config);
 
     const nowMs = now().getTime();
-    if (registerLimiter.blocked(clientIp, nowMs)) {
+    if (!await registerLimiter.consume(clientIp, nowMs)) {
+      res.setHeader('Retry-After', registerLimiter.retryAfter(nowMs));
       throw throttled('Too many registration attempts. Try again later.');
     }
-    registerLimiter.hit(clientIp, nowMs);
 
-    // Parse and validate, with strict mode to reject extra keys
-    let payload;
-    try {
-      payload = registerSchema.parse(req.body);
-    } catch (err) {
-      // Map zod errors to field codes, handling extra keys
-      const fields = {};
-      for (const issue of err.issues) {
-        const key = issue.path.join('.') || '_';
-        if (issue.code === 'unrecognized_keys') {
-          // Extra keys like 'role' become 'NOT_ALLOWED'
-          for (const extraKey of issue.keys) {
-            fields[extraKey] = 'NOT_ALLOWED';
-          }
-        } else if (issue.code === 'too_small') {
-          fields[key] = issue.type === 'string' && issue.minimum > 1 ? 'TOO_SHORT' : 'REQUIRED';
-        } else if (issue.code === 'too_big') {
-          fields[key] = 'TOO_LONG';
-        } else if (issue.code === 'invalid_type') {
-          fields[key] = issue.received === 'undefined' ? 'REQUIRED' : 'INVALID';
-        } else if (issue.code === 'invalid_string') {
-          fields[key] = issue.validation === 'email' ? 'INVALID_EMAIL' : 'INVALID';
-        } else {
-          fields[key] = 'INVALID';
-        }
-      }
-      throw badRequest('Check the highlighted fields.', fields);
-    }
+    const payload = parseOr400(registerSchema, req.body);
 
     // Check for duplicate email (case-insensitive)
     const existing = await models.User.findOne({ email: payload.email });
@@ -107,14 +79,20 @@ export async function register(api, ctx) {
 
     // Hash password and create user
     const passwordHash = await hashPassword(payload.password);
-    const user = await models.User.create({
-      email: payload.email,
-      displayName: payload.displayName,
-      phone: payload.phone || null,
-      passwordHash,
-      role: 'resident',
-      active: true
-    });
+    let user;
+    try {
+      user = await models.User.create({
+        email: payload.email,
+        displayName: payload.displayName,
+        phone: payload.phone || null,
+        passwordHash,
+        role: 'resident',
+        active: true
+      });
+    } catch (error) {
+      if (error?.code === 11000) throw new ApiError(409, 'EMAIL_TAKEN', 'This email is already registered.', { email: 'TAKEN' });
+      throw error;
+    }
 
     // Issue session and return 201
     const { csrfToken, expiresAt } = await issueSession(ctx, user, res);
@@ -130,7 +108,8 @@ export async function register(api, ctx) {
 
     // Throttle FAILED attempts: N per 15 min per IP and per email.
     const nowMs = now().getTime();
-    if (loginIpLimiter.blocked(clientIp, nowMs) || loginEmailLimiter.blocked(payload.email, nowMs)) {
+    if (await loginIpLimiter.blocked(clientIp, nowMs) || await loginEmailLimiter.blocked(payload.email, nowMs)) {
+      res.setHeader('Retry-After', loginIpLimiter.retryAfter(nowMs));
       throw throttled('Too many login attempts. Try again later.');
     }
 
@@ -142,8 +121,7 @@ export async function register(api, ctx) {
 
     // Check conditions: user must exist and be active
     if (!user || !passwordValid || !user.active) {
-      loginIpLimiter.hit(clientIp, nowMs);
-      loginEmailLimiter.hit(payload.email, nowMs);
+      await Promise.all([loginIpLimiter.consume(clientIp, nowMs), loginEmailLimiter.consume(payload.email, nowMs)]);
       throw new ApiError(401, 'INVALID_CREDENTIALS', 'Invalid email or password.');
     }
 

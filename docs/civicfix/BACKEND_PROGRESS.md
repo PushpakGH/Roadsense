@@ -2,6 +2,8 @@
 
 ## Integrated testing recommendation checkpoint — 2026-12-03
 
+Feature commit `c30c655` is deployed as Preview `dpl_3gPmt1vyM2jLt2yfLEMfeKp9dNMh` through the submitted hostname. Live Cloudinary/Atlas journey passed photo creation, officer lifecycle, resident reopen and officer alert/read with priority +10. Two isolated test accounts were deactivated and sessions revoked. No shared database reset or credential changes were needed for this release.
+
 On the integrated frontend branch, added owner/version/clock-conditional seven-day reopen, private completion/evidence history, screened public reopen events, same active officer assignment, reopen-weighted triage in JS/Mongo, officer-scoped reopen notifications/read receipts, resolution evidence flags and insights no-after-photo count. Owner-list q/category filters now work without losing owner scope. Revised synthetic seeding produces three guaranteed 250 m cells and category-consistent labelled descriptions. No shared Atlas reset or breaking status/role change.
 
 Final full `civicfix:test` suite: 230 passed, 0 failed. Additional browser journey used a real disposable local API; both public privacy and resident/officer transition surfaces were checked. Contract extension is coordinated in CONTRACT.md/INTERFACES.md. The reusable `npm run civicfix:preview` launcher isolates its own MongoDB and temporary media, binds loopback, and sets the frontend to the real API. Details, verified source context and ward/moderation deferrals are in [TESTING_REVIEW.md](TESTING_REVIEW.md). Earlier checkpoints below are historical.

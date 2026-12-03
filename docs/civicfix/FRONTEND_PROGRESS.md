@@ -4,6 +4,8 @@ Branch: `feat/civicfix-frontend`.
 
 ## Testing recommendation integration — 2026-12-03
 
+Published feature commit `c30c655` to the existing submitted Vercel hostname via ready Preview `dpl_3gPmt1vyM2jLt2yfLEMfeKp9dNMh`. Hosted role journey and 390px officer page passed; deployment guide contains the exact evidence and rollback target. Temporary release-check accounts were deactivated after verification.
+
 Added a distinct `/officer/insights` Trends & hotspots page: six live counts, eight-week chart/exact-count table, category counts/nullable resolution averages, no-after-photo total, protected Leaflet cells and an unmapped count. Queue rows show priority/due/overdue, with explicit server sort choices. Hotspot list buttons focus cells and Show all resets the map. Resident resolved detail offers Not fixed with a retained reason, displays reopen history, and distinguishes absent from unpublished after-photo. Officers receive reopen notifications. Browser-only preview metrics now match the real aggregate shapes.
 
 Real local API browser journey passed photo submission, assignment/start/resolve, public timeline, owner reopen, officer alert/read and priority +10. Rendered 390/768/1440 views were inspected with no document overflow. Hindi/dark 390px and keyboard chart table passed; empty/null/API-error/tile-failure states passed with fault injection. Frontend build and 3 preview-metric tests pass. See [TESTING_REVIEW.md](TESTING_REVIEW.md) for full evidence, contract extension and deliberate ward/moderation deferrals. Earlier progress entries below are historical.

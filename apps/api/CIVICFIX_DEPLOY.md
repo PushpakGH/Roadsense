@@ -2,7 +2,13 @@
 
 ## Current verified deployment — 2026-12-03
 
-Main submitted URL: https://civicfix-14ssiuwmu-binary-owl4.vercel.app. The exact-host project CDN rewrite described below forwards it to the stable alias, now targeting ready preview `dpl_59Fq4c9XyiaGYkh8VvCvKEJCgMa7`. Both Express API and Vite frontend run in the same Vercel project. MongoDB uses Atlas; photos use Cloudinary authenticated assets.
+Main submitted URL: https://civicfix-14ssiuwmu-binary-owl4.vercel.app. The exact-host project CDN rewrite described below forwards it to the stable alias, now targeting ready preview `dpl_3gPmt1vyM2jLt2yfLEMfeKp9dNMh` (feature commit `c30c655`). Both Express API and Vite frontend run in the same Vercel project. MongoDB uses Atlas; photos use Cloudinary authenticated assets.
+
+The testing-recommendation release adds officer Trends/hotspots, queue due/priority/overdue indicators, seven-day owner reopen, officer reopen alerts, and accurate missing-after-photo labels/counts. Full local API regression passed 230 tests; preview metrics passed three tests; the frontend build passed. See [the review and acceptance evidence](../../docs/civicfix/TESTING_REVIEW.md).
+
+Hosted Chrome verification on the exact submitted hostname created one labelled report with a Cloudinary photo (`CF-SPPXQ7MB`), assigned it to an isolated test officer, started/resolved it without an after-photo, checked the public evidence label, reopened it from its owner account, and followed/read the officer alert. The current state was Assigned with one reopen event and priority 42 (age-adjusted baseline 32 + reopen boost 10). Eight trend weeks rendered at 390px without document overflow. The journey resumed the same report after an interruption rather than submitting duplicates. Both temporary release-check users were deactivated and their sessions revoked afterward. Existing hosted reports and provider settings were preserved; corrected cluster fixtures apply to new local seeded demos, not an Atlas reset.
+
+Rollback: reassign `civicfix-binary-owl4.vercel.app` to prior ready preview `dpl_59Fq4c9XyiaGYkh8VvCvKEJCgMa7` / `https://civicfix-omvupj4ex-binary-owl4.vercel.app`. The additive fields need no destructive migration. Rolling back the UI/API would hide reopen controls but does not erase already committed reopen history.
 
 Recovered a matching existing Cloudinary credential set from the user's signed-in product environment, verified it, updated the ignored local environment and the three Cloudinary Preview variables, and redeployed. Credential values remain outside source control. JWT and database settings were preserved. Anonymous `/api/health` through the exact submitted URL returned 200 with `db:ok`, `storage:ok` and `mediaProvider:cloudinary`.
 

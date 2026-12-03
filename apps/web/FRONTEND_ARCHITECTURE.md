@@ -32,3 +32,8 @@ Feature commit `6625f43` is deployed as ready Preview `dpl_EPZMgXYRw8rcqGzzEdXv8
 ## Loading and release invariants
 
 Reserve the globe's final layout before data/WebGL arrive; never select grid dimensions from the presence of fetched cards. Keep the poster for failure, and keep loading/empty/error distinct. Don't show guest navigation while session identity is pending. Scope header link decoration to avoid overflow in secondary navigation. Original and after-photo inputs share PHOTO_MAX_BYTES (4 MiB). Vercel CSP permits only self-hosted active content and hashes the early theme script; update/test that hash if the inline bootstrap changes. Screened pin excerpts/labels come from the public projection; no name/contact may be reconstructed from private data. Read docs/civicfix/TESTING_REVIEW.md for the current release audit.
+
+
+## Native globe optimisation
+
+The general ThreeGlobe/D3 layer is replaced with a native Three.js textured sphere, using the same country/India geography and deterministic baked land dots. scripts/civicfix-globe-assets.py regenerates globe-land.json from the retained source. A CanvasTexture is redrawn only for palette changes; existing OrbitControls, smooth focus/return, frame-driven marker projection and WebGL failure fallback remain. GPU textures/geometries/materials/controls are disposed. Observed scene bundle: 615.60 kB raw / 162.83 kB gzip (previously 1,895.26 / 549.50). Production build has no large-chunk advisory. Desktop overview/focus and return were inspected in Chrome before accepting this change.

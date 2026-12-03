@@ -71,7 +71,7 @@ The observed "old UI" was a real composition change: before data, the globe was 
 
 | Gate | Result | Evidence / limit |
 | --- | --- | --- |
-| Full CivicFix API | PASS | 235 tests on Node 24.23.0; disposable MongoDB/local media. Includes cross-instance throttling, concurrent counters, TTL-window expiry, input validation, custom-index preservation, screened pin excerpts and all existing owner/role/privacy/concurrency tests. Final pool/connection changes rechecked by the five hardening tests. |
+| Full CivicFix API | PASS | 239 tests on Node 24.23.0; disposable MongoDB/local media. Includes cross-instance throttling, concurrent counters, TTL-window expiry, input validation, custom-index preservation, screened pin excerpts and all existing owner/role/privacy/concurrency tests. Final pool/connection changes rechecked by the five hardening tests. Four production/default-boolean tests cover the Zod 4 transform/default change caught by hosted smoke testing. |
 | Frontend | PASS | 10 Node tests, production build. CSP test pins the exact early theme script hash. Existing state/cache/auth race/fixture checks retained. |
 | Dependencies | PASS | Full `npm audit --json`: 0 advisories after patching Express/body-parser, Mongoose, Multer, websocket dependencies, Sharp and Zod. This is a dated advisory check, not a security guarantee. |
 | Loading regression | PASS | Chrome delayed both City Pulse and scene imports. Globe coordinates and dimensions were identical before/after at 390, 820 and 1440 px. No false empty message. |
@@ -80,7 +80,7 @@ The observed "old UI" was a real composition change: before data, the globe was 
 | Full browser workflow | PASS | Real disposable API, 390 px: photo submission with landmark/no pin -> officer assign/start/note-only resolve -> public timeline -> resident reopen. Zero page errors on that journey. |
 | Legacy RoadSense | PARTIAL | Six helper tests pass; separate legacy auth integration skips because local MongoDB :27017 is unavailable. It is outside the deployed CivicFix service. |
 | CI automation | CONFIGURED / NOT RUN remotely | GitHub Actions uses Node 24, npm ci, frontend/helper/API tests and build; no credentials or hosted database. A successful local run does not claim a passing remote workflow. |
-| Hosted release | PENDING | Local checks do not establish hosted CSP, provider health or routing; append observed deployment evidence after release. |
+| Hosted release | PASS (scoped smoke) | Ready Preview dpl_J47NZaGuxt798E3bXPhX753KrCXQ through the exact submitted URL: healthy Atlas/Cloudinary, screened captions, auth denials, request IDs, matching theme CSP hash, assets/SPA routing. Phone globe/login/register rendered with zero page/CSP errors. Delayed API/scene loading on the exact submitted hostname measured 0 px globe shift at 390/1440 px, with 0.022 px/0 px container difference and no overflow. Full protected workflow remains local evidence for this revision; existing hosted data was preserved. |
 
 ### Production decision and remaining gates
 
@@ -93,3 +93,6 @@ Suitable for a controlled pilot after the hosted smoke check. Do not present thi
 - The lazy WebGL scene remains ~1.90 MB raw / 550 kB gzip. It is outside the entry route bundle and now has stable loading/fallback UI; a smaller renderer is a future measured optimisation, not a reason to remove the globe without approval.
 
 Art-direction refinement follows the applicable BinaryOwl and TasteSkill maintenance guidance: preserve the product's readable Chivo typography, saffron/green status vocabulary and data-first layout; avoid introducing a second visual design during loading. No vendor Taste inspector result is claimed. Artifacts/logs stay ignored under `apps/web/artifacts/`.
+
+
+Primary references used in hardening: [TasteSkill maintenance/design guidance](https://www.tasteskill.dev/docs), [Vercel function body limits](https://vercel.com/docs/functions/limitations), [CSP/security headers](https://vercel.com/docs/cdn-security/security-headers), [preview toolbar controls](https://vercel.com/docs/vercel-toolbar/managing-toolbar), [supported Node release policy](https://nodejs.org/en/about/previous-releases). The implementation/check evidence above comes from this repository and observed runs.

@@ -1,6 +1,15 @@
 # RoadSense task tracker
 
-## Completed
+## Current CivicFix release — 2026-12-03
+
+- [x] First-load globe/frame stability, accurate loading/error/empty states, Insights tab overflow and responsive page framing.
+- [x] Screened pin captions, shared Mongo auth limits, safe index/pool lifecycle, dependency fixes, Node 24 and security headers.
+- [x] 239 API tests on Node 24, 10 frontend tests, build, dated zero-advisory audit, responsive/failure/real-workflow browser verification.
+- [x] Ready Preview dpl_J47NZaGuxt798E3bXPhX753KrCXQ serves the exact submitted hostname; health/auth/CSP/assets and delayed-load geometry verified there.
+- [ ] Operational production gates: account recovery/verification, service-area/moderation policy, retention/restore, alert ownership and load/physical-device/accessibility evidence. See docs/civicfix/TESTING_REVIEW.md; don't infer completion from the pilot deployment.
+- [ ] GitHub push/remote CI for these local commits requires a later explicit push instruction; no default-branch push was made.
+
+## Historical RoadSense completed work
 
 - [x] Portable project/product/model/architecture/UI/continuation contexts split across docs.
 - [x] Local pothole-only ONNX model and provenance card; inference plumbing smoke recorded.

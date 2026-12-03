@@ -1,6 +1,31 @@
 # CivicFix Deployment Guide
 
-## Current verified deployment — 2026-12-03
+## Current verified release — 2026-12-03
+
+**Submitted URL:** https://civicfix-14ssiuwmu-binary-owl4.vercel.app
+
+It rewrites to `civicfix-binary-owl4.vercel.app`, now assigned to ready Preview `dpl_J47NZaGuxt798E3bXPhX753KrCXQ` / https://civicfix-2mtzam8iv-binary-owl4.vercel.app (application code through `25b301e`). Express API `/api/*` and Vite web `/*` remain in the same project; no vision service or inter-service binding is needed for CivicFix. Runtime is pinned to Node 24 LTS even if the project's default is newer.
+
+This release fixes first-load globe composition shifts, incorrect empty/loading states, Insights tab scrolling, empty marquee captions, session/route loading and responsive page framing. It adds shared Mongo login/registration throttles, safe index/connection lifecycle, patched dependencies, 4 MiB photos, security headers and safe request-ID logging. No credentials were rotated and existing Atlas/Cloudinary records were preserved.
+
+Evidence: 239 CivicFix API tests on Node 24, 10 frontend tests, six legacy helper tests, build and zero npm advisory findings. Rendered local phone/tablet/desktop, failure injection and the full photo -> assign -> start -> resolve -> reopen journey passed. Hosted smoke on **the exact submitted URL** passed: DB/storage healthy, 61 approximate pins with bounded screened excerpts, unauthenticated officer denial, failed-login behavior through the shared limiter, request IDs, CSP theme hash, JS asset and SPA route. The new revision's live checks did not create accounts/reports or repeat the full hosted mutation journey; the previous hosted journey is historical evidence below.
+
+The first candidate was not promoted because hosted smoke caught Zod 4 returning truthy string defaults for omitted boolean settings. Boolean defaults are corrected and four configuration tests now cover this production startup path. The public release disables Vercel's injected feedback widget with `VERCEL_PREVIEW_FEEDBACK_ENABLED=0` for both build/runtime; CSP remains strict.
+
+Release commands, after local checks:
+```sh
+npx vercel deploy --yes --environment preview --env VERCEL_PREVIEW_FEEDBACK_ENABLED=0 --build-env VERCEL_PREVIEW_FEEDBACK_ENABLED=0
+# Verify the resulting candidate before changing this alias.
+npx vercel alias set <VERIFIED_PREVIEW_URL> civicfix-binary-owl4.vercel.app
+# Recheck the exact submitted hostname, including API, not only the alias.
+```
+Do not use `--prod`: this submission intentionally uses the configured Preview environment. Do not try to reassign the original generated hostname directly, and do not apply its forwarding rule to the stable alias (loop). Keep credentials out of commands/logs/context.
+
+Rollback: reassign the stable alias to previous working https://civicfix-i7vpwavw3-binary-owl4.vercel.app (`dpl_EPZMgXYRw8rcqGzzEdXv8FSVCVCD`). The rate-limit collection/index and extra pin fields are additive; no record reset or index deletion is required. Restore the current alias after a verified fix.
+
+**Release scope:** controlled pilot. Remaining production operations and acceptance evidence are in [TESTING_REVIEW.md](../../docs/civicfix/TESTING_REVIEW.md), including account recovery, service-area/moderation policy, retention/restore, external alerting and load/physical-device/accessibility tests. The quality workflow is configured locally; it has not run on GitHub because these commits were not pushed in this task.
+
+## Earlier verified deployment — 2026-12-03
 
 Main submitted URL: https://civicfix-14ssiuwmu-binary-owl4.vercel.app. The exact-host project CDN rewrite described below forwards it to the stable alias, now targeting ready preview `dpl_3gPmt1vyM2jLt2yfLEMfeKp9dNMh` (feature commit `c30c655`). Both Express API and Vite frontend run in the same Vercel project. MongoDB uses Atlas; photos use Cloudinary authenticated assets.
 
@@ -225,7 +250,7 @@ The submitted deployment's file IDs matched local SHA-1 values for App.jsx, Repo
 
 After explicit user approval, inserted 80 synthetic reports into the empty Atlas reports collection, plus four inactive synthetic actor records. Data was generated in an isolated local MongoDB instance first. Description fields and public descriptions start with [Demo report], resolution notes with [Demo resolution]. Photo references were removed because Cloudinary account settings still fail verification. The target was checked for zero reports immediately before insertion. Existing application users were preserved.
 
-The submitted preview URL remains https://civicfix-14ssiuwmu-binary-owl4.vercel.app. Chrome verified three scrolling lanes, 60 mapped public reports and a detail page containing the demo label. There are 64 publicly eligible non-withdrawn samples. The source-only version comparison was accurate, while the data mismatch caused the visual difference between localhost and the live site. City Pulse pin DTOs currently omit descriptions and labels, causing generic captions in the globe cards in both environments. Further caption enrichment remains open.
+The submitted preview URL remains https://civicfix-14ssiuwmu-binary-owl4.vercel.app. Chrome verified three scrolling lanes, 60 mapped public reports and a detail page containing the demo label. There are 64 publicly eligible non-withdrawn samples. The source-only version comparison was accurate, while the data mismatch caused the visual difference between localhost and the live site. At this historical checkpoint pin DTOs omitted descriptions/labels. The current release above now returns screened excerpts and labels.
 
 
 ## Submission recovery fix
